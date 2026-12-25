@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
 import { ReportModal } from '@/components/ui/ReportModal';
 import { StarRating } from '@/components/ui/StarRating';
 import { JOB_TYPE_LABELS, JOBS } from '@/data/mock';
@@ -17,6 +18,8 @@ export default function JobDetailScreen() {
   const appliedJobIds = useAppStore((s) => s.appliedJobIds);
   const addReport = useAppStore((s) => s.addReport);
   const [reportVisible, setReportVisible] = useState(false);
+  const [applyModalVisible, setApplyModalVisible] = useState(false);
+  const [coverLetter, setCoverLetter] = useState('');
   const job = JOBS.find((j) => j.id === id);
 
   if (!job) {
@@ -57,14 +60,59 @@ export default function JobDetailScreen() {
         disabled={applied}
         className="mt-6"
         onPress={() => {
-          applyJob(job.id);
-          Alert.alert('Lamaran terkirim', 'Lamaran Anda telah diterima dan dapat ditinjau oleh pemberi kerja.');
+          if (applied) return;
+          setCoverLetter('');
+          setApplyModalVisible(true);
         }}
       />
       <Pressable onPress={() => router.push('/(jobseeker)/applications')} className="mt-3 items-center py-2">
         <Text className="font-bold text-primary-700 dark:text-primary">Lihat lamaran saya</Text>
       </Pressable>
       <Button title="Laporkan Lowongan" variant="outline" className="mt-1" onPress={() => setReportVisible(true)} />
+
+      <Modal visible={applyModalVisible} transparent animationType="slide" onRequestClose={() => setApplyModalVisible(false)}>
+        <Pressable onPress={() => setApplyModalVisible(false)} className="flex-1 justify-end bg-black/50">
+          <Pressable onPress={() => {}} className="rounded-t-3xl bg-white px-5 pb-8 pt-5 dark:bg-slate-900">
+            <View className="items-center">
+              <View className="h-1.5 w-12 rounded-full bg-slate-200 dark:bg-slate-700" />
+            </View>
+            <Text className="mt-4 text-xl font-black text-slate-900 dark:text-white">Masukkan Lamaran</Text>
+            <Text className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-300">
+              Kirim surat pengantar Anda kepada {job?.company} untuk lowongan {job?.title}. Pemberi kerja akan meninjau lamaran Anda.
+            </Text>
+
+            <View className="mt-4">
+              <Input
+                label="Surat pengantar"
+                value={coverLetter}
+                onChangeText={setCoverLetter}
+                placeholder="Ceritakan singkat mengapa Anda cocok untuk lowongan ini..."
+                multiline
+                numberOfLines={4}
+              />
+            </View>
+
+            <View className="mt-5 flex-row gap-3">
+              <Button title="Batal" variant="outline" className="flex-1" onPress={() => setApplyModalVisible(false)} />
+              <Button
+                title="Kirim Lamaran"
+                className="flex-1"
+                onPress={() => {
+                  if (!job) return;
+                  applyJob(job.id);
+                  setApplyModalVisible(false);
+                  setCoverLetter('');
+                  Alert.alert(
+                    'Lamaran Terkirim',
+                    'Lamaran Anda telah diterima dan dapat ditinjau oleh pemberi kerja.',
+                    [{ text: 'OK', onPress: () => router.push('/(jobseeker)/applications') }],
+                  );
+                }}
+              />
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       <Card className="mt-4">
         <Text className="font-bold text-slate-900 dark:text-white">Deskripsi pekerjaan</Text>
