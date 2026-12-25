@@ -3,7 +3,6 @@ export default {
   content: [
     './src/app/**/*.{js,jsx,ts,tsx}',
     './src/components/**/*.{js,jsx,ts,tsx}',
-    './src/styles/**/*.css',
   ],
   darkMode: 'class',
   theme: {
@@ -13,8 +12,8 @@ export default {
           50: '#F0FDF4',
           100: '#DCFCE7',
           400: '#86EFAC',
-          500: '#22C55E',
-          600: '#16A34A',
+          500: '#D4FF00',
+          600: '#A3E635',
         },
         slate: {
           900: '#0F172A',
