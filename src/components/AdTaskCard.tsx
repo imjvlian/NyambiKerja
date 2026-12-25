@@ -21,7 +21,7 @@ export function AdTaskCard({ ad }: { ad: AdTask }) {
         if (next >= 100) {
           clearInterval(timer);
           watchAd(ad.id, ad.points, ad.title);
-          Alert.alert('Berhasil', `${ad.points} poin telah masuk ke saldo Anda.`);
+          Alert.alert('Berhasil', `Imbalan dinamis sebesar ${ad.points} poin telah masuk ke saldo Anda.`);
           setWatching(false);
           return 0;
         }
@@ -43,7 +43,10 @@ export function AdTaskCard({ ad }: { ad: AdTask }) {
             <Badge label="Iklan" variant="accent" />
           </View>
         </View>
-        <Text className="font-black text-green-600 dark:text-green-400">+{ad.points} poin</Text>
+        <View className="items-end">
+          <Text className="font-black text-green-600 dark:text-green-400">~{ad.points} poin</Text>
+          <Text className="text-[10px] text-slate-400">estimasi, dinamis</Text>
+        </View>
       </View>
 
       {watching ? (

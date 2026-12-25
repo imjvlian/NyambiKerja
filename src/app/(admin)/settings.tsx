@@ -12,6 +12,9 @@ export default function AdminSettingsScreen() {
   const setTheme = useAppStore((s) => s.setTheme);
   const logout = useAppStore((s) => s.logout);
   const [feePercent, setFeePercent] = useState('5');
+  const [workerShare, setWorkerShare] = useState('60');
+  const [dailyAdCap, setDailyAdCap] = useState('30');
+  const [minWithdrawal, setMinWithdrawal] = useState('10000');
   const [boostPrices, setBoostPrices] = useState<Record<string, string>>(() =>
     Object.fromEntries(BOOST_PACKAGES.map((p) => [p.id, String(p.price)])),
   );
@@ -60,6 +63,20 @@ export default function AdminSettingsScreen() {
         </View>
 
         <Card className="mt-5 gap-4">
+          <Text className="font-bold text-slate-900 dark:text-white">Reward Iklan Dinamis</Text>
+          <Text className="text-sm leading-5 text-slate-500 dark:text-slate-300">
+            Imbalan pekerja dihitung dari nilai iklan yang diterima platform pada setiap penontonan.
+            Platform memperoleh selisihnya secara proporsional, sehingga tetap untung berapa pun nilai iklannya.
+          </Text>
+          <View className="gap-1.5">
+            <Input label="Persentase untuk pekerja (%)" value={workerShare} onChangeText={setWorkerShare} placeholder="60" keyboardType="numeric" />
+            <Text className="text-xs text-slate-400">Sisa persentase menjadi pendapatan platform.</Text>
+          </View>
+          <Input label="Batas penontonan per hari (kali)" value={dailyAdCap} onChangeText={setDailyAdCap} placeholder="30" keyboardType="numeric" />
+          <Input label="Batas minimum penarikan saldo (Rp)" value={minWithdrawal} onChangeText={setMinWithdrawal} placeholder="10000" keyboardType="numeric" />
+        </Card>
+
+        <Card className="mt-3 gap-4">
           <Text className="font-bold text-slate-900 dark:text-white">Komisi & Harga Boost</Text>
           <Input label="Komisi platform (%)" value={feePercent} onChangeText={setFeePercent} placeholder="5" keyboardType="numeric" />
           {BOOST_PACKAGES.map((pkg) => (
