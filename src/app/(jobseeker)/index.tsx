@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
 import { useRouter } from 'expo-router';
 import { AdTaskCard } from '@/components/AdTaskCard';
 import { GigCard } from '@/components/GigCard';
@@ -48,20 +49,22 @@ export default function JobseekerHome() {
   const readNotificationIds = useAppStore((s) => s.readNotificationIds);
   const unreadCount = NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
   const [locationOptionsVisible, setLocationOptionsVisible] = useState(false);
+  const [query, setQuery] = useState('');
 
-  const recommendations = useMemo(
-    () =>
-      JOBS.map((job) => ({ job, percent: matchPercent(job, skills), distance: jobDistanceKm(job.location, userLocation) }))
-        .sort(
-          (a, b) =>
-            a.distance - b.distance ||
-            b.percent - a.percent ||
-            Number(boostedForMe.has(b.job.id)) - Number(boostedForMe.has(a.job.id)) ||
-            b.job.salary - a.job.salary,
-        )
-        .slice(0, 3),
-    [skills, boostedForMe, userLocation],
-  );
+  const recommendations = useMemo(() => {
+    const items = JOBS.map((job) => ({
+      job,
+      percent: matchPercent(job, skills),
+      distance: jobDistanceKm(job.location, userLocation),
+    }));
+    const localSorted = items.filter((i) => i.job.location.split('(')[0].trim().toLowerCase() === userLocation.trim().toLowerCase()).sort((a, b) => {
+      const jobA = a.distance;
+      const jobB = b.distance;
+      return jobA - jobB || Number(boostedForMe.has(b.job.id)) - Number(boostedForMe.has(a.job.id));
+    });
+    const otherSorted = items.filter((i) => i.job.location.split('(')[0].trim().toLowerCase() !== userLocation.trim().toLowerCase()).sort((a, b) => b.percent - a.percent || Number(boostedForMe.has(b.job.id)) - Number(boostedForMe.has(a.job.id)));
+    return [...otherSorted, ...localSorted].slice(0, 3);
+  }, [skills, boostedForMe, userLocation]);
 
   const premiumGigs = useMemo(() => [...GIGS].sort((a, b) => b.reward - a.reward).slice(0, 3), []);
 
@@ -77,24 +80,20 @@ export default function JobseekerHome() {
         <NotificationBell count={unreadCount} onPress={() => router.push('/(jobseeker)/notifications')} />
       </View>
 
-      <View className="mt-4">
-        <View className="flex-row items-center gap-2">
-          <Pressable onPress={() => setLocationOptionsVisible(true)} className="items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
-            <Ionicons name="location-outline" size={20} color="#0F172A" />
-            <Text className="text-sm font-semibold text-slate-900 dark:text-white">{userLocation}</Text>
-          </Pressable>
+      {/* Satu baris: search bar 80% kiri + tombol lokasi 20% kanan */}
+      <View className="mt-5 flex-row gap-2">
+        <View className="flex-4">
+          <Input value={query} onChangeText={setQuery} placeholder="Cari lowongan..." />
         </View>
-      </View>
-      <View className="mt-3">
         <Pressable
-          onPress={() => router.push('/(jobseeker)/lowongan')}
-          className="flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3.5 dark:border-slate-700 dark:bg-slate-900">
-          <Ionicons name="search" size={18} color="#94A3B8" />
-          <Text className="text-base text-slate-400">Cari lowongan...</Text>
+          onPress={() => setLocationOptionsVisible(!locationOptionsVisible)}
+          className="flex-1 items-center justify-center px-4 py-3 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"
+        >
+          <Ionicons name="location-outline" size={20} color="#0F172A" />
         </Pressable>
       </View>
 
-      {locationOptionsVisible ? (
+      {locationOptionsVisible && (
         <Card className="mt-3">
           <Text className="font-bold text-slate-900 dark:text-white mb-3">Pilih Lokasi</Text>
           <View className="flex-row flex-wrap gap-2">
@@ -109,13 +108,15 @@ export default function JobseekerHome() {
                   }}
                   className={`rounded-xl px-3 py-2 text-center ${active ? 'bg-primary text-slate-950' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}`}
                 >
-                  <Text className={`font-semibold ${active ? 'text-slate-950' : 'text-slate-700 dark:text-slate-200'}`}>{city}</Text>
+                  <Text className={`font-semibold ${active ? 'text-slate-950' : 'text-slate-700 dark:text-slate-200'}`}>
+                    {city}
+                  </Text>
                 </Pressable>
               );
             })}
           </View>
         </Card>
-      ) : null}
+      )}
 
       <Pressable
         onPress={() => router.push('/(jobseeker)/wallet')}
