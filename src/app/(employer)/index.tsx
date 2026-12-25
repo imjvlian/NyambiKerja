@@ -47,6 +47,8 @@ export default function EmployerHome() {
       <View className="mt-6 gap-3">
         <Button title="Buat lowongan baru" onPress={() => router.push('/(employer)/post-job')} />
         <Button title="Buat task sampingan" variant="outline" onPress={() => router.push('/(employer)/post-gig')} />
+        <Button title="Kelola lowongan saya" variant="outline" onPress={() => router.push('/(employer)/jobs')} />
+        <Button title="Profil perusahaan & pengaturan" variant="outline" onPress={() => router.push('/(employer)/company-profile')} />
       </View>
 
       <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Aktivitas terbaru</Text>

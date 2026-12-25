@@ -66,7 +66,13 @@ export default function LoginScreen() {
           <Input label="Kata sandi" value={password} onChangeText={setPassword} placeholder="••••••••" secureTextEntry />
         </View>
 
-        <Button title="Masuk" onPress={onLogin} className="mt-6" />
+        <View className="items-end">
+          <Pressable onPress={() => router.push('/(auth)/forgot')}>
+            <Text className="text-sm font-bold text-primary-700 dark:text-primary">Lupa kata sandi?</Text>
+          </Pressable>
+        </View>
+
+        <Button title="Masuk" onPress={onLogin} className="mt-4" />
 
         <View className="mt-6 flex-row items-center justify-center gap-1.5">
           <Text className="text-sm text-slate-500 dark:text-slate-300">Belum punya akun?</Text>

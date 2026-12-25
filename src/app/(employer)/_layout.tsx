@@ -26,6 +26,9 @@ export default function EmployerLayout() {
       <Tabs.Screen name="verify" options={{ title: 'Verifikasi', tabBarIcon: ({ color, size }) => <Ionicons name="checkmark-circle" size={size} color={color as string} /> }} />
       <Tabs.Screen name="wallet" options={{ title: 'Dompet', tabBarIcon: ({ color, size }) => <Ionicons name="wallet" size={size} color={color as string} /> }} />
       <Tabs.Screen name="post-gig" options={{ href: null }} />
+      <Tabs.Screen name="jobs" options={{ href: null }} />
+      <Tabs.Screen name="company-profile" options={{ href: null }} />
+      <Tabs.Screen name="topup" options={{ href: null }} />
     </Tabs>
   );
 }

@@ -105,6 +105,12 @@ export const AD_TASKS: AdTask[] = [
   { id: 'ad-3', title: 'Iklan Layar Penuh', format: 'Layar penuh', points: 200 },
 ];
 
+export const NOTIFICATIONS = [
+  { id: 'n1', title: 'Lamaran diterima', desc: 'Selamat! Lamaran Graphic Designer di Kreasi Visual diterima.', time: 'Baru saja' },
+  { id: 'n2', title: 'Reward sampingan masuk', desc: 'Rp5.000 dari task Review Google Maps sudah masuk saldo.', time: '1 jam lalu' },
+  { id: 'n3', title: 'Task baru di dekatmu', desc: 'Ada 12 task sampingan baru di kota kamu.', time: 'Hari ini' },
+];
+
 export const JOB_TYPE_LABELS: Record<string, string> = {
   full_time: 'Full time',
   part_time: 'Part time',

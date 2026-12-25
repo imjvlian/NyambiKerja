@@ -60,6 +60,9 @@ export default function ProfileScreen() {
       </View>
 
       <View className="mt-6 gap-3">
+        <MenuRow label="Edit profil & CV" hint="Data diri, kontak, keahlian" onPress={() => router.push('/(jobseeker)/edit-profile')} />
+        <MenuRow label="Notifikasi" hint="Info lamaran & reward" onPress={() => router.push('/(jobseeker)/notifications')} />
+        <MenuRow label="Pengaturan" hint="Tema, notifikasi, tentang aplikasi" onPress={() => router.push('/(jobseeker)/settings')} />
         <MenuRow label="Lamaran saya" hint="Lihat status lamaran" onPress={() => router.push('/(jobseeker)/applications')} />
         <MenuRow label="Dompet saya" hint="Saldo & riwayat transaksi" onPress={() => router.push('/(jobseeker)/wallet')} />
         <Card>

@@ -16,6 +16,7 @@ interface AppState {
   transactions: WalletTransaction[];
   login: (user: AppUser) => void;
   logout: () => void;
+  updateProfile: (partial: Pick<AppUser, 'name' | 'email'>) => void;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   applyJob: (jobId: string) => void;
@@ -63,6 +64,9 @@ export const useAppStore = create<AppState>()(
       },
 
       logout: () => set({ user: null }),
+
+      updateProfile: (partial) =>
+        set((s) => ({ user: s.user ? { ...s.user, ...partial } : s.user })),
 
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),

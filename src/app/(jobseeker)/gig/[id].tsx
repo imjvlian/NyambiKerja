@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +12,7 @@ export default function GigDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const claimGig = useAppStore((s) => s.claimGig);
   const claimedGigIds = useAppStore((s) => s.claimedGigIds);
+  const [uploaded, setUploaded] = useState(false);
   const gig = GIGS.find((g) => g.id === id);
 
   if (!gig) {
@@ -49,19 +51,28 @@ export default function GigDetailScreen() {
         {gig.steps.map((step, i) => (
           <Text key={step} className="mt-2 text-sm text-slate-600 dark:text-slate-300">{i + 1}. {step}</Text>
         ))}
-        <Text className="mt-4 text-sm text-slate-500 dark:text-slate-300">Bukti yang dibutuhkan: {gig.proofRequired}</Text>
       </Card>
 
+      <Pressable
+        onPress={() =>
+          Alert.alert('Bukti dipilih (demo)', 'screenshot-tugas.png siap dikirim. Di tahap backend, file beneran di-upload ke Supabase Storage.', [
+            { text: 'OK', onPress: () => setUploaded(true) },
+          ])
+        }
+        className="mt-3 items-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 dark:border-slate-600 dark:bg-slate-800">
+        <Text className="font-bold text-slate-900 dark:text-white">{uploaded ? 'Bukti terpilih: screenshot-tugas.png' : 'Ketuk untuk upload bukti'}</Text>
+        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Yang dibutuhkan: {gig.proofRequired}</Text>
+      </Pressable>
+
       <Button
-        title={claimed ? 'Sudah diklaim' : 'Kerjakan & klaim reward'}
-        disabled={claimed}
+        title={claimed ? 'Sudah diklaim' : uploaded ? 'Kirim bukti & klaim reward' : 'Upload bukti dulu'}
+        disabled={claimed || !uploaded}
         className="mt-6"
         onPress={() => {
           claimGig(gig.id, gig.reward, gig.title);
-          Alert.alert('Reward masuk (demo)', `${formatRupiah(gig.reward)} ditambahkan ke saldo. Di versi Supabase, bukti akan diverifikasi dulu sebelum saldo masuk.`);
+          Alert.alert('Bukti terkirim (demo)', `${formatRupiah(gig.reward)} masuk saldo demo. Di versi Supabase, pemberi kerja memverifikasi bukti dulu sebelum saldo cair.`);
         }}
       />
-      <Text className="mt-3 text-center text-xs text-slate-400">Upload bukti akan aktif di tahap backend (Supabase Storage).</Text>
     </ScrollView>
   );
 }

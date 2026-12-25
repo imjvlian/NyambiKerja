@@ -1,10 +1,12 @@
 import { Alert, ScrollView, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
 export default function EmployerWalletScreen() {
+  const router = useRouter();
   const balance = useAppStore((s) => s.balance);
   const transactions = useAppStore((s) => s.transactions);
 
@@ -19,7 +21,7 @@ export default function EmployerWalletScreen() {
       </Card>
 
       <View className="mt-4 gap-3">
-        <Button title="Top up saldo" onPress={() => Alert.alert('Top up (demo)', 'Pembayaran asli via Midtrans/Xendit akan aktif di tahap wallet.')} />
+        <Button title="Top up saldo" onPress={() => router.push('/(employer)/topup')} />
         <Button title="Transfer ke pekerja" variant="outline" onPress={() => Alert.alert('Transfer (demo)', 'Pencairan reward terjadi otomatis setelah bukti task disetujui.')} />
       </View>
 

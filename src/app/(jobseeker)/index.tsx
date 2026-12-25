@@ -20,7 +20,15 @@ export default function JobseekerHome() {
           <Text className="text-2xl font-black text-slate-900 dark:text-white">Halo, {user?.name ?? 'Pengguna'}</Text>
           <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Mau cari kerja atau sampingan hari ini?</Text>
         </View>
-        <ThemeToggle />
+        <View className="flex-row gap-2">
+          <Pressable
+            onPress={() => router.push('/(jobseeker)/notifications')}
+            accessibilityLabel="Notifikasi"
+            className="h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+            <Ionicons name="notifications-outline" size={20} color="#0F172A" />
+          </Pressable>
+          <ThemeToggle />
+        </View>
       </View>
 
       <Pressable

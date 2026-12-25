@@ -29,6 +29,10 @@ export default function JobseekerLayout() {
       <Tabs.Screen name="gig/[id]" options={{ href: null }} />
       <Tabs.Screen name="applications" options={{ href: null }} />
       <Tabs.Screen name="wallet" options={{ href: null }} />
+      <Tabs.Screen name="notifications" options={{ href: null }} />
+      <Tabs.Screen name="edit-profile" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ href: null }} />
+      <Tabs.Screen name="withdraw" options={{ href: null }} />
     </Tabs>
   );
 }

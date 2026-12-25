@@ -1,4 +1,4 @@
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -21,11 +21,7 @@ export default function WalletScreen() {
         <Text className="mt-2 text-4xl font-black text-white">{formatRupiah(balance)}</Text>
       </Card>
 
-      <Button
-        title="Tarik saldo"
-        className="mt-4"
-        onPress={() => Alert.alert('Tarik saldo (demo)', 'Penarikan manual akan aktif di tahap wallet/Supabase: ajukan → admin setujui → transfer.')}
-      />
+      <Button title="Tarik saldo" className="mt-4" onPress={() => router.push('/(jobseeker)/withdraw')} />
 
       <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Riwayat transaksi</Text>
       <View className="gap-3">
