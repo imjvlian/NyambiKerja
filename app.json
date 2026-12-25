@@ -30,7 +30,13 @@
     "extra": {
       "router": {
         "origin": false
+      },
+      "eas": {
+        "projectId": "nyambikerja-local"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }
