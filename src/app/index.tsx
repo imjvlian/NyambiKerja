@@ -16,7 +16,7 @@ export default function Index() {
   }, [hydrated, user, router]);
 
   return (
-    <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900">
+    <View className="flex-1 items-center justify-center bg-slate-50 dark:bg-slate-950">
       <View className="h-16 w-16 items-center justify-center rounded-2xl bg-primary">
         <Text className="text-2xl font-black text-slate-950">NK</Text>
       </View>

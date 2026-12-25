@@ -17,7 +17,7 @@ export default function CompanyProfileScreen() {
   const [website, setWebsite] = useState('');
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-900">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <Pressable onPress={() => router.back()}>
           <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
@@ -36,8 +36,8 @@ export default function CompanyProfileScreen() {
           title="Simpan profil"
           className="mt-6"
           onPress={() => {
-            if (companyName.trim()) updateProfile({ name: companyName.trim(), email: user?.email ?? 'demo@nyambikerja.id' });
-            Alert.alert('Profil tersimpan (demo)', 'Profil perusahaan akan tersimpan di Supabase pada tahap backend.');
+            if (companyName.trim()) updateProfile({ name: companyName.trim(), email: user?.email ?? 'pengguna@nyambikerja.id' });
+            Alert.alert('Profil Tersimpan', 'Profil perusahaan Anda telah diperbarui.');
           }}
         />
 

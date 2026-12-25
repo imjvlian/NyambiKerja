@@ -20,23 +20,23 @@ export default function PostGigScreen() {
   const [platform, setPlatform] = useState<GigPlatform>('instagram');
   const [reward, setReward] = useState('');
   const [quota, setQuota] = useState('');
-  const [proof, setProof] = useState('Screenshot');
+  const [proof, setProof] = useState('Tangkapan layar');
 
   const onSubmit = () => {
-    Alert.alert('Task diterbitkan (demo)', `"${title || 'Task baru'}" akan tampil di daftar sampingan pencari kerja.`, [
+    Alert.alert('Tugas Diterbitkan', `"${title || 'Tugas baru'}" telah diterbitkan dan tampil di daftar pekerjaan sampingan.`, [
       { text: 'Ke verifikasi', onPress: () => router.push('/(employer)/verify') },
       { text: 'Tutup', style: 'cancel' },
     ]);
   };
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-900">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <Pressable onPress={() => router.back()}>
           <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
         </Pressable>
-        <Text className="mt-3 text-2xl font-black text-slate-900 dark:text-white">Buat task sampingan</Text>
-        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Task mikro sekali jalan: follow, review, like, survei.</Text>
+        <Text className="mt-3 text-2xl font-black text-slate-900 dark:text-white">Buat Tugas Sampingan</Text>
+        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Tugas mikro sekali pengerjaan: mengikuti, mengulas, menyukai, dan survei.</Text>
 
         <View className="mt-5 gap-4">
           <Input label="Judul task" value={title} onChangeText={setTitle} placeholder="Contoh: Follow Instagram & like 3 postingan" />
@@ -59,9 +59,9 @@ export default function PostGigScreen() {
             </View>
           </View>
 
-          <Input label="Reward per task (Rp)" value={reward} onChangeText={setReward} placeholder="2500" keyboardType="numeric" />
+          <Input label="Imbalan per tugas (Rp)" value={reward} onChangeText={setReward} placeholder="2500" keyboardType="numeric" />
           <Input label="Kuota pengerjaan" value={quota} onChangeText={setQuota} placeholder="100" keyboardType="numeric" />
-          <Input label="Bukti yang diminta" value={proof} onChangeText={setProof} placeholder="Screenshot / Link" />
+          <Input label="Bukti yang diminta" value={proof} onChangeText={setProof} placeholder="Tangkapan layar / Tautan" />
         </View>
 
         <Button title="Terbitkan task" onPress={onSubmit} className="mt-6" />

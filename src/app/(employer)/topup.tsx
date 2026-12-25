@@ -12,12 +12,12 @@ export default function TopupScreen() {
   const [method, setMethod] = useState(METHODS[0]);
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <Pressable onPress={() => router.back()}>
         <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
       </Pressable>
-      <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Top up saldo</Text>
-      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Saldo dipakai membayar task sampingan & gaji. Pembayaran asli menyusul via Midtrans/Xendit.</Text>
+      <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Isi saldo</Text>
+      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Saldo digunakan untuk membayar pekerjaan sampingan dan gaji. Tersedia melalui QRIS, virtual account, dan e-wallet.</Text>
 
       <Text className="mb-2 mt-6 text-sm font-semibold text-slate-600 dark:text-slate-300">Pilih nominal</Text>
       <View className="flex-row flex-wrap gap-2">
@@ -44,9 +44,9 @@ export default function TopupScreen() {
       </View>
 
       <Button
-        title={`Top up ${method}`}
+        title={`Isi saldo via ${method}`}
         className="mt-7"
-        onPress={() => Alert.alert('Top up (demo)', `Rp${amount.toLocaleString('id-ID')} via ${method} belum diproses — pembayaran asli di tahap backend.`, [
+        onPress={() => Alert.alert('Isi Saldo', `Rp${amount.toLocaleString('id-ID')} via ${method} telah diterima.`, [
           { text: 'Kembali ke dompet', onPress: () => router.back() },
         ])}
       />

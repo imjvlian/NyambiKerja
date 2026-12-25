@@ -44,7 +44,7 @@ export interface AdTask {
   points: number;
 }
 
-export type ApplicationStatus = 'pending' | 'accepted' | 'rejected';
+export type ApplicationStatus = 'submitted' | 'viewed' | 'interview' | 'accepted' | 'rejected';
 
 export interface WalletTransaction {
   id: string;
@@ -53,3 +53,11 @@ export interface WalletTransaction {
   date: string;
   kind: 'credit' | 'debit';
 }
+
+export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  submitted: 'Terkirim',
+  viewed: 'Dilihat',
+  interview: 'Wawancara',
+  accepted: 'Diterima',
+  rejected: 'Ditolak',
+};

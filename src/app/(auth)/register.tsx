@@ -23,13 +23,13 @@ export default function RegisterScreen() {
   const onRegister = () => {
     login({
       name: name.trim() || 'Pengguna Baru',
-      email: email.trim() || 'demo@nyambikerja.id',
+      email: email.trim() || 'pengguna@nyambikerja.id',
       role,
     });
   };
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-900">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="flex-grow px-6 py-8" keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center justify-between">
           <Pressable onPress={() => router.back()} accessibilityLabel="Kembali">
@@ -39,7 +39,7 @@ export default function RegisterScreen() {
 
         <Text className="mt-8 text-3xl font-black text-slate-900 dark:text-white">Buat akun</Text>
         <Text className="mt-2 text-base text-slate-500 dark:text-slate-300">
-          Pilih jenis akun, lalu lengkapi data. Mode demo lokal.
+          Pilih jenis akun, lalu lengkapi data Anda.
         </Text>
 
         <Text className="mb-2 mt-6 text-sm font-semibold text-slate-600 dark:text-slate-300">Saya mendaftar sebagai</Text>

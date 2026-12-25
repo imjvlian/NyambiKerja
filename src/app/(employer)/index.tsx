@@ -1,33 +1,38 @@
 import { ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
-const STATS = [
-  { label: 'Lowongan aktif', value: '3' },
-  { label: 'Pelamar baru', value: '12' },
-  { label: 'Task selesai', value: '45' },
+const STATS: { label: string; value: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { label: 'Lowongan Aktif', value: '3', icon: 'briefcase-outline' },
+  { label: 'Pelamar Baru', value: '12', icon: 'people-outline' },
+  { label: 'Tugas Selesai', value: '45', icon: 'checkmark-circle-outline' },
 ];
 
 export default function EmployerHome() {
   const router = useRouter();
   const user = useAppStore((s) => s.user);
   const balance = useAppStore((s) => s.balance);
+  const theme = useAppStore((s) => s.theme);
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <View className="flex-row items-start justify-between">
         <View>
-          <Text className="text-2xl font-black text-slate-900 dark:text-white">Halo, {user?.name ?? 'Perusahaan'}</Text>
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Kelola lowongan & task sampingan</Text>
+          <Text className="text-2xl font-black text-slate-900 dark:text-white">Selamat datang, {user?.name ?? 'Perusahaan'}</Text>
+          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Kelola lowongan & pekerjaan sampingan</Text>
         </View>
       </View>
 
       <View className="mt-5 flex-row gap-3">
         {STATS.map((s) => (
           <Card key={s.label} className="flex-1 items-center">
+            <View className="mb-2 h-9 w-9 items-center justify-center rounded-lg bg-primary/25 dark:bg-primary/15">
+              <Ionicons name={s.icon} size={18} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
+            </View>
             <Text className="text-2xl font-black text-slate-900 dark:text-primary">{s.value}</Text>
             <Text className="mt-1 text-center text-xs text-slate-500 dark:text-slate-300">{s.label}</Text>
           </Card>
@@ -39,12 +44,12 @@ export default function EmployerHome() {
           <Text className="text-xs font-semibold uppercase text-slate-400">Saldo perusahaan</Text>
           <Text className="mt-1 text-xl font-black text-slate-900 dark:text-white">{formatRupiah(balance)}</Text>
         </View>
-        <Button title="Top up" className="px-4" onPress={() => router.push('/(employer)/wallet')} />
+        <Button title="Isi saldo" className="px-4" onPress={() => router.push('/(employer)/wallet')} />
       </Card>
 
       <View className="mt-6 gap-3">
         <Button title="Buat lowongan baru" onPress={() => router.push('/(employer)/post-job')} />
-        <Button title="Buat task sampingan" variant="outline" onPress={() => router.push('/(employer)/post-gig')} />
+        <Button title="Buat Tugas Sampingan" variant="outline" onPress={() => router.push('/(employer)/post-gig')} />
         <Button title="Kelola lowongan saya" variant="outline" onPress={() => router.push('/(employer)/jobs')} />
         <Button title="Profil perusahaan & pengaturan" variant="outline" onPress={() => router.push('/(employer)/company-profile')} />
       </View>
@@ -57,7 +62,7 @@ export default function EmployerHome() {
         </Card>
         <Card>
           <Text className="font-bold text-slate-900 dark:text-white">8 bukti task menunggu verifikasi</Text>
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Selesaikan di tab Verifikasi agar saldo pencari cair.</Text>
+          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Selesaikan verifikasi agar imbalan pencari dapat dicairkan.</Text>
         </Card>
       </View>
     </ScrollView>

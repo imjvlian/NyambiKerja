@@ -24,19 +24,19 @@ export default function WithdrawScreen() {
       Alert.alert('Saldo kurang', `Saldo kamu ${formatRupiah(balance)}, nominal melebihi saldo.`);
       return;
     }
-    Alert.alert('Pengajuan terkirim (demo)', `${formatRupiah(value)} ke ${method} akan diproses admin. Di versi produksi, penarikan manual diverifikasi lalu ditransfer.`, [
+    Alert.alert('Pengajuan Terkirim', `${formatRupiah(value)} ke ${method} sedang diproses dan akan ditransfer setelah diverifikasi.`, [
       { text: 'Kembali ke dompet', onPress: () => router.back() },
     ]);
   };
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-900">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <Pressable onPress={() => router.back()}>
           <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
         </Pressable>
-        <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Tarik saldo</Text>
-        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Saldo tersedia: {formatRupiah(balance)} · Minimal Rp10.000 (demo)</Text>
+        <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Tarik Saldo</Text>
+        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Saldo tersedia: {formatRupiah(balance)} · Penarikan minimum Rp10.000</Text>
 
         <Text className="mb-2 mt-6 text-sm font-semibold text-slate-600 dark:text-slate-300">Metode penarikan</Text>
         <View className="flex-row flex-wrap gap-2">
@@ -55,7 +55,7 @@ export default function WithdrawScreen() {
         </View>
 
         <Button title="Ajukan penarikan" className="mt-6" onPress={submit} />
-        <Text className="mt-3 text-center text-xs text-slate-400">Pengajuan manual: admin memeriksa, lalu transfer manual. Gateway otomatis menyusul.</Text>
+        <Text className="mt-3 text-center text-xs text-slate-400">Penarikan diproses secara manual oleh admin, maksimal 1x24 jam pada hari kerja.</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

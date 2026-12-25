@@ -9,7 +9,7 @@ export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState('');
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-900">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="flex-grow px-6 py-8" keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center justify-between">
           <Pressable onPress={() => router.back()}>
@@ -19,7 +19,7 @@ export default function ForgotPasswordScreen() {
 
         <Text className="mt-10 text-3xl font-black text-slate-900 dark:text-white">Lupa kata sandi?</Text>
         <Text className="mt-2 text-base text-slate-500 dark:text-slate-300">
-          Masukkan email terdaftar, kami kirim tautan atur ulang (demo — belum terhubung Supabase).
+          Masukkan alamat email yang terdaftar. Tautan untuk mengatur ulang kata sandi akan dikirimkan melalui email.
         </Text>
 
         <View className="mt-6">
@@ -30,7 +30,7 @@ export default function ForgotPasswordScreen() {
           title="Kirim tautan"
           className="mt-6"
           onPress={() =>
-            Alert.alert('Tautan terkirim (demo)', email.trim() ? `Cek inbox ${email.trim()} untuk atur ulang kata sandi.` : 'Isi email dulu ya.', [
+            Alert.alert('Tautan Terkirim', email.trim() ? `Silakan periksa kotak masuk ${email.trim()} untuk mengatur ulang kata sandi.` : 'Silakan isi alamat email terlebih dahulu.', [
               { text: 'Ke login', onPress: () => router.replace('/(auth)/login') },
             ])
           }

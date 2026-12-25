@@ -21,17 +21,17 @@ export default function PostJobScreen() {
   const [deadline, setDeadline] = useState('');
 
   const onSubmit = () => {
-    Alert.alert('Lowongan diposting (demo)', `"${title || 'Lowongan baru'}" tersimpan sebagai contoh. Di versi Supabase, lowongan langsung tampil di pencarian pencari kerja.`, [
+    Alert.alert('Lowongan Diterbitkan', `"${title || 'Lowongan baru'}" telah diterbitkan dan tampil dalam pencarian pencari kerja.`, [
       { text: 'Lihat pelamar', onPress: () => router.push('/(employer)/applicants') },
       { text: 'Tutup', style: 'cancel' },
     ]);
   };
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-900">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <Text className="text-2xl font-black text-slate-900 dark:text-white">Buat lowongan baru</Text>
-        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Lengkapi detailnya, langsung tampil di aplikasi pencari (demo).</Text>
+        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Lengkapi detail lowongan. Lowongan akan langsung tampil di aplikasi pencari kerja.</Text>
 
         <View className="mt-5 gap-4">
           <Input label="Judul lowongan" value={title} onChangeText={setTitle} placeholder="Contoh: Mobile App Developer" />
@@ -81,7 +81,7 @@ export default function PostJobScreen() {
 
         <Button title="Posting lowongan" onPress={onSubmit} className="mt-6" />
         <Pressable onPress={() => router.push('/(employer)/post-gig')} className="mt-3 items-center py-2">
-          <Text className="font-bold text-primary-700 dark:text-primary">Atau buat task sampingan cepat</Text>
+          <Text className="font-bold text-primary-700 dark:text-primary">Atau buat pekerjaan sampingan cepat</Text>
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>

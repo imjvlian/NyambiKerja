@@ -8,7 +8,7 @@ import type { UserRole } from '@/types';
 
 const ROLES: { value: UserRole; label: string; hint: string }[] = [
   { value: 'job_seeker', label: 'Pencari Kerja', hint: 'Cari lowongan & sampingan' },
-  { value: 'employer', label: 'Pemberi Kerja', hint: 'Posting lowongan & task' },
+  { value: 'employer', label: 'Pemberi Kerja', hint: 'Menerbitkan lowongan & tugas' },
 ];
 
 export default function LoginScreen() {
@@ -19,14 +19,14 @@ export default function LoginScreen() {
   const [role, setRole] = useState<UserRole>('job_seeker');
 
   const onLogin = () => {
-    const cleanEmail = email.trim() || 'demo@nyambikerja.id';
+    const cleanEmail = email.trim() || 'pengguna@nyambikerja.id';
     const name = cleanEmail.split('@')[0] || 'Pengguna';
     login({ name, email: cleanEmail, role });
     // Root guard memindahkan ke beranda sesuai role.
   };
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-900">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="flex-grow px-6 py-8" keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center justify-between">
           <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary">
@@ -36,7 +36,7 @@ export default function LoginScreen() {
 
         <Text className="mt-8 text-3xl font-black text-slate-900 dark:text-white">Masuk</Text>
         <Text className="mt-2 text-base text-slate-500 dark:text-slate-300">
-          Masuk ke Nyambi Kerja. Mode demo — backend Supabase menyusul.
+          Masuk untuk melanjutkan ke Nyambi Kerja.
         </Text>
 
         <Text className="mb-2 mt-6 text-sm font-semibold text-slate-600 dark:text-slate-300">Saya masuk sebagai</Text>

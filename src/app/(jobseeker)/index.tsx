@@ -13,11 +13,11 @@ export default function JobseekerHome() {
   const balance = useAppStore((s) => s.balance);
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <View className="flex-row items-start justify-between">
         <View>
-          <Text className="text-2xl font-black text-slate-900 dark:text-white">Halo, {user?.name ?? 'Pengguna'}</Text>
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Mau cari kerja atau sampingan hari ini?</Text>
+          <Text className="text-2xl font-black text-slate-900 dark:text-white">Selamat datang, {user?.name ?? 'Pengguna'}</Text>
+          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Temukan lowongan dan pekerjaan sampingan yang sesuai untuk Anda.</Text>
         </View>
         <View className="flex-row gap-2">
           <Pressable

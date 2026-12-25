@@ -13,7 +13,7 @@ export function JobCard({ job, onPress }: Props) {
   return (
     <Pressable
       onPress={onPress}
-      className="mb-3 rounded-2xl border border-slate-200 bg-white p-4 active:opacity-80 dark:border-slate-700 dark:bg-slate-800">
+      className="mb-3 rounded-2xl border border-slate-200 bg-white p-4 active:opacity-80 dark:border-slate-800 dark:bg-slate-900">
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1">
           <Text className="text-xs font-semibold uppercase text-slate-400">{job.company}</Text>

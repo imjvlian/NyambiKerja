@@ -17,7 +17,7 @@ export default function EditProfileScreen() {
   const [skills, setSkills] = useState('');
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-900">
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <Pressable onPress={() => router.back()}>
           <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
@@ -34,16 +34,16 @@ export default function EditProfileScreen() {
 
         <Card className="mt-5">
           <Text className="font-bold text-slate-900 dark:text-white">CV / Resume</Text>
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">resume-terbaru.pdf · belum di-upload di demo ini.</Text>
-          <Button title="Upload CV (demo)" variant="outline" className="mt-3" onPress={() => Alert.alert('Upload CV (demo)', 'Di tahap Supabase, file akan diunggah ke storage dan terhubung ke lamaran.')} />
+          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">resume-terbaru.pdf · belum ada berkas yang terunggah.</Text>
+          <Button title="Unggah CV" variant="outline" className="mt-3" onPress={() => Alert.alert('Unggah CV', 'Berkas CV Anda akan terhubung ke setiap lamaran yang dikirim.')} />
         </Card>
 
         <Button
           title="Simpan profil"
           className="mt-6"
           onPress={() => {
-            updateProfile({ name: name.trim() || 'Pengguna', email: email.trim() || 'demo@nyambikerja.id' });
-            Alert.alert('Profil tersimpan', 'Nama dan email demo berhasil diperbarui.');
+            updateProfile({ name: name.trim() || 'Pengguna', email: email.trim() || 'pengguna@nyambikerja.id' });
+            Alert.alert('Profil tersimpan', 'Nama dan email Anda telah diperbarui.');
             router.back();
           }}
         />

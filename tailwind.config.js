@@ -8,8 +8,8 @@ module.exports = {
       colors: {
         primary: {
           DEFAULT: '#D4FF00',
-          600: '#65A30D',
-          700: '#4D7C0F',
+          600: '#4D7C0F',
+          700: '#3F6212',
         },
         primarydark: '#A3E635',
       },

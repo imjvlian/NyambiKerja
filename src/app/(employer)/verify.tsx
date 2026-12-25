@@ -15,9 +15,9 @@ interface Submission {
 }
 
 const INITIAL: Submission[] = [
-  { id: 's1', gigTitle: 'Follow Instagram & Like 3 Postingan', worker: 'Budi Santoso', proof: 'Screenshot profil', date: '25 Des 2026', initialStatus: 'pending' },
-  { id: 's2', gigTitle: 'Review Google Maps (5 Bintang)', worker: 'Siti Rahayu', proof: 'Screenshot ulasan', date: '24 Des 2026', initialStatus: 'approved' },
-  { id: 's3', gigTitle: 'Like Video TikTok', worker: 'Ahmad Fauzi', proof: 'Screenshot video', date: '24 Des 2026', initialStatus: 'pending' },
+  { id: 's1', gigTitle: 'Ikuti Instagram & Sukai 3 Postingan', worker: 'Budi Santoso', proof: 'Tangkapan layar profil', date: '25 Des 2026', initialStatus: 'pending' },
+  { id: 's2', gigTitle: 'Ulasan Google Maps (5 Bintang)', worker: 'Siti Rahayu', proof: 'Tangkapan layar ulasan', date: '24 Des 2026', initialStatus: 'approved' },
+  { id: 's3', gigTitle: 'Sukai Video TikTok', worker: 'Ahmad Fauzi', proof: 'Tangkapan layar video', date: '24 Des 2026', initialStatus: 'pending' },
 ];
 
 const LABELS: Record<Status, string> = { pending: 'Menunggu', approved: 'Disetujui', rejected: 'Ditolak' };
@@ -37,10 +37,10 @@ export default function VerifyScreen() {
   );
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <Text className="text-2xl font-black text-slate-900 dark:text-white">Verifikasi task</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-        Periksa bukti pengerjaan. Jika disetujui, reward masuk ke saldo pekerja (di versi Supabase).
+        Periksa bukti pengerjaan. Apabila disetujui, imbalan akan masuk ke saldo pekerja.
       </Text>
 
       <View className="mt-5 gap-3">
@@ -58,7 +58,7 @@ export default function VerifyScreen() {
               </View>
 
               <View className="mt-3 h-20 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700">
-                <Text className="text-xs font-semibold uppercase text-slate-400">Pratinjau bukti (demo)</Text>
+                <Text className="text-xs font-semibold uppercase text-slate-400">Pratinjau Bukti</Text>
               </View>
 
               {status === 'pending' ? (

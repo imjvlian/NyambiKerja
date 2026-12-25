@@ -28,7 +28,7 @@ export function GigCard({ gig, onPress }: Props) {
   return (
     <Pressable
       onPress={onPress}
-      className="mb-3 rounded-2xl border border-slate-200 bg-white p-4 active:opacity-80 dark:border-slate-700 dark:bg-slate-800">
+      className="mb-3 rounded-2xl border border-slate-200 bg-white p-4 active:opacity-80 dark:border-slate-800 dark:bg-slate-900">
       <View className="flex-row items-center gap-3">
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/20">
           <Ionicons name={ICONS[gig.platform]} size={22} color="#0F172A" />

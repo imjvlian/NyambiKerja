@@ -12,21 +12,21 @@ export default function EmployerLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#65A30D',
+        tabBarActiveTintColor: isDark ? '#D4FF00' : '#4D7C0F',
         tabBarInactiveTintColor: '#94A3B8',
         tabBarStyle: {
-          backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+          backgroundColor: isDark ? '#020617' : '#FFFFFF',
           borderTopColor: isDark ? '#1E293B' : '#E2E8F0',
           height: 64 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 6,
         },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Beranda', tabBarIcon: ({ color, size }) => <Ionicons name="business" size={size} color={color as string} /> }} />
-      <Tabs.Screen name="applicants" options={{ title: 'Pelamar', tabBarIcon: ({ color, size }) => <Ionicons name="people" size={size} color={color as string} /> }} />
-      <Tabs.Screen name="post-job" options={{ title: 'Posting', tabBarIcon: ({ color, size }) => <Ionicons name="add-circle" size={size} color={color as string} /> }} />
-      <Tabs.Screen name="verify" options={{ title: 'Verifikasi', tabBarIcon: ({ color, size }) => <Ionicons name="checkmark-circle" size={size} color={color as string} /> }} />
-      <Tabs.Screen name="wallet" options={{ title: 'Dompet', tabBarIcon: ({ color, size }) => <Ionicons name="wallet" size={size} color={color as string} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Beranda', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'business' : 'business-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="applicants" options={{ title: 'Pelamar', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="post-job" options={{ title: 'Posting', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'add-circle' : 'add-circle-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="verify" options={{ title: 'Verifikasi', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'checkmark-circle' : 'checkmark-circle-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="wallet" options={{ title: 'Dompet', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'wallet' : 'wallet-outline'} size={size} color={color as string} /> }} />
       <Tabs.Screen name="post-gig" options={{ href: null }} />
       <Tabs.Screen name="jobs" options={{ href: null }} />
       <Tabs.Screen name="company-profile" options={{ href: null }} />

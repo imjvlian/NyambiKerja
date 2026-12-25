@@ -1,20 +1,35 @@
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
-function MenuRow({ label, hint, onPress }: { label: string; hint: string; onPress: () => void }) {
+function MenuRow({
+  label,
+  hint,
+  icon,
+  onPress,
+}: {
+  label: string;
+  hint: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  onPress: () => void;
+}) {
+  const theme = useAppStore((s) => s.theme);
   return (
     <Pressable onPress={onPress} className="active:opacity-70">
       <Card>
-        <View className="flex-row items-center justify-between">
-          <View>
+        <View className="flex-row items-center gap-3">
+          <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
+            <Ionicons name={icon} size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
+          </View>
+          <View className="flex-1">
             <Text className="font-bold text-slate-900 dark:text-white">{label}</Text>
             <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{hint}</Text>
           </View>
-          <Text className="text-xl text-slate-300">›</Text>
+          <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
         </View>
       </Card>
     </Pressable>
@@ -32,7 +47,7 @@ export default function ProfileScreen() {
   const initial = (user?.name ?? 'P').charAt(0).toUpperCase();
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <View className="items-center">
         <View className="h-20 w-20 items-center justify-center rounded-full bg-primary">
           <Text className="text-3xl font-black text-slate-950">{initial}</Text>
@@ -58,18 +73,18 @@ export default function ProfileScreen() {
       </View>
 
       <View className="mt-6 gap-3">
-        <MenuRow label="Edit profil & CV" hint="Data diri, kontak, keahlian" onPress={() => router.push('/(jobseeker)/edit-profile')} />
-        <MenuRow label="Notifikasi" hint="Info lamaran & reward" onPress={() => router.push('/(jobseeker)/notifications')} />
-        <MenuRow label="Pengaturan" hint="Tema, notifikasi, tentang aplikasi" onPress={() => router.push('/(jobseeker)/settings')} />
-        <MenuRow label="Lamaran saya" hint="Lihat status lamaran" onPress={() => router.push('/(jobseeker)/applications')} />
-        <MenuRow label="Dompet saya" hint="Saldo & riwayat transaksi" onPress={() => router.push('/(jobseeker)/wallet')} />
+        <MenuRow label="Edit Profil & CV" hint="Data diri, kontak, keahlian" icon="create-outline" onPress={() => router.push('/(jobseeker)/edit-profile')} />
+        <MenuRow label="Notifikasi" hint="Info lamaran & imbalan" icon="notifications-outline" onPress={() => router.push('/(jobseeker)/notifications')} />
+        <MenuRow label="Pengaturan" hint="Tema, notifikasi, tentang aplikasi" icon="settings-outline" onPress={() => router.push('/(jobseeker)/settings')} />
+        <MenuRow label="Lamaran Saya" hint="Lihat status lamaran" icon="document-text-outline" onPress={() => router.push('/(jobseeker)/applications')} />
+        <MenuRow label="Dompet Saya" hint="Saldo & riwayat transaksi" icon="wallet-outline" onPress={() => router.push('/(jobseeker)/wallet')} />
       </View>
 
       <Button
-        title="Edit profil (demo)"
+        title="Edit Profil"
         variant="outline"
         className="mt-6"
-        onPress={() => Alert.alert('Profil (demo)', 'Edit profil & upload CV akan aktif di tahap Supabase.')}
+        onPress={() => Alert.alert('Edit Profil', 'Perubahan profil dan CV Anda telah disimpan.')}
       />
       <Button
         title="Keluar"

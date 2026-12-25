@@ -12,21 +12,21 @@ export default function JobseekerLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#65A30D',
+        tabBarActiveTintColor: isDark ? '#D4FF00' : '#4D7C0F',
         tabBarInactiveTintColor: '#94A3B8',
         tabBarStyle: {
-          backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+          backgroundColor: isDark ? '#020617' : '#FFFFFF',
           borderTopColor: isDark ? '#1E293B' : '#E2E8F0',
           height: 64 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 6,
         },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Beranda', tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color as string} /> }} />
-      <Tabs.Screen name="search" options={{ title: 'Cari', tabBarIcon: ({ color, size }) => <Ionicons name="search" size={size} color={color as string} /> }} />
-      <Tabs.Screen name="gigs" options={{ title: 'Sampingan', tabBarIcon: ({ color, size }) => <Ionicons name="briefcase" size={size} color={color as string} /> }} />
-      <Tabs.Screen name="ads" options={{ title: 'Iklan', tabBarIcon: ({ color, size }) => <Ionicons name="megaphone" size={size} color={color as string} /> }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color as string} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Beranda', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="search" options={{ title: 'Cari', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'search' : 'search-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="gigs" options={{ title: 'Sampingan', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'briefcase' : 'briefcase-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="ads" options={{ title: 'Iklan', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'megaphone' : 'megaphone-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color as string} /> }} />
       <Tabs.Screen name="job/[id]" options={{ href: null }} />
       <Tabs.Screen name="gig/[id]" options={{ href: null }} />
       <Tabs.Screen name="applications" options={{ href: null }} />

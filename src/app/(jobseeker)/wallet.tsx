@@ -11,7 +11,7 @@ export default function WalletScreen() {
   const transactions = useAppStore((s) => s.transactions);
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <Pressable onPress={() => router.back()}>
         <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
       </Pressable>
@@ -21,7 +21,7 @@ export default function WalletScreen() {
         <Text className="mt-2 text-4xl font-black text-white">{formatRupiah(balance)}</Text>
       </Card>
 
-      <Button title="Tarik saldo" className="mt-4" onPress={() => router.push('/(jobseeker)/withdraw')} />
+      <Button title="Tarik Saldo" className="mt-4" onPress={() => router.push('/(jobseeker)/withdraw')} />
 
       <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Riwayat transaksi</Text>
       <View className="gap-3">

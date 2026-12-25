@@ -30,7 +30,7 @@ export default function RootLayout() {
   const isEmployer = hydrated && user?.role === 'employer';
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-white dark:bg-slate-900">
+    <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-950">
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />

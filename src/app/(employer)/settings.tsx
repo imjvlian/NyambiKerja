@@ -14,7 +14,7 @@ export default function EmployerSettingsScreen() {
   const [emailEnabled, setEmailEnabled] = useState(true);
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <Pressable onPress={() => router.back()}>
         <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
       </Pressable>
@@ -54,7 +54,7 @@ export default function EmployerSettingsScreen() {
         <Card>
           <Text className="font-bold text-slate-900 dark:text-white">Tentang Nyambi Kerja</Text>
           <Text className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-300">
-            Versi 1.0.0 (demo tampilan). Platform lowongan, sampingan cepat, dan task iklan untuk Android & iOS.
+            Versi 1.0.0. Platform lowongan kerja, pekerjaan sampingan, dan tugas berhadiah untuk Android dan iOS.
           </Text>
         </Card>
       </View>

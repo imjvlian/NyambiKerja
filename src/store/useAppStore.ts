@@ -29,8 +29,8 @@ function seedFor(user: AppUser): Pick<AppState, 'balance' | 'transactions'> {
     return {
       balance: 12500000,
       transactions: [
-        { id: 'seed-e1', amount: 5000000, description: 'Top up saldo perusahaan', date: '25 Des 2026', kind: 'credit' },
-        { id: 'seed-e2', amount: 200000, description: 'Bayar task sampingan (batch)', date: '24 Des 2026', kind: 'debit' },
+        { id: 'seed-e1', amount: 5000000, description: 'Pengisian saldo perusahaan', date: '25 Des 2026', kind: 'credit' },
+        { id: 'seed-e2', amount: 200000, description: 'Bayar pekerjaan sampingan (batch)', date: '24 Des 2026', kind: 'debit' },
       ],
     };
   }
@@ -38,7 +38,7 @@ function seedFor(user: AppUser): Pick<AppState, 'balance' | 'transactions'> {
     balance: 65000,
     transactions: [
       { id: 'seed-s1', amount: 50000, description: 'Gaji Mobile App Developer', date: '20 Des 2026', kind: 'credit' },
-      { id: 'seed-s2', amount: 15000, description: 'Sampingan: follow Instagram', date: '19 Des 2026', kind: 'credit' },
+      { id: 'seed-s2', amount: 15000, description: 'Pekerjaan sampingan: mengikuti Instagram', date: '19 Des 2026', kind: 'credit' },
     ],
   };
 }
@@ -81,7 +81,7 @@ export const useAppStore = create<AppState>()(
             claimedGigIds: [...s.claimedGigIds, gigId],
             balance: s.balance + reward,
             transactions: [
-              { id: `tx-${Date.now()}`, amount: reward, description: `Sampingan: ${title}`, date: 'Hari ini', kind: 'credit' as const },
+              { id: `tx-${Date.now()}`, amount: reward, description: `Pekerjaan sampingan: ${title}`, date: 'Hari ini', kind: 'credit' as const },
               ...s.transactions,
             ],
           };

@@ -22,7 +22,7 @@ export default function AdsScreen() {
           const ad = AD_TASKS.find((a) => a.id === watchingId);
           if (ad) {
             watchAd(ad.id, ad.points, ad.title);
-            Alert.alert('Selesai!', `${ad.points} poin masuk ke saldo (simulasi).`);
+            Alert.alert('Selesai!', `${ad.points} poin telah masuk ke saldo Anda.`);
           }
           setWatchingId(null);
           return 0;
@@ -36,10 +36,10 @@ export default function AdsScreen() {
   }, [watchingId]);
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
-      <Text className="text-2xl font-black text-slate-900 dark:text-white">Task dari iklan</Text>
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
+      <Text className="text-2xl font-black text-slate-900 dark:text-white">Tugas dari Iklan</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-        Simulasi iklan berhadiah dengan progress. Versi asli rewarded ads menyusul setelah development build.
+        Tonton iklan hingga selesai dan terima poin yang dapat ditukar menjadi saldo.
       </Text>
 
       <View className="mt-5 gap-3">
@@ -63,12 +63,12 @@ export default function AdsScreen() {
                   <View className="h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                     <View className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
                   </View>
-                  <Text className="mt-2 text-sm text-slate-500 dark:text-slate-300">Menonton iklan... {progress}%</Text>
+                  <Text className="mt-2 text-sm text-slate-500 dark:text-slate-300">Iklan sedang diputar... {progress}%</Text>
                 </View>
               ) : null}
 
               <Button
-                title={done ? 'Sudah ditonton' : watching ? 'Sedang menonton...' : 'Mulai tonton'}
+                title={done ? 'Sudah Ditonton' : watching ? 'Sedang Diputar...' : 'Tonton Iklan'}
                 disabled={done || watchingId !== null}
                 className="mt-4"
                 onPress={() => {

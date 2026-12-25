@@ -6,7 +6,7 @@ import { NOTIFICATIONS } from '@/data/mock';
 export default function NotificationsScreen() {
   const router = useRouter();
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <Pressable onPress={() => router.back()}>
         <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
       </Pressable>

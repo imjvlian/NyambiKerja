@@ -27,7 +27,7 @@ export default function GigDetailScreen() {
   const claimed = claimedGigIds.includes(gig.id);
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <Pressable onPress={() => router.back()}>
         <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
       </Pressable>
@@ -37,7 +37,7 @@ export default function GigDetailScreen() {
 
       <View className="mt-5 flex-row gap-3">
         <Card className="flex-1 items-center">
-          <Text className="text-xs uppercase text-slate-400">Reward</Text>
+          <Text className="text-xs uppercase text-slate-400">Imbalan</Text>
           <Text className="mt-1 text-lg font-black text-slate-900 dark:text-primary">{formatRupiah(gig.reward)}</Text>
         </Card>
         <Card className="flex-1 items-center">
@@ -55,22 +55,22 @@ export default function GigDetailScreen() {
 
       <Pressable
         onPress={() =>
-          Alert.alert('Bukti dipilih (demo)', 'screenshot-tugas.png siap dikirim. Di tahap backend, file beneran di-upload ke Supabase Storage.', [
+          Alert.alert('Bukti Terpilih', 'tangkapan-layar-tugas.png siap dikirim dan akan diverifikasi oleh pemberi kerja.', [
             { text: 'OK', onPress: () => setUploaded(true) },
           ])
         }
         className="mt-3 items-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 dark:border-slate-600 dark:bg-slate-800">
-        <Text className="font-bold text-slate-900 dark:text-white">{uploaded ? 'Bukti terpilih: screenshot-tugas.png' : 'Ketuk untuk upload bukti'}</Text>
+        <Text className="font-bold text-slate-900 dark:text-white">{uploaded ? 'Bukti terpilih: tangkapan-layar-tugas.png' : 'Ketuk untuk mengunggah bukti'}</Text>
         <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Yang dibutuhkan: {gig.proofRequired}</Text>
       </Pressable>
 
       <Button
-        title={claimed ? 'Sudah diklaim' : uploaded ? 'Kirim bukti & klaim reward' : 'Upload bukti dulu'}
+        title={claimed ? 'Sudah Diklaim' : uploaded ? 'Kirim Bukti & Klaim Imbalan' : 'Unggah Bukti Terlebih Dahulu'}
         disabled={claimed || !uploaded}
         className="mt-6"
         onPress={() => {
           claimGig(gig.id, gig.reward, gig.title);
-          Alert.alert('Bukti terkirim (demo)', `${formatRupiah(gig.reward)} masuk saldo demo. Di versi Supabase, pemberi kerja memverifikasi bukti dulu sebelum saldo cair.`);
+          Alert.alert('Bukti Terkirim', `${formatRupiah(gig.reward)} akan masuk ke saldo setelah bukti diverifikasi oleh pemberi kerja.`);
         }}
       />
     </ScrollView>

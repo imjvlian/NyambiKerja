@@ -66,36 +66,36 @@ export const JOBS: Job[] = [
 export const GIGS: Gig[] = [
   {
     id: 'gig-1',
-    title: 'Follow Instagram & Like 3 Postingan',
-    description: 'Follow akun brand dan sukai 3 postingan terbaru mereka.',
+    title: 'Ikuti Instagram & Sukai 3 Postingan',
+    description: 'Ikuti akun merek dan sukai 3 postingan terbaru mereka.',
     platform: 'instagram',
     reward: 2500,
     quota: 100,
     remainingQuota: 42,
-    proofRequired: 'Screenshot profil yang sudah di-follow',
-    steps: ['Buka link Instagram brand', 'Tekan Follow', 'Like 3 postingan terbaru', 'Screenshot sebagai bukti'],
+    proofRequired: 'Tangkapan layar profil yang telah diikuti',
+    steps: ['Buka tautan Instagram merek', 'Ketuk Ikuti', 'Sukai 3 postingan terbaru', 'Lampirkan tangkapan layar sebagai bukti'],
   },
   {
     id: 'gig-2',
-    title: 'Review Google Maps (5 Bintang)',
+    title: 'Ulasan Google Maps (5 Bintang)',
     description: 'Berikan ulasan jujur di Google Maps untuk kafe mitra.',
     platform: 'google_maps',
     reward: 5000,
     quota: 50,
     remainingQuota: 13,
-    proofRequired: 'Screenshot ulasan yang terkirim',
-    steps: ['Buka lokasi di Google Maps', 'Beri rating 5 bintang', 'Tulis ulasan singkat', 'Screenshot sebagai bukti'],
+    proofRequired: 'Tangkapan layar ulasan yang telah terkirim',
+    steps: ['Buka lokasi di Google Maps', 'Berikan penilaian 5 bintang', 'Tulis ulasan singkat', 'Lampirkan tangkapan layar sebagai bukti'],
   },
   {
     id: 'gig-3',
-    title: 'Like Video TikTok',
-    description: 'Tonton video sampai selesai lalu tekan like.',
+    title: 'Sukai Video TikTok',
+    description: 'Tonton video hingga selesai, kemudian ketuk Suka.',
     platform: 'tiktok',
     reward: 1500,
     quota: 200,
     remainingQuota: 87,
-    proofRequired: 'Screenshot video yang sudah di-like',
-    steps: ['Buka video TikTok', 'Tonton sampai selesai', 'Tekan tombol like', 'Screenshot sebagai bukti'],
+    proofRequired: 'Tangkapan layar video yang telah disukai',
+    steps: ['Buka video TikTok', 'Tonton sampai selesai', 'Ketuk tombol Suka', 'Lampirkan tangkapan layar sebagai bukti'],
   },
 ];
 
@@ -107,8 +107,8 @@ export const AD_TASKS: AdTask[] = [
 
 export const NOTIFICATIONS = [
   { id: 'n1', title: 'Lamaran diterima', desc: 'Selamat! Lamaran Graphic Designer di Kreasi Visual diterima.', time: 'Baru saja' },
-  { id: 'n2', title: 'Reward sampingan masuk', desc: 'Rp5.000 dari task Review Google Maps sudah masuk saldo.', time: '1 jam lalu' },
-  { id: 'n3', title: 'Task baru di dekatmu', desc: 'Ada 12 task sampingan baru di kota kamu.', time: 'Hari ini' },
+  { id: 'n2', title: 'Imbalan sampingan telah masuk', desc: 'Rp5.000 dari tugas Ulasan Google Maps telah masuk ke saldo.', time: '1 jam lalu' },
+  { id: 'n3', title: 'Tugas baru di dekatmu', desc: 'Ada 12 pekerjaan sampingan baru di kota kamu.', time: 'Hari ini' },
 ];
 
 export const JOB_TYPE_LABELS: Record<string, string> = {

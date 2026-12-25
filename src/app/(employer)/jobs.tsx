@@ -14,10 +14,10 @@ export default function EmployerJobsScreen() {
   );
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-900" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <Text className="text-2xl font-black text-slate-900 dark:text-white">Lowongan saya</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-        Aktif/nonaktifkan lowongan. Di demo ini semua lowongan contoh ditampilkan sebagai milik perusahaan.
+        Aktifkan atau nonaktifkan lowongan agar tampil atau tersembunyi dari pencarian.
       </Text>
 
       <View className="mt-5 gap-3">
