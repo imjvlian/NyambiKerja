@@ -9,9 +9,10 @@ interface Props {
   onPress: () => void;
   matchPercent?: number;
   boosted?: boolean;
+  distanceLabel?: string;
 }
 
-export function JobCard({ job, onPress, matchPercent, boosted }: Props) {
+export function JobCard({ job, onPress, matchPercent, boosted, distanceLabel }: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -25,6 +26,7 @@ export function JobCard({ job, onPress, matchPercent, boosted }: Props) {
       </View>
       <Text className="mt-2 text-sm text-slate-500 dark:text-slate-300">
         {job.location} · {formatRupiah(job.salary)}/{job.salaryType}
+        {distanceLabel ? ` · ${distanceLabel}` : ''}
       </Text>
       <View className="mt-3 flex-row flex-wrap gap-2">
         {boosted ? <Badge label="Unggulan" variant="accent" /> : null}

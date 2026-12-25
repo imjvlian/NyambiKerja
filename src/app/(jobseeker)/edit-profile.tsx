@@ -12,10 +12,12 @@ export default function EditProfileScreen() {
   const updateProfile = useAppStore((s) => s.updateProfile);
   const savedSkills = useAppStore((s) => s.skills);
   const setSkillsStored = useAppStore((s) => s.setSkills);
+  const storedLocation = useAppStore((s) => s.location);
+  const setStoredLocation = useAppStore((s) => s.setLocation);
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('');
-  const [location, setLocation] = useState('');
+  const [location, setLocation] = useState(() => storedLocation);
   const [skills, setSkills] = useState(() => savedSkills.join(', '));
 
   return (
@@ -46,6 +48,7 @@ export default function EditProfileScreen() {
           onPress={() => {
             updateProfile({ name: name.trim() || 'Pengguna', email: email.trim() || 'pengguna@nyambikerja.id' });
             setSkillsStored(skills.split(',').map((s) => s.trim()).filter(Boolean));
+            setStoredLocation(location.trim() || 'Jakarta');
             Alert.alert('Profil Tersimpan', 'Nama, email, dan keahlian Anda telah diperbarui. Rekomendasi di beranda akan menyesuaikan.');
             router.back();
           }}

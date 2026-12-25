@@ -59,6 +59,14 @@ export interface WalletTransaction {
   kind: 'credit' | 'debit';
 }
 
+export type BoostReach = 'national' | 'nearby' | 'city';
+
+export const BOOST_REACH_LABELS: Record<BoostReach, string> = {
+  national: 'Nasional',
+  nearby: 'Terdekat (50 km)',
+  city: 'Kota Lowongan',
+};
+
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
   submitted: 'Terkirim',
   viewed: 'Dilihat',

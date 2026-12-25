@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { AppRating, AppUser, ContentReport, ReportStatus, WalletTransaction } from '@/types';
+import type { AppRating, AppUser, BoostReach, ContentReport, ReportStatus, WalletTransaction } from '@/types';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -16,7 +16,10 @@ interface AppState {
   transactions: WalletTransaction[];
   skills: string[];
   readNotificationIds: string[];
-  boostedJobIds: string[];
+  readChatIds: string[];
+  lastActiveTabName: string | null;
+  location: string;
+  boostedEntries: { jobId: string; reach: BoostReach }[];
   ratings: AppRating[];
   reports: ContentReport[];
   login: (user: AppUser) => void;
@@ -24,7 +27,10 @@ interface AppState {
   updateProfile: (partial: Pick<AppUser, 'name' | 'email'>) => void;
   setSkills: (skills: string[]) => void;
   markNotificationsRead: (ids: string[]) => void;
-  boostJob: (jobId: string) => void;
+  markChatRead: (id: string) => void;
+  setLastActiveTabName: (name: string) => void;
+  setLocation: (location: string) => void;
+  boostJob: (jobId: string, reach: BoostReach) => void;
   addRating: (rating: Omit<AppRating, 'id' | 'date'>) => void;
   addReport: (report: Omit<ContentReport, 'id' | 'date' | 'status'>) => void;
   updateReportStatus: (id: string, status: ReportStatus) => void;
@@ -69,7 +75,10 @@ export const useAppStore = create<AppState>()(
       transactions: [],
       skills: ['React Native', 'TypeScript', 'Figma'],
       readNotificationIds: [],
-      boostedJobIds: [],
+      readChatIds: [],
+      lastActiveTabName: null,
+      location: 'Jakarta',
+      boostedEntries: [],
       ratings: [],
       reports: [
         {
@@ -103,8 +112,18 @@ export const useAppStore = create<AppState>()(
       markNotificationsRead: (ids) =>
         set((s) => ({ readNotificationIds: Array.from(new Set([...s.readNotificationIds, ...ids])) })),
 
-      boostJob: (jobId) =>
-        set((s) => (s.boostedJobIds.includes(jobId) ? s : { boostedJobIds: [...s.boostedJobIds, jobId] })),
+      markChatRead: (id) =>
+        set((s) => (s.readChatIds.includes(id) ? s : { readChatIds: [...s.readChatIds, id] })),
+
+      setLastActiveTabName: (name) =>
+        set((s) => (s.lastActiveTabName === name ? s : { lastActiveTabName: name })),
+
+      setLocation: (location) => set({ location }),
+
+      boostJob: (jobId, reach) =>
+        set((s) => ({
+          boostedEntries: [...s.boostedEntries.filter((e) => e.jobId !== jobId), { jobId, reach }],
+        })),
 
       addRating: (rating) =>
         set((s) => ({

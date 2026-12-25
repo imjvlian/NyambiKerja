@@ -1,11 +1,12 @@
-import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CONVERSATIONS } from '@/data/mock';
+import { useAppStore } from '@/store/useAppStore';
 
 export default function ChatListScreen() {
   const router = useRouter();
-  const [readIds, setReadIds] = useState<string[]>([]);
+  const readChatIds = useAppStore((s) => s.readChatIds);
+  const markChatRead = useAppStore((s) => s.markChatRead);
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -17,12 +18,12 @@ export default function ChatListScreen() {
       <View className="mt-5 gap-3">
         {CONVERSATIONS.map((conv) => {
           const last = conv.messages[conv.messages.length - 1];
-          const showUnread = conv.unread && !readIds.includes(conv.id);
+          const showUnread = conv.unread && !readChatIds.includes(conv.id);
           return (
             <Pressable
               key={conv.id}
               onPress={() => {
-                setReadIds((ids) => (ids.includes(conv.id) ? ids : [...ids, conv.id]));
+                markChatRead(conv.id);
                 router.push({ pathname: '/(jobseeker)/chat/[id]', params: { id: conv.id } });
               }}
               className="flex-row gap-3 rounded-2xl border border-slate-200 bg-white p-4 active:opacity-80 dark:border-slate-800 dark:bg-slate-900">

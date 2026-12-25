@@ -10,6 +10,7 @@ import { AD_TASKS, GIGS, JOBS, NOTIFICATIONS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import type { Job } from '@/types';
 import { formatRupiah } from '@/utils/format';
+import { isBoostEffective, jobDistanceKm } from '@/utils/location';
 
 function matchPercent(job: Job, skills: string[]): number {
   if (skills.length === 0 || job.requirements.length === 0) return 0;
@@ -29,21 +30,32 @@ export default function JobseekerHome() {
   const user = useAppStore((s) => s.user);
   const balance = useAppStore((s) => s.balance);
   const skills = useAppStore((s) => s.skills);
-  const boostedJobIds = useAppStore((s) => s.boostedJobIds);
+  const boostedEntries = useAppStore((s) => s.boostedEntries);
+  const userLocation = useAppStore((s) => s.location);
+  const boostedForMe = useMemo(
+    () =>
+      new Set(
+        boostedEntries
+          .filter((e) => isBoostEffective(e.reach, JOBS.find((j) => j.id === e.jobId)?.location ?? '', userLocation))
+          .map((e) => e.jobId),
+      ),
+    [boostedEntries, userLocation],
+  );
   const readNotificationIds = useAppStore((s) => s.readNotificationIds);
   const unreadCount = NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
 
   const recommendations = useMemo(
     () =>
-      JOBS.map((job) => ({ job, percent: matchPercent(job, skills) }))
+      JOBS.map((job) => ({ job, percent: matchPercent(job, skills), distance: jobDistanceKm(job.location, userLocation) }))
         .sort(
           (a, b) =>
+            a.distance - b.distance ||
             b.percent - a.percent ||
-            Number(boostedJobIds.includes(b.job.id)) - Number(boostedJobIds.includes(a.job.id)) ||
+            Number(boostedForMe.has(b.job.id)) - Number(boostedForMe.has(a.job.id)) ||
             b.job.salary - a.job.salary,
         )
         .slice(0, 3),
-    [skills, boostedJobIds],
+    [skills, boostedForMe, userLocation],
   );
 
   const premiumGigs = useMemo(() => [...GIGS].sort((a, b) => b.reward - a.reward).slice(0, 3), []);
@@ -88,15 +100,16 @@ export default function JobseekerHome() {
       </View>
       <Text className="mb-3 text-sm text-slate-500 dark:text-slate-300">
         {skills.length > 0
-          ? `Berdasarkan keahlian: ${skills.join(', ')}.`
-          : 'Lengkapi keahlian pada profil untuk memperoleh rekomendasi yang relevan.'}
+          ? `Lokasi terdekat dari ${userLocation} terlebih dahulu, lalu keahlian: ${skills.join(', ')}.`
+          : 'Urut berdasarkan lokasi terdekat. Lengkapi keahlian pada profil untuk rekomendasi yang lebih relevan.'}
       </Text>
-      {recommendations.map(({ job, percent }) => (
+      {recommendations.map(({ job, percent, distance }) => (
         <JobCard
           key={job.id}
           job={job}
           matchPercent={percent}
-          boosted={boostedJobIds.includes(job.id)}
+          boosted={boostedForMe.has(job.id)}
+          distanceLabel={distance === 0 ? undefined : `${distance} km`}
           onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
         />
       ))}
@@ -126,10 +139,10 @@ export default function JobseekerHome() {
         </Pressable>
       </View>
       {[...JOBS]
-        .sort((a, b) => Number(boostedJobIds.includes(b.id)) - Number(boostedJobIds.includes(a.id)))
+        .sort((a, b) => Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id)))
         .slice(0, 3)
         .map((job) => (
-          <JobCard key={job.id} job={job} boosted={boostedJobIds.includes(job.id)} onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })} />
+          <JobCard key={job.id} job={job} boosted={boostedForMe.has(job.id)} onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })} />
         ))}
     </ScrollView>
   );

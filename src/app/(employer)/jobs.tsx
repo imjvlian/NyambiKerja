@@ -11,7 +11,8 @@ import { SwitchToggle } from '@/components/ui/SwitchToggle';
 
 export default function EmployerJobsScreen() {
   const router = useRouter();
-  const boostedJobIds = useAppStore((s) => s.boostedJobIds);
+  const boostedEntries = useAppStore((s) => s.boostedEntries);
+  const boostedJobIds = boostedEntries.map((e) => e.jobId);
   const [activeMap, setActiveMap] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(JOBS.map((j) => [j.id, true])),
   );

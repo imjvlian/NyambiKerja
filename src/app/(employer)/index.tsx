@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { NotificationBell } from '@/components/ui/NotificationBell';
 import { EMPLOYER_NOTIFICATIONS, JOBS } from '@/data/mock';
+import { BOOST_REACH_LABELS } from '@/types';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
@@ -22,8 +23,8 @@ export default function EmployerHome() {
   const theme = useAppStore((s) => s.theme);
   const readNotificationIds = useAppStore((s) => s.readNotificationIds);
   const unreadCount = EMPLOYER_NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
-  const boostedJobIds = useAppStore((s) => s.boostedJobIds);
-  const boostedJobs = JOBS.filter((j) => boostedJobIds.includes(j.id));
+  const boostedEntries = useAppStore((s) => s.boostedEntries);
+  const boostedJobs = JOBS.filter((j) => boostedEntries.some((e) => e.jobId === j.id));
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -67,7 +68,9 @@ export default function EmployerHome() {
                   </View>
                   <View className="flex-1">
                     <Text className="font-bold text-slate-900 dark:text-white">{job.title}</Text>
-                    <Text className="text-sm text-slate-500 dark:text-slate-300">{job.company}</Text>
+                    <Text className="text-sm text-slate-500 dark:text-slate-300">
+                      {job.company} · {BOOST_REACH_LABELS[boostedEntries.find((e) => e.jobId === job.id)?.reach ?? 'national']}
+                    </Text>
                   </View>
                   <Badge label="Unggulan" variant="accent" />
                 </View>

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppTabBar } from '@/components/ui/AppTabBar';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function JobseekerLayout() {
@@ -11,6 +12,7 @@ export default function JobseekerLayout() {
   return (
     <Tabs
       backBehavior="history"
+      tabBar={(props) => <AppTabBar {...props} visibleNames={['index', 'lowongan', 'gigs', 'chat', 'profile']} />}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: isDark ? '#D4FF00' : '#4D7C0F',

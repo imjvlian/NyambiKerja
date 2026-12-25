@@ -1,16 +1,29 @@
 import { useMemo, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { JobCard } from '@/components/JobCard';
 import { Input } from '@/components/ui/Input';
+import { Card } from '@/components/ui/Card';
 import { JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
+import { isBoostEffective } from '@/utils/location';
+
+const CITY_OPTIONS = ['Jakarta', 'Bandung', 'Surabaya', 'Semarang', 'Yogyakarta', 'Medan', 'Makassar', 'Denpasar'];
 
 export default function SearchScreen() {
   const router = useRouter();
-  const boostedJobIds = useAppStore((s) => s.boostedJobIds);
+  const boostedEntries = useAppStore((s) => s.boostedEntries);
+  const userLocation = useAppStore((s) => s.location);
+  const setLocation = useAppStore((s) => s.setLocation);
+  const boostedForMe = new Set(
+    boostedEntries
+      .filter((e) => isBoostEffective(e.reach, JOBS.find((j) => j.id === e.jobId)?.location ?? '', userLocation))
+      .map((e) => e.jobId),
+  );
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Semua');
+  const [locationOptionsVisible, setLocationOptionsVisible] = useState(false);
 
   const categories = useMemo(() => ['Semua', ...Array.from(new Set(JOBS.map((j) => j.category)))], []);
   const filtered = JOBS.filter((j) => {
@@ -19,7 +32,7 @@ export default function SearchScreen() {
     const inQuery = !q || `${j.title} ${j.company} ${j.category} ${j.location}`.toLowerCase().includes(q);
     return inCategory && inQuery;
   });
-  const sorted = [...filtered].sort((a, b) => Number(boostedJobIds.includes(b.id)) - Number(boostedJobIds.includes(a.id)));
+  const sorted = [...filtered].sort((a, b) => Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id)));
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -27,8 +40,39 @@ export default function SearchScreen() {
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Temukan lowongan yang sesuai dengan keahlian dan preferensi Anda.</Text>
 
       <View className="mt-4">
+        <View className="flex-row items-center gap-2">
+          <Pressable onPress={() => setLocationOptionsVisible(true)} className="items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+            <Ionicons name="location-outline" size={20} color="#0F172A" />
+            <Text className="text-sm font-semibold text-slate-900 dark:text-white">{userLocation}</Text>
+          </Pressable>
+        </View>
+      </View>
+      <View className="mt-3">
         <Input value={query} onChangeText={setQuery} placeholder="Judul, perusahaan, atau lokasi..." />
       </View>
+
+      {locationOptionsVisible ? (
+        <Card className="mt-3">
+          <Text className="font-bold text-slate-900 dark:text-white mb-3">Pilih Lokasi</Text>
+          <View className="flex-row flex-wrap gap-2">
+            {CITY_OPTIONS.map((city) => {
+              const active = city === userLocation;
+              return (
+                <Pressable
+                  key={city}
+                  onPress={() => {
+                    setLocation(city);
+                    setLocationOptionsVisible(false);
+                  }}
+                  className={`rounded-xl px-3 py-2 text-center ${active ? 'bg-primary text-slate-950' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}`}
+                >
+                  <Text className={`font-semibold ${active ? 'text-slate-950' : 'text-slate-700 dark:text-slate-200'}`}>{city}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Card>
+      ) : null}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-4" contentContainerClassName="gap-2 pr-2">
         {categories.map((c) => {
@@ -48,7 +92,7 @@ export default function SearchScreen() {
         {filtered.length} lowongan ditemukan
       </Text>
       {sorted.map((job) => (
-        <JobCard key={job.id} job={job} boosted={boostedJobIds.includes(job.id)} onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })} />
+        <JobCard key={job.id} job={job} boosted={boostedForMe.has(job.id)} onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })} />
       ))}
       {filtered.length === 0 ? (
         <Text className="mt-8 text-center text-base text-slate-400">Tidak ada lowongan yang cocok. Coba kata kunci lain.</Text>

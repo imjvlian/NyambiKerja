@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { BOOST_PACKAGES, JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
+import { BOOST_REACH_LABELS, type BoostReach } from '@/types';
 
 const METHODS = ['QRIS', 'Virtual Account', 'E-Wallet'];
 
@@ -17,15 +18,28 @@ const BENEFITS = [
   'Jangkauan hingga tiga kali lebih luas',
 ];
 
+const REACH_OPTIONS: { value: BoostReach; label: string; desc: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { value: 'national', label: 'Nasional', desc: 'Tampil untuk semua pencari kerja di seluruh Indonesia', icon: 'globe-outline' },
+  { value: 'nearby', label: 'Terdekat (50 km)', desc: 'Hanya pencari dalam radius 50 km dari lokasi lowongan · 20% lebih hemat', icon: 'locate-outline' },
+  { value: 'city', label: 'Kota Lowongan Saja', desc: 'Hanya pencari yang berlokasi di kota yang sama · 40% lebih hemat', icon: 'location-outline' },
+];
+
+const REACH_MULTIPLIER: Record<BoostReach, number> = {
+  national: 1,
+  nearby: 0.8,
+  city: 0.6,
+};
+
 export default function BoostJobScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const job = JOBS.find((j) => j.id === id);
-  const boostedJobIds = useAppStore((s) => s.boostedJobIds);
+  const boostedEntries = useAppStore((s) => s.boostedEntries);
   const boostJob = useAppStore((s) => s.boostJob);
   const theme = useAppStore((s) => s.theme);
   const [packageId, setPackageId] = useState('boost-7');
   const [method, setMethod] = useState(METHODS[0]);
+  const [reach, setReach] = useState<BoostReach>('national');
 
   if (!job) {
     return (
@@ -37,13 +51,14 @@ export default function BoostJobScreen() {
   }
 
   const selected = BOOST_PACKAGES.find((p) => p.id === packageId) ?? BOOST_PACKAGES[1];
-  const alreadyBoosted = boostedJobIds.includes(job.id);
+  const effectivePrice = Math.round((selected.price * REACH_MULTIPLIER[reach]) / 1000) * 1000;
+  const alreadyBoosted = boostedEntries.some((e) => e.jobId === job.id);
 
   const onSubmit = () => {
-    boostJob(job.id);
+    boostJob(job.id, reach);
     Alert.alert(
       alreadyBoosted ? 'Boost Diperpanjang' : 'Boost Berhasil Diaktifkan',
-      `Lowongan "${job.title}" kini berstatus Unggulan selama ${selected.days} hari. Pembayaran ${formatRupiah(selected.price)} via ${method} telah diterima.`,
+      `Lowongan "${job.title}" kini berstatus Unggulan selama ${selected.days} hari dengan jangkauan ${BOOST_REACH_LABELS[reach].toLowerCase()}. Pembayaran ${formatRupiah(effectivePrice)} via ${method} telah diterima.`,
       [{ text: 'Kelola Lowongan', onPress: () => router.replace('/(employer)/jobs') }],
     );
   };
@@ -91,6 +106,32 @@ export default function BoostJobScreen() {
         </View>
       </Card>
 
+      <Text className="mb-2 mt-6 text-sm font-semibold text-slate-600 dark:text-slate-300">Jangkauan Target</Text>
+      <View className="gap-3">
+        {REACH_OPTIONS.map((opt) => {
+          const active = reach === opt.value;
+          return (
+            <Pressable
+              key={opt.value}
+              onPress={() => setReach(opt.value)}
+              className={`flex-row items-center gap-3 rounded-2xl border bg-white p-4 dark:bg-slate-900 ${
+                active ? 'border-primary-600 dark:border-primary' : 'border-slate-200 dark:border-slate-800'
+              }`}>
+              <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
+                <Ionicons name={opt.icon} size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
+              </View>
+              <View className="flex-1">
+                <Text className="font-bold text-slate-900 dark:text-white">{opt.label}</Text>
+                <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{opt.desc}</Text>
+              </View>
+              <View className={`h-6 w-6 items-center justify-center rounded-full border-2 ${active ? 'border-primary-600 dark:border-primary' : 'border-slate-300 dark:border-slate-600'}`}>
+                {active ? <View className="h-3 w-3 rounded-full bg-primary-600 dark:bg-primary" /> : null}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+
       <Text className="mb-2 mt-6 text-sm font-semibold text-slate-600 dark:text-slate-300">Pilih paket boost</Text>
       <View className="gap-3">
         {BOOST_PACKAGES.map((pkg) => {
@@ -136,7 +177,7 @@ export default function BoostJobScreen() {
       <Card className="mt-5">
         <View className="flex-row items-center justify-between">
           <Text className="font-bold text-slate-900 dark:text-white">Total Pembayaran</Text>
-          <Text className="text-xl font-black text-slate-900 dark:text-primary">{formatRupiah(selected.price)}</Text>
+          <Text className="text-xl font-black text-slate-900 dark:text-primary">{formatRupiah(effectivePrice)}</Text>
         </View>
       </Card>
 

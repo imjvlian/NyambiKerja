@@ -48,8 +48,8 @@ export default function AdminHome() {
   const router = useRouter();
   const user = useAppStore((s) => s.user);
   const theme = useAppStore((s) => s.theme);
-  const boostedJobIds = useAppStore((s) => s.boostedJobIds);
-  const boostedJobs = JOBS.filter((j) => boostedJobIds.includes(j.id));
+  const boostedEntries = useAppStore((s) => s.boostedEntries);
+  const boostedJobs = JOBS.filter((j) => boostedEntries.some((e) => e.jobId === j.id));
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
