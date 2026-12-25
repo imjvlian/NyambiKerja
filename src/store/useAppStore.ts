@@ -26,7 +26,7 @@ interface AppState {
   reports: ContentReport[];
   login: (user: AppUser) => void;
   logout: () => void;
-  updateProfile: (partial: Pick<AppUser, 'name' | 'email'>) => void;
+  updateProfile: (partial: Pick<AppUser, 'name' | 'email' | 'phone' | 'photo'>) => void;
   setSkills: (skills: string[]) => void;
   markNotificationsRead: (ids: string[]) => void;
   markChatRead: (id: string) => void;

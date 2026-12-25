@@ -1,4 +1,4 @@
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
@@ -55,11 +55,16 @@ export default function ProfileScreen() {
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <View className="items-center">
-        <View className="h-20 w-20 items-center justify-center rounded-full bg-primary">
-          <Text className="text-3xl font-black text-slate-950">{initial}</Text>
-        </View>
+        {user?.photo ? (
+          <Image source={{ uri: user.photo }} className="h-20 w-20 rounded-full" />
+        ) : (
+          <View className="h-20 w-20 items-center justify-center rounded-full bg-primary">
+            <Text className="text-3xl font-black text-slate-950">{initial}</Text>
+          </View>
+        )}
         <Text className="mt-3 text-xl font-black text-slate-900 dark:text-white">{user?.name ?? 'Pengguna'}</Text>
         <Text className="text-sm text-slate-500 dark:text-slate-300">{user?.email ?? '-'}</Text>
+        {user?.phone && <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{user.phone}</Text>}
         <Text className="mt-1 text-sm font-bold text-primary-700 dark:text-primary">Pencari Kerja</Text>
       </View>
 

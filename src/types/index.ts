@@ -4,6 +4,8 @@ export interface AppUser {
   name: string;
   email: string;
   role: UserRole;
+  phone?: string;
+  photo?: string;
 }
 
 export type JobType = 'full_time' | 'part_time' | 'freelance' | 'contract';
