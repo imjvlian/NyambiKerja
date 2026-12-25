@@ -5,11 +5,15 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "scheme": "nyambikerja",
     "userInterfaceStyle": "automatic",
-    "src": "src",
-    "plugins": [
-      "expo-router"
-    ],
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.imjvlian.nyambikerja"
@@ -25,18 +29,8 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
+      "bundler": "metro",
       "favicon": "./assets/favicon.png"
-    },
-    "extra": {
-      "router": {
-        "origin": false
-      },
-      "eas": {
-        "projectId": "nyambikerja-local"
-      }
-    },
-    "runtimeVersion": {
-      "policy": "appVersion"
     }
   }
 }

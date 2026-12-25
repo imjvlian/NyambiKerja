@@ -1,46 +1,43 @@
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
-import { useTheme } from '../store/themeStore';
-import { useAuthStore } from '../store/authStore';
-import { useThemeStore } from '../store/themeStore';
-import { Button } from '../components/ui/Button';
-import { Link } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { Pressable, Text, View } from 'react-native';
+import { useColorScheme } from 'nativewind';
 
-export default function Root() {
-  const theme = useTheme();
-  const { user, isAuthenticated } = useAuthStore();
-  const { mode } = useThemeStore();
+export default function Index() {
+  const { colorScheme, toggleColorScheme } = useColorScheme();
+  const isDark = colorScheme === 'dark';
 
-  // Jika belum selesai memuat auth dari AsyncStorage, tampilkan loading
-  if (!isAuthenticated && user === null) {
-    return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <ActivityIndicator size="large" color={theme.accent} />
-        <Text style={[styles.loadingText, { color: theme.textSecondary }]}>Memuat...</Text>
+  return (
+    <View className="flex-1 items-center justify-center bg-white px-6 dark:bg-slate-900">
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <View className="w-16 h-16 rounded-2xl bg-primary items-center justify-center">
+        <Text className="text-2xl font-black text-slate-950">NK</Text>
       </View>
-    );
-  }
+      <Text className="mt-5 text-3xl font-black text-slate-900 dark:text-white">
+        Nyambi Kerja
+      </Text>
+      <Text className="mt-2 text-center text-base text-slate-500 dark:text-slate-400">
+        Setup Expo Router + NativeWind berhasil. Tombol di bawah membuktikan dark mode jalan.
+      </Text>
 
-  // Jika sudah login, arahkan berdasarkan role
-  if (isAuthenticated && user) {
-    if (user.role === 'job_seeker') {
-      return <Link href="/(jobseeker)">Lanjut ke Beranda Pencari Kerja</Link>;
-    }
-    return <Link href="/(employer)">Lanjut ke Beranda Pemberi Kerja</Link>;
-  }
+      <View className="mt-6 w-full rounded-2xl bg-slate-100 p-4 dark:bg-slate-800">
+        <Text className="text-sm text-slate-500 dark:text-slate-400">Mode saat ini</Text>
+        <Text className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+          {isDark ? 'Gelap' : 'Terang'}
+        </Text>
+        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Aksen utama memakai lime #D4FF00 (bg-primary).
+        </Text>
+      </View>
 
-  // Belum login, arahkan ke login
-  return <Link href="/login">Masuk ke Login</Link>;
+      <Pressable
+        onPress={toggleColorScheme}
+        className="mt-6 w-full rounded-xl bg-primary py-4 items-center active:opacity-80"
+        accessibilityRole="button"
+        accessibilityLabel="Ganti tema gelap terang">
+        <Text className="text-base font-bold text-slate-950">
+          {isDark ? 'Pindah ke mode terang' : 'Pindah ke mode gelap'}
+        </Text>
+      </Pressable>
+    </View>
+  );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 14,
-  },
-});
-

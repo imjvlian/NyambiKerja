@@ -39,5 +39,3 @@ yarn-error.*
 # generated native folders
 /ios
 /android
-echo expo-start.log >> .gitignore
-expo-start.log
