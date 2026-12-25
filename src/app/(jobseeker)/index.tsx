@@ -80,16 +80,16 @@ export default function JobseekerHome() {
         <NotificationBell count={unreadCount} onPress={() => router.push('/(jobseeker)/notifications')} />
       </View>
 
-      {/* Satu baris: search bar 80% kiri + tombol lokasi 20% kanan */}
-      <View className="mt-5 flex-row gap-2">
-        <View className="flex-4">
+      {/* Satu baris: search bar besar kiri + tombol lokasi kecil (ikon) kanan */}
+      <View className="mt-5 flex-row items-center gap-2">
+        <View className="flex-1">
           <Input value={query} onChangeText={setQuery} placeholder="Cari lowongan..." />
         </View>
         <Pressable
           onPress={() => setLocationOptionsVisible(!locationOptionsVisible)}
-          className="flex-1 items-center justify-center px-4 py-3 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"
+          className="items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 w-12 h-12"
         >
-          <Ionicons name="location-outline" size={20} color="#0F172A" />
+          <Ionicons name="location-outline" size={18} color="#0F172A" />
         </Pressable>
       </View>
 
