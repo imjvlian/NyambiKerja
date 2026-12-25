@@ -20,8 +20,8 @@ export default function SearchScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Text className="text-2xl font-black text-slate-900 dark:text-white">Cari lowongan</Text>
-      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Filter berdasarkan kata kunci dan kategori.</Text>
+      <Text className="text-2xl font-black text-slate-900 dark:text-white">Lowongan</Text>
+      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Temukan lowongan yang sesuai dengan keahlian dan preferensi Anda.</Text>
 
       <View className="mt-4">
         <Input value={query} onChangeText={setQuery} placeholder="Judul, perusahaan, atau lokasi..." />

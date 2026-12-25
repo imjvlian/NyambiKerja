@@ -7,9 +7,10 @@ import { formatRupiah } from '@/utils/format';
 interface Props {
   job: Job;
   onPress: () => void;
+  matchPercent?: number;
 }
 
-export function JobCard({ job, onPress }: Props) {
+export function JobCard({ job, onPress, matchPercent }: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -26,6 +27,7 @@ export function JobCard({ job, onPress }: Props) {
       </Text>
       <View className="mt-3 flex-row gap-2">
         <Badge label={job.category} variant="neutral" />
+        {matchPercent !== undefined && matchPercent > 0 ? <Badge label={`${matchPercent}% sesuai keahlian`} variant="accent" /> : null}
       </View>
     </Pressable>
   );

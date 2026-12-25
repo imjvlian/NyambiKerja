@@ -61,3 +61,19 @@ export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
   accepted: 'Diterima',
   rejected: 'Ditolak',
 };
+
+export interface ChatMessage {
+  id: string;
+  from: 'me' | 'them';
+  text: string;
+  time: string;
+}
+
+export interface Conversation {
+  id: string;
+  company: string;
+  jobTitle: string;
+  initials: string;
+  unread: boolean;
+  messages: ChatMessage[];
+}

@@ -117,3 +117,39 @@ export const JOB_TYPE_LABELS: Record<string, string> = {
   freelance: 'Freelance',
   contract: 'Contract',
 };
+
+export const CONVERSATIONS = [
+  {
+    id: 'chat-1',
+    company: 'TechSolusi Indonesia',
+    jobTitle: 'Mobile App Developer',
+    initials: 'TS',
+    unread: true,
+    messages: [
+      { id: 'm1', from: 'them' as const, text: 'Selamat pagi. Profil Anda menarik perhatian tim kami setelah meninjau lamaran yang masuk.', time: '09:41' },
+      { id: 'm2', from: 'me' as const, text: 'Terima kasih atas kesempatannya. Saya senang dapat mengikuti proses seleksi lebih lanjut.', time: '09:45' },
+      { id: 'm3', from: 'them' as const, text: 'Apakah Anda tersedia untuk wawancara dalam minggu ini? Silakan pilih jadwal yang sesuai.', time: '09:52' },
+    ],
+  },
+  {
+    id: 'chat-2',
+    company: 'Kreasi Visual',
+    jobTitle: 'Graphic Designer',
+    initials: 'KV',
+    unread: true,
+    messages: [
+      { id: 'm1', from: 'them' as const, text: 'Portofolio Anda sudah kami terima. Berikutnya kami akan meninjau kesesuaiannya dengan kebutuhan proyek.', time: 'Kemarin' },
+      { id: 'm2', from: 'me' as const, text: 'Baik, terima kasih informasinya. Saya siap memberikan revisi apabila diperlukan.', time: 'Kemarin' },
+    ],
+  },
+  {
+    id: 'chat-3',
+    company: 'Media Nusantara',
+    jobTitle: 'Content Writer',
+    initials: 'MN',
+    unread: false,
+    messages: [
+      { id: 'm1', from: 'them' as const, text: 'Terima kasih atas tulisan uji yang Anda kirimkan. Tim redaksi akan mempelajarinya terlebih dahulu.', time: 'Senin' },
+    ],
+  },
+];

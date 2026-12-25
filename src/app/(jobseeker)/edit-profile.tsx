@@ -10,11 +10,13 @@ export default function EditProfileScreen() {
   const router = useRouter();
   const user = useAppStore((s) => s.user);
   const updateProfile = useAppStore((s) => s.updateProfile);
+  const savedSkills = useAppStore((s) => s.skills);
+  const setSkillsStored = useAppStore((s) => s.setSkills);
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('');
   const [location, setLocation] = useState('');
-  const [skills, setSkills] = useState('');
+  const [skills, setSkills] = useState(() => savedSkills.join(', '));
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
@@ -43,7 +45,8 @@ export default function EditProfileScreen() {
           className="mt-6"
           onPress={() => {
             updateProfile({ name: name.trim() || 'Pengguna', email: email.trim() || 'pengguna@nyambikerja.id' });
-            Alert.alert('Profil tersimpan', 'Nama dan email Anda telah diperbarui.');
+            setSkillsStored(skills.split(',').map((s) => s.trim()).filter(Boolean));
+            Alert.alert('Profil Tersimpan', 'Nama, email, dan keahlian Anda telah diperbarui. Rekomendasi di beranda akan menyesuaikan.');
             router.back();
           }}
         />

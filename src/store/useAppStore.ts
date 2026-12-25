@@ -14,9 +14,11 @@ interface AppState {
   claimedGigIds: string[];
   watchedAdIds: string[];
   transactions: WalletTransaction[];
+  skills: string[];
   login: (user: AppUser) => void;
   logout: () => void;
   updateProfile: (partial: Pick<AppUser, 'name' | 'email'>) => void;
+  setSkills: (skills: string[]) => void;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   applyJob: (jobId: string) => void;
@@ -53,6 +55,7 @@ export const useAppStore = create<AppState>()(
       claimedGigIds: [],
       watchedAdIds: [],
       transactions: [],
+      skills: ['React Native', 'TypeScript', 'Figma'],
 
       login: (user) => {
         const previous = get().user;
@@ -67,6 +70,8 @@ export const useAppStore = create<AppState>()(
 
       updateProfile: (partial) =>
         set((s) => ({ user: s.user ? { ...s.user, ...partial } : s.user })),
+
+      setSkills: (skills) => set({ skills }),
 
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),
