@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import * as Location from 'expo-location';
 import type {
   ApplicationStatus,
   AppRating,
@@ -42,6 +43,10 @@ interface AppState {
   markChatRead: (id: string) => void;
   setLastActiveTabName: (name: string) => void;
   setLocation: (location: string) => void;
+  gpsLocation: { lat: number; lng: number; city: string } | null;
+  gpsLoading: boolean;
+  setGpsLocation: (lat: number, lng: number, city: string) => void;
+  requestLocationPermission: () => Promise<boolean>;
   boostJob: (jobId: string, reach: BoostReach) => void;
   addRating: (rating: Omit<AppRating, 'id' | 'date'>) => void;
   addReport: (report: Omit<ContentReport, 'id' | 'date' | 'status'>) => void;
@@ -100,6 +105,8 @@ export const useAppStore = create<AppState>()(
       readChatIds: [],
       lastActiveTabName: null,
       location: 'Jakarta',
+      gpsLocation: null,
+      gpsLoading: false,
       boostedEntries: [],
       ratings: [],
       reports: [
@@ -141,6 +148,19 @@ export const useAppStore = create<AppState>()(
         set((s) => (s.lastActiveTabName === name ? s : { lastActiveTabName: name })),
 
       setLocation: (location) => set({ location }),
+
+      setGpsLocation: (lat, lng, city) =>
+        set({ gpsLocation: { lat, lng, city }, gpsLoading: false }),
+
+      requestLocationPermission: async () => {
+        set({ gpsLoading: true });
+        let current = await Location.getForegroundPermissionsAsync();
+        if (!current.granted) {
+          current = await Location.requestForegroundPermissionsAsync();
+        }
+        set({ gpsLoading: false });
+        return !!current.granted;
+      },
 
       boostJob: (jobId, reach) =>
         set((s) => ({
@@ -298,4 +318,45 @@ export function useStoreHydrated(): boolean {
     return unsub;
   }, [hydrated]);
   return hydrated;
+}
+
+/**
+ * Hook deteksi lokasi GPS saat ini via expo-location.
+ * Memanggil requestLocationPermission, mengambil koordinat saat ini,
+ * reverse geocode sederhana untuk nama kota, lalu menyimpan ke store
+ * melalui setGpsLocation dan memperbarui location (kota aktif).
+ * Mengembalikan { start, gpsLocation, gpsLoading }.
+ */
+export function useGpsLocation() {
+  const gpsLocation = useAppStore((s) => s.gpsLocation);
+  const gpsLoading = useAppStore((s) => s.gpsLoading);
+  const requestLocationPermission = useAppStore((s) => s.requestLocationPermission);
+  const setGpsLocation = useAppStore((s) => s.setGpsLocation);
+  const setLocation = useAppStore((s) => s.setLocation);
+
+  const start = useCallback(async () => {
+    const granted = await requestLocationPermission();
+    if (!granted) return;
+    try {
+      const { coords } = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      let city = '';
+      try {
+        const geocode = await Location.reverseGeocodeAsync({
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+        });
+        city = geocode?.[0]?.city ?? geocode?.[0]?.region ?? '';
+      } catch {
+        city = '';
+      }
+      setGpsLocation(coords.latitude, coords.longitude, city);
+      if (city) setLocation(city);
+    } catch {
+      // Lokasi tidak tersedia atau izin ditolak.
+    }
+  }, [requestLocationPermission, setGpsLocation, setLocation]);
+
+  return { start, gpsLocation, gpsLoading };
 }

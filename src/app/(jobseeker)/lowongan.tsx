@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -6,7 +6,7 @@ import { JobCard } from '@/components/JobCard';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { JOBS } from '@/data/mock';
-import { useAppStore } from '@/store/useAppStore';
+import { useAppStore, useGpsLocation } from '@/store/useAppStore';
 import { isBoostEffective, jobDistanceKm } from '@/utils/location';
 
 const CITY_OPTIONS = ['Jakarta', 'Bandung', 'Surabaya', 'Semarang', 'Yogyakarta', 'Medan', 'Makassar', 'Denpasar'];
@@ -16,6 +16,12 @@ export default function SearchScreen() {
   const boostedEntries = useAppStore((s) => s.boostedEntries);
   const userLocation = useAppStore((s) => s.location);
   const setLocation = useAppStore((s) => s.setLocation);
+  const { start: detectGps } = useGpsLocation();
+
+  useEffect(() => {
+    detectGps();
+  }, [detectGps]);
+
   const savedJobIds = useAppStore((s) => s.savedJobIds);
   const saveJob = useAppStore((s) => s.saveJob);
   const unsaveJob = useAppStore((s) => s.unsaveJob);
@@ -56,9 +62,12 @@ export default function SearchScreen() {
         </View>
         <Pressable
           onPress={() => setLocationOptionsVisible(!locationOptionsVisible)}
-          className="items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 w-12 h-12 min-h-[52px]"
+          className="flex-row items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 min-h-[52px]"
         >
-          <Ionicons name="location-outline" size={18} color="#D4FF00" />
+          <Ionicons name="location-outline" size={16} color="#D4FF00" />
+          <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate" numberOfLines={1}>
+            {userLocation}
+          </Text>
         </Pressable>
       </View>
 
