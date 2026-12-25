@@ -3,7 +3,6 @@ import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-n
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useAppStore } from '@/store/useAppStore';
 import type { UserRole } from '@/types';
 
@@ -36,7 +35,6 @@ export default function RegisterScreen() {
           <Pressable onPress={() => router.back()} accessibilityLabel="Kembali">
             <Text className="text-base font-bold text-slate-900 dark:text-white">Kembali</Text>
           </Pressable>
-          <ThemeToggle />
         </View>
 
         <Text className="mt-8 text-3xl font-black text-slate-900 dark:text-white">Buat akun</Text>

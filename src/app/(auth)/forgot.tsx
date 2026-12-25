@@ -3,7 +3,6 @@ import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from '
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -16,7 +15,6 @@ export default function ForgotPasswordScreen() {
           <Pressable onPress={() => router.back()}>
             <Text className="font-bold text-slate-900 dark:text-white">Kembali</Text>
           </Pressable>
-          <ThemeToggle />
         </View>
 
         <Text className="mt-10 text-3xl font-black text-slate-900 dark:text-white">Lupa kata sandi?</Text>

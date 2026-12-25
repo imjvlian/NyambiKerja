@@ -3,7 +3,6 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { GigCard } from '@/components/GigCard';
 import { JobCard } from '@/components/JobCard';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { GIGS, JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
@@ -27,7 +26,6 @@ export default function JobseekerHome() {
             className="h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
             <Ionicons name="notifications-outline" size={20} color="#0F172A" />
           </Pressable>
-          <ThemeToggle />
         </View>
       </View>
 

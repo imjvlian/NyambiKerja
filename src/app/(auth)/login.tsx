@@ -3,7 +3,6 @@ import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-n
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useAppStore } from '@/store/useAppStore';
 import type { UserRole } from '@/types';
 
@@ -33,7 +32,6 @@ export default function LoginScreen() {
           <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary">
             <Text className="text-lg font-black text-slate-950">NK</Text>
           </View>
-          <ThemeToggle />
         </View>
 
         <Text className="mt-8 text-3xl font-black text-slate-900 dark:text-white">Masuk</Text>

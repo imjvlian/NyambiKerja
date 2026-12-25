@@ -2,7 +2,6 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
@@ -25,7 +24,6 @@ function MenuRow({ label, hint, onPress }: { label: string; hint: string; onPres
 export default function ProfileScreen() {
   const router = useRouter();
   const user = useAppStore((s) => s.user);
-  const theme = useAppStore((s) => s.theme);
   const balance = useAppStore((s) => s.balance);
   const appliedCount = useAppStore((s) => s.appliedJobIds.length);
   const claimedCount = useAppStore((s) => s.claimedGigIds.length);
@@ -65,15 +63,6 @@ export default function ProfileScreen() {
         <MenuRow label="Pengaturan" hint="Tema, notifikasi, tentang aplikasi" onPress={() => router.push('/(jobseeker)/settings')} />
         <MenuRow label="Lamaran saya" hint="Lihat status lamaran" onPress={() => router.push('/(jobseeker)/applications')} />
         <MenuRow label="Dompet saya" hint="Saldo & riwayat transaksi" onPress={() => router.push('/(jobseeker)/wallet')} />
-        <Card>
-          <View className="flex-row items-center justify-between">
-            <View>
-              <Text className="font-bold text-slate-900 dark:text-white">Tema aplikasi</Text>
-              <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Saat ini: {theme === 'dark' ? 'Gelap' : 'Terang'}</Text>
-            </View>
-            <ThemeToggle />
-          </View>
-        </Card>
       </View>
 
       <Button

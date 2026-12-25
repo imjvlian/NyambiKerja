@@ -2,7 +2,6 @@ import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
@@ -24,7 +23,6 @@ export default function EmployerHome() {
           <Text className="text-2xl font-black text-slate-900 dark:text-white">Halo, {user?.name ?? 'Perusahaan'}</Text>
           <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Kelola lowongan & task sampingan</Text>
         </View>
-        <ThemeToggle />
       </View>
 
       <View className="mt-5 flex-row gap-3">

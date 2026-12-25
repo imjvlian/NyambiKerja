@@ -2,16 +2,13 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function CompanyProfileScreen() {
   const router = useRouter();
   const user = useAppStore((s) => s.user);
   const updateProfile = useAppStore((s) => s.updateProfile);
-  const theme = useAppStore((s) => s.theme);
   const logout = useAppStore((s) => s.logout);
   const [companyName, setCompanyName] = useState(user?.name ?? '');
   const [industry, setIndustry] = useState('');
@@ -44,17 +41,8 @@ export default function CompanyProfileScreen() {
           }}
         />
 
-        <Card className="mt-5">
-          <View className="flex-row items-center justify-between">
-            <View>
-              <Text className="font-bold text-slate-900 dark:text-white">Tema aplikasi</Text>
-              <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Saat ini: {theme === 'dark' ? 'Gelap' : 'Terang'}</Text>
-            </View>
-            <ThemeToggle />
-          </View>
-        </Card>
-
         <Button title="Kelola lowongan saya" variant="outline" className="mt-5" onPress={() => router.push('/(employer)/jobs')} />
+        <Button title="Pengaturan" variant="outline" className="mt-3" onPress={() => router.push('/(employer)/settings')} />
         <Button title="Keluar akun" variant="danger" className="mt-3" onPress={logout} />
       </ScrollView>
     </KeyboardAvoidingView>
