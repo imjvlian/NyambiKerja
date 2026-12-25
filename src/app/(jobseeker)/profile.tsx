@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { OWNER_EMAIL } from '@/constants/owner';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
@@ -43,6 +44,8 @@ export default function ProfileScreen() {
   const appliedCount = useAppStore((s) => s.appliedJobIds.length);
   const claimedCount = useAppStore((s) => s.claimedGigIds.length);
   const logout = useAppStore((s) => s.logout);
+  const login = useAppStore((s) => s.login);
+  const isOwner = user?.email.trim().toLowerCase() === OWNER_EMAIL;
 
   const initial = (user?.name ?? 'P').charAt(0).toUpperCase();
 
@@ -86,6 +89,13 @@ export default function ProfileScreen() {
         className="mt-6"
         onPress={() => Alert.alert('Edit Profil', 'Perubahan profil dan CV Anda telah disimpan.')}
       />
+      {isOwner ? (
+        <Button
+          title="Masuk sebagai Admin"
+          className="mt-3"
+          onPress={() => login({ name: user?.name ?? 'Admin', email: user?.email ?? OWNER_EMAIL, role: 'admin' })}
+        />
+      ) : null}
       <Button
         title="Keluar"
         variant="danger"

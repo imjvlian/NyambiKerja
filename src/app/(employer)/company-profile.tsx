@@ -3,6 +3,7 @@ import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from '
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { OWNER_EMAIL } from '@/constants/owner';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function CompanyProfileScreen() {
@@ -10,6 +11,8 @@ export default function CompanyProfileScreen() {
   const user = useAppStore((s) => s.user);
   const updateProfile = useAppStore((s) => s.updateProfile);
   const logout = useAppStore((s) => s.logout);
+  const login = useAppStore((s) => s.login);
+  const isOwner = user?.email.trim().toLowerCase() === OWNER_EMAIL;
   const [companyName, setCompanyName] = useState(user?.name ?? '');
   const [industry, setIndustry] = useState('');
   const [location, setLocation] = useState('');
@@ -43,6 +46,13 @@ export default function CompanyProfileScreen() {
 
         <Button title="Kelola lowongan saya" variant="outline" className="mt-5" onPress={() => router.push('/(employer)/jobs')} />
         <Button title="Pengaturan" variant="outline" className="mt-3" onPress={() => router.push('/(employer)/settings')} />
+        {isOwner ? (
+          <Button
+            title="Masuk sebagai Admin"
+            className="mt-3"
+            onPress={() => login({ name: user?.name ?? 'Admin', email: user?.email ?? OWNER_EMAIL, role: 'admin' })}
+          />
+        ) : null}
         <Button title="Keluar akun" variant="danger" className="mt-3" onPress={logout} />
       </ScrollView>
     </KeyboardAvoidingView>

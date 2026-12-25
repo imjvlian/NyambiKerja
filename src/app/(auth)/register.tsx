@@ -9,7 +9,6 @@ import type { UserRole } from '@/types';
 const ROLES: { value: UserRole; label: string }[] = [
   { value: 'job_seeker', label: 'Pencari Kerja' },
   { value: 'employer', label: 'Pemberi Kerja' },
-  { value: 'admin', label: 'Admin' },
 ];
 
 export default function RegisterScreen() {
