@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { JOBS } from '@/data/mock';
 import { formatRupiah } from '@/utils/format';
-import { useAppStore } from '@/store/useAppStore';
+import { SwitchToggle } from '@/components/ui/SwitchToggle';
 
 export default function EmployerJobsScreen() {
   const router = useRouter();
-  const theme = useAppStore((s) => s.theme);
   const [activeMap, setActiveMap] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(JOBS.map((j) => [j.id, true])),
   );
@@ -38,11 +37,10 @@ export default function EmployerJobsScreen() {
               </View>
               <View className="mt-3 flex-row items-center justify-between">
                 <Text className="text-sm text-slate-500 dark:text-slate-300">Tampilkan di pencarian</Text>
-                <Switch
+                <SwitchToggle
                   value={active}
                   onValueChange={(v) => setActiveMap((m) => ({ ...m, [job.id]: v }))}
-                  trackColor={{ false: theme === 'dark' ? '#334155' : '#CBD5E1', true: '#65A30D' }}
-                  thumbColor="#FFFFFF"
+                  accessibilityLabel="Tampilkan lowongan di pencarian"
                 />
               </View>
               <Button title="Lihat pelamar" variant="outline" className="mt-3" onPress={() => router.push('/(employer)/applicants')} />

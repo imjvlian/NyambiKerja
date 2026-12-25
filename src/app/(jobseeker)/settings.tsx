@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { ThemeSwitch } from '@/components/ui/ThemeSwitch';
+import { SwitchToggle } from '@/components/ui/SwitchToggle';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function SettingsScreen() {
   const router = useRouter();
   const theme = useAppStore((s) => s.theme);
+  const setTheme = useAppStore((s) => s.setTheme);
   const logout = useAppStore((s) => s.logout);
   const [pushEnabled, setPushEnabled] = useState(true);
   const [emailEnabled, setEmailEnabled] = useState(true);
@@ -27,7 +28,7 @@ export default function SettingsScreen() {
               <Text className="font-bold text-slate-900 dark:text-white">Tema aplikasi</Text>
               <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Saat ini: {theme === 'dark' ? 'Gelap' : 'Terang'}</Text>
             </View>
-            <ThemeSwitch />
+            <SwitchToggle value={theme === 'dark'} onValueChange={(v) => setTheme(v ? 'dark' : 'light')} accessibilityLabel="Tema aplikasi" />
           </View>
         </Card>
 
@@ -37,7 +38,7 @@ export default function SettingsScreen() {
               <Text className="font-bold text-slate-900 dark:text-white">Notifikasi push</Text>
               <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Info lamaran & task baru</Text>
             </View>
-            <Switch value={pushEnabled} onValueChange={setPushEnabled} trackColor={{ false: theme === 'dark' ? '#334155' : '#CBD5E1', true: '#65A30D' }} thumbColor="#FFFFFF" />
+            <SwitchToggle value={pushEnabled} onValueChange={setPushEnabled} accessibilityLabel="Notifikasi push" />
           </View>
         </Card>
 
@@ -47,7 +48,7 @@ export default function SettingsScreen() {
               <Text className="font-bold text-slate-900 dark:text-white">Notifikasi email</Text>
               <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Ringkasan mingguan ke email</Text>
             </View>
-            <Switch value={emailEnabled} onValueChange={setEmailEnabled} trackColor={{ false: theme === 'dark' ? '#334155' : '#CBD5E1', true: '#65A30D' }} thumbColor="#FFFFFF" />
+            <SwitchToggle value={emailEnabled} onValueChange={setEmailEnabled} accessibilityLabel="Notifikasi email" />
           </View>
         </Card>
 
