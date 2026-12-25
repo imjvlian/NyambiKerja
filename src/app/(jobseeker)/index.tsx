@@ -28,6 +28,7 @@ export default function JobseekerHome() {
   const user = useAppStore((s) => s.user);
   const balance = useAppStore((s) => s.balance);
   const skills = useAppStore((s) => s.skills);
+  const theme = useAppStore((s) => s.theme);
 
   const recommendations = useMemo(
     () =>
@@ -52,7 +53,7 @@ export default function JobseekerHome() {
           onPress={() => router.push('/(jobseeker)/notifications')}
           accessibilityLabel="Notifikasi"
           className="h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-900">
-          <Ionicons name="notifications-outline" size={20} color="#0F172A" />
+          <Ionicons name="notifications-outline" size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
         </Pressable>
       </View>
 

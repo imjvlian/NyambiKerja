@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 import type { Gig, GigPlatform } from '@/types';
 import { formatRupiah } from '@/utils/format';
+import { useAppStore } from '@/store/useAppStore';
 
 const ICONS: Record<GigPlatform, keyof typeof Ionicons.glyphMap> = {
   instagram: 'logo-instagram',
@@ -25,13 +26,14 @@ interface Props {
 }
 
 export function GigCard({ gig, onPress }: Props) {
+  const theme = useAppStore((s) => s.theme);
   return (
     <Pressable
       onPress={onPress}
       className="mb-3 rounded-2xl border border-slate-200 bg-white p-4 active:opacity-80 dark:border-slate-800 dark:bg-slate-900">
       <View className="flex-row items-center gap-3">
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/20">
-          <Ionicons name={ICONS[gig.platform]} size={22} color="#0F172A" />
+          <Ionicons name={ICONS[gig.platform]} size={22} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
         </View>
         <View className="flex-1">
           <Text className="text-base font-bold text-slate-900 dark:text-white">{gig.title}</Text>

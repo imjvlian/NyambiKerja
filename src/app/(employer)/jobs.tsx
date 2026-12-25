@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { JOBS } from '@/data/mock';
 import { formatRupiah } from '@/utils/format';
+import { useAppStore } from '@/store/useAppStore';
 
 export default function EmployerJobsScreen() {
   const router = useRouter();
+  const theme = useAppStore((s) => s.theme);
   const [activeMap, setActiveMap] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(JOBS.map((j) => [j.id, true])),
   );
@@ -39,8 +41,8 @@ export default function EmployerJobsScreen() {
                 <Switch
                   value={active}
                   onValueChange={(v) => setActiveMap((m) => ({ ...m, [job.id]: v }))}
-                  trackColor={{ false: '#E2E8F0', true: '#D4FF00' }}
-                  thumbColor={active ? '#0F172A' : '#FFFFFF'}
+                  trackColor={{ false: theme === 'dark' ? '#334155' : '#CBD5E1', true: '#65A30D' }}
+                  thumbColor="#FFFFFF"
                 />
               </View>
               <Button title="Lihat pelamar" variant="outline" className="mt-3" onPress={() => router.push('/(employer)/applicants')} />

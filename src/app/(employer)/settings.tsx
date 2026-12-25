@@ -3,12 +3,12 @@ import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ThemeSwitch } from '@/components/ui/ThemeSwitch';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function EmployerSettingsScreen() {
   const router = useRouter();
   const theme = useAppStore((s) => s.theme);
-  const toggleTheme = useAppStore((s) => s.toggleTheme);
   const logout = useAppStore((s) => s.logout);
   const [pushEnabled, setPushEnabled] = useState(true);
   const [emailEnabled, setEmailEnabled] = useState(true);
@@ -27,7 +27,7 @@ export default function EmployerSettingsScreen() {
               <Text className="font-bold text-slate-900 dark:text-white">Tema aplikasi</Text>
               <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Saat ini: {theme === 'dark' ? 'Gelap' : 'Terang'}</Text>
             </View>
-            <Switch value={theme === 'dark'} onValueChange={toggleTheme} trackColor={{ false: '#E2E8F0', true: '#D4FF00' }} thumbColor={theme === 'dark' ? '#0F172A' : '#FFFFFF'} />
+            <ThemeSwitch />
           </View>
         </Card>
 
@@ -37,7 +37,7 @@ export default function EmployerSettingsScreen() {
               <Text className="font-bold text-slate-900 dark:text-white">Notifikasi push</Text>
               <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Pelamar & bukti task baru</Text>
             </View>
-            <Switch value={pushEnabled} onValueChange={setPushEnabled} trackColor={{ false: '#E2E8F0', true: '#D4FF00' }} thumbColor="#FFFFFF" />
+            <Switch value={pushEnabled} onValueChange={setPushEnabled} trackColor={{ false: theme === 'dark' ? '#334155' : '#CBD5E1', true: '#65A30D' }} thumbColor="#FFFFFF" />
           </View>
         </Card>
 
@@ -47,7 +47,7 @@ export default function EmployerSettingsScreen() {
               <Text className="font-bold text-slate-900 dark:text-white">Notifikasi email</Text>
               <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Ringkasan aktivitas perusahaan</Text>
             </View>
-            <Switch value={emailEnabled} onValueChange={setEmailEnabled} trackColor={{ false: '#E2E8F0', true: '#D4FF00' }} thumbColor="#FFFFFF" />
+            <Switch value={emailEnabled} onValueChange={setEmailEnabled} trackColor={{ false: theme === 'dark' ? '#334155' : '#CBD5E1', true: '#65A30D' }} thumbColor="#FFFFFF" />
           </View>
         </Card>
 
