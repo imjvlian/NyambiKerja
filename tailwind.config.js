@@ -6,7 +6,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#D4FF00',
+        primary: {
+          DEFAULT: '#D4FF00',
+          600: '#65A30D',
+          700: '#4D7C0F',
+        },
         primarydark: '#A3E635',
       },
     },

@@ -1,0 +1,32 @@
+import { Pressable, Text, View } from 'react-native';
+import { Badge } from '@/components/ui/Badge';
+import { JOB_TYPE_LABELS } from '@/data/mock';
+import type { Job } from '@/types';
+import { formatRupiah } from '@/utils/format';
+
+interface Props {
+  job: Job;
+  onPress: () => void;
+}
+
+export function JobCard({ job, onPress }: Props) {
+  return (
+    <Pressable
+      onPress={onPress}
+      className="mb-3 rounded-2xl border border-slate-200 bg-white p-4 active:opacity-80 dark:border-slate-700 dark:bg-slate-800">
+      <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-1">
+          <Text className="text-xs font-semibold uppercase text-slate-400">{job.company}</Text>
+          <Text className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{job.title}</Text>
+        </View>
+        <Badge label={JOB_TYPE_LABELS[job.jobType] ?? job.jobType} variant="accent" />
+      </View>
+      <Text className="mt-2 text-sm text-slate-500 dark:text-slate-300">
+        {job.location} · {formatRupiah(job.salary)}/{job.salaryType}
+      </Text>
+      <View className="mt-3 flex-row gap-2">
+        <Badge label={job.category} variant="neutral" />
+      </View>
+    </Pressable>
+  );
+}

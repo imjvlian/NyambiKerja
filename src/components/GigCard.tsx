@@ -1,0 +1,46 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, Text, View } from 'react-native';
+import type { Gig, GigPlatform } from '@/types';
+import { formatRupiah } from '@/utils/format';
+
+const ICONS: Record<GigPlatform, keyof typeof Ionicons.glyphMap> = {
+  instagram: 'logo-instagram',
+  google_maps: 'location-outline',
+  tiktok: 'musical-notes-outline',
+  youtube: 'logo-youtube',
+  other: 'clipboard-outline',
+};
+
+const LABELS: Record<GigPlatform, string> = {
+  instagram: 'Instagram',
+  google_maps: 'Google Maps',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  other: 'Lainnya',
+};
+
+interface Props {
+  gig: Gig;
+  onPress: () => void;
+}
+
+export function GigCard({ gig, onPress }: Props) {
+  return (
+    <Pressable
+      onPress={onPress}
+      className="mb-3 rounded-2xl border border-slate-200 bg-white p-4 active:opacity-80 dark:border-slate-700 dark:bg-slate-800">
+      <View className="flex-row items-center gap-3">
+        <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/20">
+          <Ionicons name={ICONS[gig.platform]} size={22} color="#0F172A" />
+        </View>
+        <View className="flex-1">
+          <Text className="text-base font-bold text-slate-900 dark:text-white">{gig.title}</Text>
+          <Text className="text-sm text-slate-500 dark:text-slate-300">
+            {LABELS[gig.platform]} · sisa {gig.remainingQuota}/{gig.quota}
+          </Text>
+        </View>
+        <Text className="text-base font-black text-slate-900 dark:text-primary">{formatRupiah(gig.reward)}</Text>
+      </View>
+    </Pressable>
+  );
+}

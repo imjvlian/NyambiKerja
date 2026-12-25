@@ -1,0 +1,55 @@
+export type UserRole = 'job_seeker' | 'employer';
+
+export interface AppUser {
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
+export type JobType = 'full_time' | 'part_time' | 'freelance' | 'contract';
+
+export interface Job {
+  id: string;
+  title: string;
+  company: string;
+  description: string;
+  location: string;
+  salary: number;
+  salaryType: 'bulan' | 'jam' | 'task';
+  jobType: JobType;
+  category: string;
+  requirements: string[];
+  benefits: string[];
+  deadline: string;
+}
+
+export type GigPlatform = 'instagram' | 'google_maps' | 'tiktok' | 'youtube' | 'other';
+
+export interface Gig {
+  id: string;
+  title: string;
+  description: string;
+  platform: GigPlatform;
+  reward: number;
+  quota: number;
+  remainingQuota: number;
+  proofRequired: string;
+  steps: string[];
+}
+
+export interface AdTask {
+  id: string;
+  title: string;
+  format: 'Video' | 'Banner' | 'Layar penuh';
+  points: number;
+}
+
+export type ApplicationStatus = 'pending' | 'accepted' | 'rejected';
+
+export interface WalletTransaction {
+  id: string;
+  amount: number;
+  description: string;
+  date: string;
+  kind: 'credit' | 'debit';
+}
