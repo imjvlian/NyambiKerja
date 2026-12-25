@@ -10,6 +10,7 @@ export default function JobseekerLayout() {
 
   return (
     <Tabs
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: isDark ? '#D4FF00' : '#4D7C0F',
