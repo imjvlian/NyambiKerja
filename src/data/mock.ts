@@ -106,9 +106,15 @@ export const AD_TASKS: AdTask[] = [
 ];
 
 export const NOTIFICATIONS = [
-  { id: 'n1', title: 'Lamaran diterima', desc: 'Selamat! Lamaran Graphic Designer di Kreasi Visual diterima.', time: 'Baru saja' },
-  { id: 'n2', title: 'Imbalan sampingan telah masuk', desc: 'Rp5.000 dari tugas Ulasan Google Maps telah masuk ke saldo.', time: '1 jam lalu' },
-  { id: 'n3', title: 'Tugas baru di dekatmu', desc: 'Ada 12 pekerjaan sampingan baru di kota kamu.', time: 'Hari ini' },
+  { id: 'n1', title: 'Lamaran diterima', desc: 'Selamat! Lamaran Graphic Designer di Kreasi Visual diterima.', time: 'Baru saja', unread: true },
+  { id: 'n2', title: 'Imbalan sampingan telah masuk', desc: 'Rp5.000 dari tugas Ulasan Google Maps telah masuk ke saldo.', time: '1 jam lalu', unread: true },
+  { id: 'n3', title: 'Tugas baru di dekat Anda', desc: 'Ada 12 pekerjaan sampingan baru di kota Anda.', time: 'Hari ini', unread: false },
+];
+
+export const EMPLOYER_NOTIFICATIONS = [
+  { id: 'e1', title: 'Pelamar baru', desc: 'Budi Santoso melamar sebagai Mobile App Developer.', time: 'Baru saja', unread: true },
+  { id: 'e2', title: 'Bukti tugas menunggu verifikasi', desc: '8 bukti pekerjaan sampingan menunggu persetujuan Anda.', time: '2 jam lalu', unread: true },
+  { id: 'e3', title: 'Pengisian saldo berhasil', desc: 'Saldo perusahaan telah terisi sebesar Rp1.000.000.', time: 'Kemarin', unread: false },
 ];
 
 export const JOB_TYPE_LABELS: Record<string, string> = {

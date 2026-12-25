@@ -15,10 +15,12 @@ interface AppState {
   watchedAdIds: string[];
   transactions: WalletTransaction[];
   skills: string[];
+  readNotificationIds: string[];
   login: (user: AppUser) => void;
   logout: () => void;
   updateProfile: (partial: Pick<AppUser, 'name' | 'email'>) => void;
   setSkills: (skills: string[]) => void;
+  markNotificationsRead: (ids: string[]) => void;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   applyJob: (jobId: string) => void;
@@ -56,6 +58,7 @@ export const useAppStore = create<AppState>()(
       watchedAdIds: [],
       transactions: [],
       skills: ['React Native', 'TypeScript', 'Figma'],
+      readNotificationIds: [],
 
       login: (user) => {
         const previous = get().user;
@@ -72,6 +75,9 @@ export const useAppStore = create<AppState>()(
         set((s) => ({ user: s.user ? { ...s.user, ...partial } : s.user })),
 
       setSkills: (skills) => set({ skills }),
+
+      markNotificationsRead: (ids) =>
+        set((s) => ({ readNotificationIds: Array.from(new Set([...s.readNotificationIds, ...ids])) })),
 
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),

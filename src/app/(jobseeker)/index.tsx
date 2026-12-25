@@ -5,7 +5,8 @@ import { useRouter } from 'expo-router';
 import { AdTaskCard } from '@/components/AdTaskCard';
 import { GigCard } from '@/components/GigCard';
 import { JobCard } from '@/components/JobCard';
-import { AD_TASKS, GIGS, JOBS } from '@/data/mock';
+import { NotificationBell } from '@/components/ui/NotificationBell';
+import { AD_TASKS, GIGS, JOBS, NOTIFICATIONS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import type { Job } from '@/types';
 import { formatRupiah } from '@/utils/format';
@@ -28,7 +29,8 @@ export default function JobseekerHome() {
   const user = useAppStore((s) => s.user);
   const balance = useAppStore((s) => s.balance);
   const skills = useAppStore((s) => s.skills);
-  const theme = useAppStore((s) => s.theme);
+  const readNotificationIds = useAppStore((s) => s.readNotificationIds);
+  const unreadCount = NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
 
   const recommendations = useMemo(
     () =>
@@ -49,12 +51,7 @@ export default function JobseekerHome() {
             Temukan lowongan dan pekerjaan sampingan yang sesuai untuk Anda.
           </Text>
         </View>
-        <Pressable
-          onPress={() => router.push('/(jobseeker)/notifications')}
-          accessibilityLabel="Notifikasi"
-          className="h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-900">
-          <Ionicons name="notifications-outline" size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
-        </Pressable>
+        <NotificationBell count={unreadCount} onPress={() => router.push('/(jobseeker)/notifications')} />
       </View>
 
       <Pressable

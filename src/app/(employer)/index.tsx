@@ -3,6 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { NotificationBell } from '@/components/ui/NotificationBell';
+import { EMPLOYER_NOTIFICATIONS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
@@ -17,6 +19,8 @@ export default function EmployerHome() {
   const user = useAppStore((s) => s.user);
   const balance = useAppStore((s) => s.balance);
   const theme = useAppStore((s) => s.theme);
+  const readNotificationIds = useAppStore((s) => s.readNotificationIds);
+  const unreadCount = EMPLOYER_NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -25,6 +29,7 @@ export default function EmployerHome() {
           <Text className="text-2xl font-black text-slate-900 dark:text-white">Selamat datang, {user?.name ?? 'Perusahaan'}</Text>
           <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Kelola lowongan & pekerjaan sampingan</Text>
         </View>
+        <NotificationBell count={unreadCount} onPress={() => router.push('/(employer)/notifications')} />
       </View>
 
       <View className="mt-5 flex-row gap-3">
