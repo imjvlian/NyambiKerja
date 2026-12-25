@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { JOBS } from '@/data/mock';
 import { formatRupiah } from '@/utils/format';
+import { useAppStore } from '@/store/useAppStore';
+import type { ReportStatus as ContentReportStatus } from '@/types';
 
 type ReportStatus = 'pending' | 'suspended' | 'dismissed';
 
@@ -33,6 +35,11 @@ export default function ModerationScreen() {
   const [reportStatuses, setReportStatuses] = useState<Record<string, ReportStatus>>(() =>
     Object.fromEntries(REPORTS.map((r) => [r.id, 'pending' as ReportStatus])),
   );
+
+  const reports = useAppStore((s) => s.reports);
+  const updateReportStatus = useAppStore((s) => s.updateReportStatus);
+  const contentLabels: Record<ContentReportStatus, string> = { pending: 'Menunggu', removed: 'Dihapus', dismissed: 'Diabaikan' };
+  const contentVariants: Record<ContentReportStatus, 'warning' | 'error' | 'neutral'> = { pending: 'warning', removed: 'error', dismissed: 'neutral' };
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -91,6 +98,39 @@ export default function ModerationScreen() {
           );
         })}
       </View>
+
+      <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Laporan Lowongan & Tugas</Text>
+      {reports.length === 0 ? (
+        <Card>
+          <Text className="text-sm text-slate-500 dark:text-slate-300">Belum ada laporan konten masuk.</Text>
+        </Card>
+      ) : (
+        <View className="gap-3">
+          {reports.map((r) => (
+            <Card key={r.id}>
+              <View className="flex-row items-start justify-between gap-3">
+                <View className="flex-1">
+                  <Text className="font-bold text-slate-900 dark:text-white">{r.targetTitle}</Text>
+                  <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
+                    {r.reason}
+                    {r.description ? ` — ${r.description}` : ''}
+                  </Text>
+                  <Text className="mt-1 text-xs text-slate-400">
+                    {r.targetKind === 'job' ? 'Lowongan' : 'Tugas sampingan'} · {r.date}
+                  </Text>
+                </View>
+                <Badge label={contentLabels[r.status]} variant={contentVariants[r.status]} />
+              </View>
+              {r.status === 'pending' ? (
+                <View className="mt-3 flex-row gap-3">
+                  <Button title="Hapus Konten" variant="danger" className="flex-1" onPress={() => updateReportStatus(r.id, 'removed')} />
+                  <Button title="Abaikan" variant="outline" className="flex-1" onPress={() => updateReportStatus(r.id, 'dismissed')} />
+                </View>
+              ) : null}
+            </Card>
+          ))}
+        </View>
+      )}
     </ScrollView>
   );
 }

@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { RatingModal } from '@/components/ui/RatingModal';
+import { useAppStore } from '@/store/useAppStore';
 
 type Status = 'pending' | 'approved' | 'rejected';
 
@@ -35,6 +38,9 @@ export default function VerifyScreen() {
   const [statuses, setStatuses] = useState<Record<string, Status>>(() =>
     Object.fromEntries(INITIAL.map((s) => [s.id, s.initialStatus])),
   );
+  const ratings = useAppStore((s) => s.ratings);
+  const addRating = useAppStore((s) => s.addRating);
+  const [selectedWorker, setSelectedWorker] = useState<string | null>(null);
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -46,6 +52,7 @@ export default function VerifyScreen() {
       <View className="mt-5 gap-3">
         {INITIAL.map((s) => {
           const status = statuses[s.id];
+          const myRating = ratings.find((r) => r.targetKind === 'worker' && r.targetKey === s.worker)?.stars;
           return (
             <Card key={s.id}>
               <View className="flex-row items-start justify-between gap-3">
@@ -61,6 +68,15 @@ export default function VerifyScreen() {
                 <Text className="text-xs font-semibold uppercase text-slate-400">Pratinjau Bukti</Text>
               </View>
 
+              {status === 'approved' ? (
+                myRating !== undefined ? (
+                  <View className="mt-3">
+                    <Badge label={`Dinilai ${myRating}/5 oleh Anda`} variant="success" />
+                  </View>
+                ) : (
+                  <Button title="Beri Rating Pekerja" variant="outline" className="mt-3" onPress={() => setSelectedWorker(s.worker)} />
+                )
+              ) : null}
               {status === 'pending' ? (
                 <View className="mt-3 flex-row gap-3">
                   <SmallButton label="Setujui" className="flex-1 items-center bg-green-600" textClassName="text-white" onPress={() => setStatuses((m) => ({ ...m, [s.id]: 'approved' }))} />
@@ -71,6 +87,16 @@ export default function VerifyScreen() {
           );
         })}
       </View>
+
+      <RatingModal
+        visible={selectedWorker !== null}
+        title="Beri Rating Pekerja"
+        subtitle={selectedWorker ? `Bagaimana kinerja ${selectedWorker} pada tugas ini?` : ''}
+        onClose={() => setSelectedWorker(null)}
+        onSubmit={(stars, comment) => {
+          if (selectedWorker) addRating({ targetKind: 'worker', targetKey: selectedWorker, stars, comment });
+        }}
+      />
     </ScrollView>
   );
 }

@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+import { RatingModal } from '@/components/ui/RatingModal';
 import { JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { APPLICATION_STATUS_LABELS, type ApplicationStatus, type Job } from '@/types';
@@ -58,7 +60,17 @@ function StatusStepper({ status }: { status: ApplicationStatus }) {
   );
 }
 
-function ApplicationCard({ job, status, hint }: { job: Job; status: ApplicationStatus; hint?: string }) {
+function ApplicationCard({
+  job,
+  status,
+  hint,
+  onRateCompany,
+}: {
+  job: Job;
+  status: ApplicationStatus;
+  hint?: string;
+  onRateCompany?: (company: string) => void;
+}) {
   return (
     <Card>
       <View className="flex-row items-start justify-between gap-3">
@@ -72,6 +84,13 @@ function ApplicationCard({ job, status, hint }: { job: Job; status: ApplicationS
         <Badge label={APPLICATION_STATUS_LABELS[status]} variant={STATUS_VARIANTS[status]} />
       </View>
       <StatusStepper status={status} />
+      {status === 'accepted' && onRateCompany ? (
+        <Pressable
+          onPress={() => onRateCompany(job.company)}
+          className="mt-3 self-start rounded-lg border border-primary-600 px-3 py-2 dark:border-primary">
+          <Text className="text-sm font-bold text-primary-700 dark:text-primary">Beri Rating Perusahaan</Text>
+        </Pressable>
+      ) : null}
     </Card>
   );
 }
@@ -85,6 +104,8 @@ const EXAMPLE_STATUSES: Record<string, ApplicationStatus> = {
 export default function ApplicationsScreen() {
   const router = useRouter();
   const appliedJobIds = useAppStore((s) => s.appliedJobIds);
+  const addRating = useAppStore((s) => s.addRating);
+  const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
 
   const appliedJobs = JOBS.filter((j) => appliedJobIds.includes(j.id));
   const examples = JOBS.filter((j) => !appliedJobIds.includes(j.id) && EXAMPLE_STATUSES[j.id]);
@@ -104,12 +125,22 @@ export default function ApplicationsScreen() {
           <ApplicationCard key={job.id} job={job} status="submitted" />
         ))}
         {examples.map((job) => (
-          <ApplicationCard key={job.id} job={job} status={EXAMPLE_STATUSES[job.id]} hint="riwayat lamaran" />
+          <ApplicationCard key={job.id} job={job} status={EXAMPLE_STATUSES[job.id]} hint="riwayat lamaran" onRateCompany={(c) => setSelectedCompany(c)} />
         ))}
         {appliedJobs.length === 0 ? (
           <Text className="mt-2 text-sm text-slate-400">Belum ada lamaran baru pada sesi ini.</Text>
         ) : null}
       </View>
+
+      <RatingModal
+        visible={selectedCompany !== null}
+        title="Beri Rating Perusahaan"
+        subtitle={selectedCompany ? `Bagaimana pengalaman Anda dengan ${selectedCompany}?` : ''}
+        onClose={() => setSelectedCompany(null)}
+        onSubmit={(stars, comment) => {
+          if (selectedCompany) addRating({ targetKind: 'employer', targetKey: selectedCompany, stars, comment });
+        }}
+      />
     </ScrollView>
   );
 }

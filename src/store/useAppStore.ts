@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { AppUser, WalletTransaction } from '@/types';
+import type { AppRating, AppUser, ContentReport, ReportStatus, WalletTransaction } from '@/types';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -17,12 +17,17 @@ interface AppState {
   skills: string[];
   readNotificationIds: string[];
   boostedJobIds: string[];
+  ratings: AppRating[];
+  reports: ContentReport[];
   login: (user: AppUser) => void;
   logout: () => void;
   updateProfile: (partial: Pick<AppUser, 'name' | 'email'>) => void;
   setSkills: (skills: string[]) => void;
   markNotificationsRead: (ids: string[]) => void;
   boostJob: (jobId: string) => void;
+  addRating: (rating: Omit<AppRating, 'id' | 'date'>) => void;
+  addReport: (report: Omit<ContentReport, 'id' | 'date' | 'status'>) => void;
+  updateReportStatus: (id: string, status: ReportStatus) => void;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   applyJob: (jobId: string) => void;
@@ -65,6 +70,19 @@ export const useAppStore = create<AppState>()(
       skills: ['React Native', 'TypeScript', 'Figma'],
       readNotificationIds: [],
       boostedJobIds: [],
+      ratings: [],
+      reports: [
+        {
+          id: 'seed-report-1',
+          targetKind: 'job',
+          targetId: 'job-3',
+          targetTitle: 'Content Writer — Media Nusantara',
+          reason: 'Spam',
+          description: 'Lowongan yang sama diterbitkan berulang kali dalam waktu singkat.',
+          date: '24 Des 2026',
+          status: 'pending',
+        },
+      ],
 
       login: (user) => {
         const previous = get().user;
@@ -87,6 +105,22 @@ export const useAppStore = create<AppState>()(
 
       boostJob: (jobId) =>
         set((s) => (s.boostedJobIds.includes(jobId) ? s : { boostedJobIds: [...s.boostedJobIds, jobId] })),
+
+      addRating: (rating) =>
+        set((s) => ({
+          ratings: [
+            ...s.ratings.filter((r) => !(r.targetKind === rating.targetKind && r.targetKey === rating.targetKey)),
+            { ...rating, id: `rating-${Date.now()}`, date: 'Hari ini' },
+          ],
+        })),
+
+      addReport: (report) =>
+        set((s) => ({
+          reports: [{ ...report, id: `report-${Date.now()}`, date: 'Hari ini', status: 'pending' as ReportStatus }, ...s.reports],
+        })),
+
+      updateReportStatus: (id, status) =>
+        set((s) => ({ reports: s.reports.map((r) => (r.id === id ? { ...r, status } : r)) })),
 
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),

@@ -12,6 +12,8 @@ export interface Job {
   id: string;
   title: string;
   company: string;
+  companyRating?: number;
+  companyRatingCount?: number;
   description: string;
   location: string;
   salary: number;
@@ -28,6 +30,9 @@ export type GigPlatform = 'instagram' | 'google_maps' | 'tiktok' | 'youtube' | '
 export interface Gig {
   id: string;
   title: string;
+  employerName?: string;
+  employerRating?: number;
+  employerRatingCount?: number;
   description: string;
   platform: GigPlatform;
   reward: number;
@@ -67,6 +72,28 @@ export interface ChatMessage {
   from: 'me' | 'them';
   text: string;
   time: string;
+}
+
+export interface AppRating {
+  id: string;
+  targetKind: 'worker' | 'employer';
+  targetKey: string;
+  stars: number;
+  comment: string;
+  date: string;
+}
+
+export type ReportStatus = 'pending' | 'removed' | 'dismissed';
+
+export interface ContentReport {
+  id: string;
+  targetKind: 'job' | 'gig';
+  targetId: string;
+  targetTitle: string;
+  reason: string;
+  description: string;
+  date: string;
+  status: ReportStatus;
 }
 
 export interface Conversation {
