@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
@@ -14,7 +14,9 @@ export default function GigDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const claimGig = useAppStore((s) => s.claimGig);
+  const submitGigProof = useAppStore((s) => s.submitGigProof);
   const claimedGigIds = useAppStore((s) => s.claimedGigIds);
+  const gigClaims = useAppStore((s) => s.gigClaims);
   const ratings = useAppStore((s) => s.ratings);
   const addRating = useAppStore((s) => s.addRating);
   const addReport = useAppStore((s) => s.addReport);
@@ -22,6 +24,25 @@ export default function GigDetailScreen() {
   const [reportVisible, setReportVisible] = useState(false);
   const [uploaded, setUploaded] = useState(false);
   const gig = GIGS.find((g) => g.id === id);
+
+  const claim = gig ? gigClaims[gig.id] : undefined;
+  const claimed = gig ? claimedGigIds.includes(gig.id) : false;
+  const status = claim?.status;
+  const timeLimitMinutes = gig?.timeLimitMinutes ?? 60;
+
+  const [timeLeft, setTimeLeft] = useState(0);
+  const deadlineRef = useRef(0);
+
+  useEffect(() => {
+    if (!gig || !claim || status !== 'claimed') return;
+    deadlineRef.current = claim.deadlineAt;
+    const interval = setInterval(() => {
+      const now = Date.now();
+      const left = Math.max(0, deadlineRef.current - now);
+      setTimeLeft(left);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [gig, claim, status]);
 
   if (!gig) {
     return (
@@ -32,8 +53,13 @@ export default function GigDetailScreen() {
     );
   }
 
-  const claimed = claimedGigIds.includes(gig.id);
   const myEmployerRating = ratings.find((r) => r.targetKind === 'employer' && r.targetKey === `gig:${gig.id}`);
+
+  const minutes = Math.floor(timeLeft / 60000);
+  const seconds = Math.floor((timeLeft % 60000) / 1000);
+  const timeLabel = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+  const isExpired = status === 'claimed' && timeLeft <= 0;
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -63,35 +89,97 @@ export default function GigDetailScreen() {
         </Card>
       </View>
 
+      {/* Status tugas */}
+      {status === 'verified' && (
+        <Card className="mt-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
+          <Text className="text-sm font-semibold text-green-700 dark:text-green-300">
+            ✅ Tugas selesai — imbalan {formatRupiah(claim?.reward ?? 0)} telah masuk ke saldo Anda.
+          </Text>
+        </Card>
+      )}
+      {status === 'rejected' && (
+        <Card className="mt-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+          <Text className="text-sm font-semibold text-red-700 dark:text-red-300">
+            ❌ Bukti ditolak oleh pemberi tugas. Silakan coba tugas lain.
+          </Text>
+        </Card>
+      )}
+      {status === 'submitted' && (
+        <Card className="mt-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+          <Text className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+            ⏳ Bukti telah dikirim, menunggu verifikasi pemberi tugas.
+          </Text>
+        </Card>
+      )}
+      {isExpired && (
+        <Card className="mt-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
+          <Text className="text-sm font-semibold text-orange-700 dark:text-orange-300">
+            ⏰ Waktu tugas telah habis. Silakan ambil tugas lain.
+          </Text>
+        </Card>
+      )}
+
       <Card className="mt-3">
         <Text className="font-bold text-slate-900 dark:text-white">Langkah pengerjaan</Text>
         {gig.steps.map((step, i) => (
-          <Text key={step} className="mt-2 text-sm text-slate-600 dark:text-slate-300">{i + 1}. {step}</Text>
+          <Text key={step} className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            {i + 1}. {step}
+          </Text>
         ))}
       </Card>
 
-      <Pressable
-        onPress={() =>
-          Alert.alert('Bukti Terpilih', 'tangkapan-layar-tugas.png siap dikirim dan akan diverifikasi oleh pemberi kerja.', [
-            { text: 'OK', onPress: () => setUploaded(true) },
-          ])
-        }
-        className="mt-3 items-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 dark:border-slate-600 dark:bg-slate-800">
-        <Text className="font-bold text-slate-900 dark:text-white">{uploaded ? 'Bukti terpilih: tangkapan-layar-tugas.png' : 'Ketuk untuk mengunggah bukti'}</Text>
-        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Yang dibutuhkan: {gig.proofRequired}</Text>
-      </Pressable>
+      {/* Tombol aksi sesuai status */}
+      {status === 'verified' || status === 'rejected' || isExpired ? null : (
+        <>
+          {claimed && status === 'claimed' && !isExpired ? (
+            <>
+              <Card className="mt-4 bg-slate-100 dark:bg-slate-800 p-4">
+                <View className="flex-row items-center justify-between mb-3">
+                  <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">Batas waktu tersisa</Text>
+                  <Text className="text-lg font-black text-red-600 dark:text-red-400">{timeLabel}</Text>
+                </View>
+                <Text className="text-xs text-slate-500 dark:text-slate-400">
+                  Selesaikan dan kirim bukti sebelum waktu habis, sonst tugas akan kedaluwarsa.
+                </Text>
+              </Card>
 
-      <Button
-        title={claimed ? 'Sudah Diklaim' : uploaded ? 'Kirim Bukti & Klaim Imbalan' : 'Unggah Bukti Terlebih Dahulu'}
-        disabled={claimed || !uploaded}
-        className="mt-6"
-        onPress={() => {
-          claimGig(gig.id, gig.reward, gig.title);
-          Alert.alert('Bukti Terkirim', `${formatRupiah(gig.reward)} akan masuk ke saldo setelah bukti diverifikasi oleh pemberi kerja.`);
-        }}
-      />
+              <Pressable
+                onPress={() => {
+                  Alert.alert('Pilih Bukti', 'Pilih tangkapan layar hasil tugas dari galeri atau kamera.', [
+                    { text: 'Ambil dari Kamera', onPress: () => setUploaded(true) },
+                    { text: 'Pilih dari Galeri', onPress: () => setUploaded(true) },
+                    { text: 'Batal', style: 'cancel' },
+                  ]);
+                }}
+                className="mt-3 items-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 dark:border-slate-600 dark:bg-slate-800">
+                <Text className="font-bold text-slate-900 dark:text-white">Ketuk untuk mengunggah bukti</Text>
+                <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Yang dibutuhkan: {gig.proofRequired}</Text>
+              </Pressable>
 
-      {claimed && gig.employerName ? (
+              <Button
+                title="Kirim Bukti & Tunggu Verifikasi"
+                disabled={!uploaded}
+                className="mt-6"
+                onPress={() => {
+                  submitGigProof(gig.id, 'tangkapan-layar-tugas.png');
+                  Alert.alert('Bukti Terkirim', 'Pemberi tugas akan memverifikasi bukti Anda segera.');
+                }}
+              />
+            </>
+          ) : (
+            <Button
+              title="Ambil Tugas"
+              className="mt-6"
+              onPress={() => {
+                claimGig(gig.id, gig.reward, gig.title, timeLimitMinutes);
+                Alert.alert('Tugas Diambil', `Anda memiliki ${timeLimitMinutes} menit untuk menyelesaikan tugas dan mengunggah bukti.`);
+              }}
+            />
+          )}
+        </>
+      )}
+
+      {status === 'verified' && gig.employerName ? (
         myEmployerRating ? (
           <Text className="mt-4 text-center text-sm font-semibold text-green-600 dark:text-green-400">
             Anda menilai pemberi tugas {myEmployerRating.stars}/5

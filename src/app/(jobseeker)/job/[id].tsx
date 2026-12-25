@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -16,6 +17,9 @@ export default function JobDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const applyJob = useAppStore((s) => s.applyJob);
   const appliedJobIds = useAppStore((s) => s.appliedJobIds);
+  const savedJobIds = useAppStore((s) => s.savedJobIds);
+  const saveJob = useAppStore((s) => s.saveJob);
+  const unsaveJob = useAppStore((s) => s.unsaveJob);
   const addReport = useAppStore((s) => s.addReport);
   const [reportVisible, setReportVisible] = useState(false);
   const [applyModalVisible, setApplyModalVisible] = useState(false);
@@ -35,9 +39,23 @@ export default function JobDetailScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Pressable onPress={() => router.back()}>
-        <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-      </Pressable>
+      <View className="mt-4 flex-row items-start justify-between">
+        <Pressable onPress={() => router.back()} className="p-2">
+          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+        </Pressable>
+        <Pressable
+          onPress={() => {
+            if (savedJobIds.includes(job.id)) unsaveJob(job.id);
+            else saveJob(job.id);
+          }}
+          className="p-2">
+          <Ionicons
+            name={savedJobIds.includes(job.id) ? 'bookmark' : 'bookmark-outline'}
+            size={20}
+            color={savedJobIds.includes(job.id) ? '#D4FF00' : '#94A3B8'}
+          />
+        </Pressable>
+      </View>
 
       <View className="mt-4 flex-row gap-2">
         <Badge label={JOB_TYPE_LABELS[job.jobType] ?? job.jobType} variant="accent" />

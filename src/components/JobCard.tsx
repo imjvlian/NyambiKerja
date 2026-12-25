@@ -1,6 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
-import { JOB_TYPE_LABELS } from '@/data/mock';
 import type { Job } from '@/types';
 import { formatRupiah } from '@/utils/format';
 
@@ -10,9 +10,11 @@ interface Props {
   matchPercent?: number;
   boosted?: boolean;
   distanceLabel?: string;
+  isSaved?: boolean;
+  onSave?: () => void;
 }
 
-export function JobCard({ job, onPress, matchPercent, boosted, distanceLabel }: Props) {
+export function JobCard({ job, onPress, matchPercent, boosted, distanceLabel, isSaved, onSave }: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -22,7 +24,15 @@ export function JobCard({ job, onPress, matchPercent, boosted, distanceLabel }: 
           <Text className="text-xs font-semibold uppercase text-slate-400">{job.company}</Text>
           <Text className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{job.title}</Text>
         </View>
-        <Badge label={JOB_TYPE_LABELS[job.jobType] ?? job.jobType} variant="accent" />
+        <Pressable
+          onPress={onSave}
+          className="p-1">
+          <Ionicons
+            name={isSaved ? 'bookmark' : 'bookmark-outline'}
+            size={20}
+            color={isSaved ? '#D4FF00' : '#94A3B8'}
+          />
+        </Pressable>
       </View>
       <Text className="mt-2 text-sm text-slate-500 dark:text-slate-300">
         {job.location} · {formatRupiah(job.salary)}/{job.salaryType}

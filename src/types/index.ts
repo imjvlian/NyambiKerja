@@ -40,6 +40,16 @@ export interface Gig {
   remainingQuota: number;
   proofRequired: string;
   steps: string[];
+  timeLimitMinutes?: number;
+}
+
+export interface GigClaim {
+  status: 'claimed' | 'submitted' | 'verified' | 'rejected' | 'expired';
+  startedAt: number;
+  deadlineAt: number;
+  reward: number;
+  title: string;
+  proofUrl?: string;
 }
 
 export interface AdTask {

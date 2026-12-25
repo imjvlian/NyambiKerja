@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { AppRating, AppUser, BoostReach, ContentReport, ReportStatus, WalletTransaction } from '@/types';
+import type { AppRating, AppUser, BoostReach, ContentReport, GigClaim, ReportStatus, WalletTransaction } from '@/types';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -12,6 +12,8 @@ interface AppState {
   balance: number;
   appliedJobIds: string[];
   claimedGigIds: string[];
+  gigClaims: Record<string, GigClaim>;
+  savedJobIds: string[];
   watchedAdIds: string[];
   transactions: WalletTransaction[];
   skills: string[];
@@ -37,7 +39,11 @@ interface AppState {
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   applyJob: (jobId: string) => void;
-  claimGig: (gigId: string, reward: number, title: string) => void;
+  saveJob: (jobId: string) => void;
+  unsaveJob: (jobId: string) => void;
+  claimGig: (gigId: string, reward: number, title: string, timeLimitMinutes?: number) => void;
+  submitGigProof: (gigId: string, proofUrl: string) => void;
+  completeGig: (gigId: string, approved: boolean) => void;
   watchAd: (adId: string, points: number, title: string) => void;
 }
 
@@ -71,6 +77,8 @@ export const useAppStore = create<AppState>()(
       balance: 0,
       appliedJobIds: [],
       claimedGigIds: [],
+      gigClaims: {},
+      savedJobIds: [],
       watchedAdIds: [],
       transactions: [],
       skills: ['React Native', 'TypeScript', 'Figma'],
@@ -147,17 +155,61 @@ export const useAppStore = create<AppState>()(
       applyJob: (jobId) =>
         set((s) => (s.appliedJobIds.includes(jobId) ? s : { appliedJobIds: [...s.appliedJobIds, jobId] })),
 
-      claimGig: (gigId, reward, title) =>
+      saveJob: (jobId) =>
+        set((s) => (s.savedJobIds.includes(jobId) ? s : { savedJobIds: [...s.savedJobIds, jobId] })),
+
+      unsaveJob: (jobId) =>
+        set((s) => ({ savedJobIds: s.savedJobIds.filter((id) => id !== jobId) })),
+
+      claimGig: (gigId, reward, title, timeLimitMinutes = 60) =>
         set((s) => {
           if (s.claimedGigIds.includes(gigId)) return s;
+          const now = Date.now();
+          const newClaim: GigClaim = {
+            status: 'claimed',
+            startedAt: now,
+            deadlineAt: now + timeLimitMinutes * 60 * 1000,
+            reward,
+            title,
+          };
           return {
             claimedGigIds: [...s.claimedGigIds, gigId],
-            balance: s.balance + reward,
-            transactions: [
-              { id: `tx-${Date.now()}`, amount: reward, description: `Pekerjaan sampingan: ${title}`, date: 'Hari ini', kind: 'credit' as const },
-              ...s.transactions,
-            ],
+            gigClaims: {
+              ...s.gigClaims,
+              [gigId]: newClaim,
+            },
           };
+        }),
+
+      submitGigProof: (gigId, proofUrl) =>
+        set((s) => {
+          const claim = s.gigClaims[gigId];
+          if (!claim || claim.status !== 'claimed') return s;
+          const next: GigClaim = { ...claim, status: 'submitted', proofUrl };
+          return {
+            gigClaims: {
+              ...s.gigClaims,
+              [gigId]: next,
+            },
+          };
+        }),
+
+      completeGig: (gigId, approved) =>
+        set((s) => {
+          const claim = s.gigClaims[gigId];
+          if (!claim || (claim.status !== 'submitted' && claim.status !== 'claimed')) return s;
+          const next: GigClaim = { ...claim, status: approved ? 'verified' : 'rejected' };
+          const updates: Partial<AppState> = {
+            gigClaims: { ...s.gigClaims, [gigId]: next },
+          };
+          if (approved) {
+            updates.balance = s.balance + claim.reward;
+            updates.transactions = [
+              { id: `tx-${Date.now()}`, amount: claim.reward, description: `Pekerjaan sampingan: ${claim.title}`, date: 'Hari ini', kind: 'credit' as const },
+              ...s.transactions,
+            ];
+          }
+          return updates;
         }),
 
       watchAd: (adId, points, title) =>

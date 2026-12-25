@@ -16,6 +16,9 @@ export default function SearchScreen() {
   const boostedEntries = useAppStore((s) => s.boostedEntries);
   const userLocation = useAppStore((s) => s.location);
   const setLocation = useAppStore((s) => s.setLocation);
+  const savedJobIds = useAppStore((s) => s.savedJobIds);
+  const saveJob = useAppStore((s) => s.saveJob);
+  const unsaveJob = useAppStore((s) => s.unsaveJob);
   const boostedForMe = new Set(
     boostedEntries
       .filter((e) => isBoostEffective(e.reach, JOBS.find((j) => j.id === e.jobId)?.location ?? '', userLocation))
@@ -109,6 +112,11 @@ export default function SearchScreen() {
           key={job.id}
           job={job}
           boosted={boostedForMe.has(job.id)}
+          isSaved={savedJobIds.includes(job.id)}
+          onSave={() => {
+            if (savedJobIds.includes(job.id)) unsaveJob(job.id);
+            else saveJob(job.id);
+          }}
           onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
         />
       ))}

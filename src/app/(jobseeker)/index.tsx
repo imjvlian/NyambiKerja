@@ -37,6 +37,9 @@ export default function JobseekerHome() {
   const boostedEntries = useAppStore((s) => s.boostedEntries);
   const userLocation = useAppStore((s) => s.location);
   const setLocation = useAppStore((s) => s.setLocation);
+  const savedJobIds = useAppStore((s) => s.savedJobIds);
+  const saveJob = useAppStore((s) => s.saveJob);
+  const unsaveJob = useAppStore((s) => s.unsaveJob);
   const boostedForMe = useMemo(
     () =>
       new Set(
@@ -149,6 +152,11 @@ export default function JobseekerHome() {
           matchPercent={percent}
           boosted={boostedForMe.has(job.id)}
           distanceLabel={distance === 0 ? undefined : `${distance} km`}
+          isSaved={savedJobIds.includes(job.id)}
+          onSave={() => {
+            if (savedJobIds.includes(job.id)) unsaveJob(job.id);
+            else saveJob(job.id);
+          }}
           onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
         />
       ))}
@@ -181,7 +189,17 @@ export default function JobseekerHome() {
         .sort((a, b) => Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id)))
         .slice(0, 3)
         .map((job) => (
-          <JobCard key={job.id} job={job} boosted={boostedForMe.has(job.id)} onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })} />
+          <JobCard
+            key={job.id}
+            job={job}
+            boosted={boostedForMe.has(job.id)}
+            isSaved={savedJobIds.includes(job.id)}
+            onSave={() => {
+              if (savedJobIds.includes(job.id)) unsaveJob(job.id);
+              else saveJob(job.id);
+            }}
+            onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
+          />
         ))}
     </ScrollView>
   );

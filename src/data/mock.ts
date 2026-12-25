@@ -85,6 +85,7 @@ export const GIGS: Gig[] = [
     employerRatingCount: 41,
     proofRequired: 'Tangkapan layar profil yang telah diikuti',
     steps: ['Buka tautan Instagram merek', 'Ketuk Ikuti', 'Sukai 3 postingan terbaru', 'Lampirkan tangkapan layar sebagai bukti'],
+    timeLimitMinutes: 60,
   },
   {
     id: 'gig-2',
@@ -99,6 +100,7 @@ export const GIGS: Gig[] = [
     employerRatingCount: 63,
     proofRequired: 'Tangkapan layar ulasan yang telah terkirim',
     steps: ['Buka lokasi di Google Maps', 'Berikan penilaian 5 bintang', 'Tulis ulasan singkat', 'Lampirkan tangkapan layar sebagai bukti'],
+    timeLimitMinutes: 45,
   },
   {
     id: 'gig-3',
@@ -113,6 +115,7 @@ export const GIGS: Gig[] = [
     employerRatingCount: 29,
     proofRequired: 'Tangkapan layar video yang telah disukai',
     steps: ['Buka video TikTok', 'Tonton sampai selesai', 'Ketuk tombol Suka', 'Lampirkan tangkapan layar sebagai bukti'],
+    timeLimitMinutes: 30,
   },
 ];
 

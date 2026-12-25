@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { JOBS } from '@/data/mock';
 import { OWNER_EMAIL } from '@/constants/owner';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
@@ -43,6 +44,8 @@ export default function ProfileScreen() {
   const balance = useAppStore((s) => s.balance);
   const appliedCount = useAppStore((s) => s.appliedJobIds.length);
   const claimedCount = useAppStore((s) => s.claimedGigIds.length);
+  const savedJobIds = useAppStore((s) => s.savedJobIds);
+  const savedCount = savedJobIds.length;
   const logout = useAppStore((s) => s.logout);
   const login = useAppStore((s) => s.login);
   const isOwner = user?.email.trim().toLowerCase() === OWNER_EMAIL;
@@ -73,6 +76,10 @@ export default function ProfileScreen() {
           <Text className="text-xs uppercase text-slate-400">Sampingan</Text>
           <Text className="mt-1 font-black text-slate-900 dark:text-white">{claimedCount}</Text>
         </Card>
+        <Card className="flex-1 items-center">
+          <Text className="text-xs uppercase text-slate-400">Tersimpan</Text>
+          <Text className="mt-1 font-black text-slate-900 dark:text-white">{savedCount}</Text>
+        </Card>
       </View>
 
       <View className="mt-6 gap-3">
@@ -82,6 +89,36 @@ export default function ProfileScreen() {
         <MenuRow label="Lamaran Saya" hint="Lihat status lamaran" icon="document-text-outline" onPress={() => router.push('/(jobseeker)/applications')} />
         <MenuRow label="Dompet Saya" hint="Saldo & riwayat transaksi" icon="wallet-outline" onPress={() => router.push('/(jobseeker)/wallet')} />
       </View>
+
+      {savedCount > 0 ? (
+        <View className="mt-6 gap-3">
+          <Text className="text-lg font-black text-slate-900 dark:text-white">Lowongan Tersimpan</Text>
+          {savedCount > 0 ? (
+            <View className="gap-2">
+              {JOBS.filter((j) => savedJobIds.includes(j.id)).map((job) => (
+                <Card key={job.id} className="flex-row gap-3 p-3">
+                  <View className="flex-1">
+                    <Text className="font-bold text-slate-900 dark:text-white">{job.title}</Text>
+                    <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">
+                      {job.company} · {job.location}
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
+                    className="p-2">
+                    <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+                  </Pressable>
+                </Card>
+              ))}
+            </View>
+          ) : null}
+          <Pressable
+            onPress={() => router.push('/(jobseeker)/lowongan')}
+            className="items-center py-2">
+            <Text className="font-bold text-primary-700 dark:text-primary">Buka Semua Tersimpan</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <Button
         title="Edit Profil"
