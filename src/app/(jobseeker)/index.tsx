@@ -87,9 +87,9 @@ export default function JobseekerHome() {
         </View>
         <Pressable
           onPress={() => setLocationOptionsVisible(!locationOptionsVisible)}
-          className="items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 w-12 h-12"
+          className="items-center justify-center p-2.5 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 w-12 h-12 min-h-[52px]"
         >
-          <Ionicons name="location-outline" size={18} color="#0F172A" />
+          <Ionicons name="location-outline" size={18} color="#D4FF00" />
         </Pressable>
       </View>
 
