@@ -45,6 +45,8 @@ interface AppState {
   submitGigProof: (gigId: string, proofUrl: string) => void;
   completeGig: (gigId: string, approved: boolean) => void;
   watchAd: (adId: string, points: number, title: string) => void;
+  topUpBalance: (amount: number, method: string, description: string) => boolean;
+  withdrawBalance: (amount: number, targetAccount: string, description: string) => boolean;
 }
 
 function seedFor(user: AppUser): Pick<AppState, 'balance' | 'transactions'> {
@@ -224,6 +226,44 @@ export const useAppStore = create<AppState>()(
             ],
           };
         }),
+
+      topUpBalance: (amount, method, description) => {
+        if (!amount || amount <= 0) return false;
+        set((s) => ({
+          balance: s.balance + amount,
+          transactions: [
+            {
+              id: `tx-${Date.now()}`,
+              amount,
+              description: method ? `${description} via ${method}` : description,
+              date: 'Hari ini',
+              kind: 'credit' as const,
+            },
+            ...s.transactions,
+          ],
+        }));
+        return true;
+      },
+
+      withdrawBalance: (amount, targetAccount, description) => {
+        const current = get();
+        if (!amount || amount <= 0) return false;
+        if (amount > current.balance) return false;
+        set((s) => ({
+          balance: s.balance - amount,
+          transactions: [
+            {
+              id: `tx-${Date.now()}`,
+              amount,
+              description: `${description} ke ${targetAccount}`,
+              date: 'Hari ini',
+              kind: 'debit' as const,
+            },
+            ...s.transactions,
+          ],
+        }));
+        return true;
+      },
     }),
     {
       name: 'nyambi-kerja-store',
