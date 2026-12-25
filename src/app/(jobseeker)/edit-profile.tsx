@@ -39,10 +39,13 @@ export default function EditProfileScreen() {
   const [education, setEducation] = useState<Education[]>([]);
 
   const handleChangePhoto = async () => {
-    const permission = await ImagePicker.getCameraPermissionsAsync();
+    const permission = await ImagePicker.getMediaLibraryPermissionsAsync();
     if (permission.granted === false) {
-      Alert.alert('Izin kamera', 'Izinkan akses kamera untuk mengganti foto profil.');
-      return;
+      const requested = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (requested.granted === false) {
+        Alert.alert('Izin galeri', 'Izinkan akses galeri untuk memilih foto profil.');
+        return;
+      }
     }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
