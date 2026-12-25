@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
-import { isBoostEffective } from '@/utils/location';
+import { isBoostEffective, jobDistanceKm } from '@/utils/location';
 
 const CITY_OPTIONS = ['Jakarta', 'Bandung', 'Surabaya', 'Semarang', 'Yogyakarta', 'Medan', 'Makassar', 'Denpasar'];
 
@@ -32,7 +32,17 @@ export default function SearchScreen() {
     const inQuery = !q || `${j.title} ${j.company} ${j.category} ${j.location}`.toLowerCase().includes(q);
     return inCategory && inQuery;
   });
-  const sorted = [...filtered].sort((a, b) => Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id)));
+  const localFiltered = filtered.filter((j) => j.location.split('(')[0].trim().toLowerCase() === userLocation.trim().toLowerCase());
+  const otherFiltered = filtered.filter((j) => j.location.split('(')[0].trim().toLowerCase() !== userLocation.trim().toLowerCase());
+  const localSorted = [...localFiltered].sort((a, b) => {
+    const jobA = jobDistanceKm(a.location, userLocation);
+    const jobB = jobDistanceKm(b.location, userLocation);
+    return jobA - jobB || Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id));
+  });
+  const otherSorted = [...otherFiltered].sort((a, b) => Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id)));
+  const localCount = Math.round(localFiltered.length * 0.8);
+  const otherCount = Math.max(0, Math.round(otherFiltered.length * 0.2));
+  const sorted = [...localSorted.slice(0, localCount), ...otherSorted.slice(0, otherCount)];
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">

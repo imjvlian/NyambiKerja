@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Card } from '@/components/ui/Card';
 import { useRouter } from 'expo-router';
 import { AdTaskCard } from '@/components/AdTaskCard';
 import { GigCard } from '@/components/GigCard';
@@ -25,6 +26,8 @@ function matchPercent(job: Job, skills: string[]): number {
   return Math.round((matched / job.requirements.length) * 100);
 }
 
+const CITY_OPTIONS = ['Jakarta', 'Bandung', 'Surabaya', 'Semarang', 'Yogyakarta', 'Medan', 'Makassar', 'Denpasar'];
+
 export default function JobseekerHome() {
   const router = useRouter();
   const user = useAppStore((s) => s.user);
@@ -32,6 +35,7 @@ export default function JobseekerHome() {
   const skills = useAppStore((s) => s.skills);
   const boostedEntries = useAppStore((s) => s.boostedEntries);
   const userLocation = useAppStore((s) => s.location);
+  const setLocation = useAppStore((s) => s.setLocation);
   const boostedForMe = useMemo(
     () =>
       new Set(
@@ -43,6 +47,7 @@ export default function JobseekerHome() {
   );
   const readNotificationIds = useAppStore((s) => s.readNotificationIds);
   const unreadCount = NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
+  const [locationOptionsVisible, setLocationOptionsVisible] = useState(false);
 
   const recommendations = useMemo(
     () =>
@@ -72,12 +77,45 @@ export default function JobseekerHome() {
         <NotificationBell count={unreadCount} onPress={() => router.push('/(jobseeker)/notifications')} />
       </View>
 
-      <Pressable
-        onPress={() => router.push('/(jobseeker)/lowongan')}
-        className="mt-5 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3.5 dark:border-slate-700 dark:bg-slate-900">
-        <Ionicons name="search" size={18} color="#94A3B8" />
-        <Text className="text-base text-slate-400">Cari lowongan...</Text>
-      </Pressable>
+      <View className="mt-4">
+        <View className="flex-row items-center gap-2">
+          <Pressable onPress={() => setLocationOptionsVisible(true)} className="items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+            <Ionicons name="location-outline" size={20} color="#0F172A" />
+            <Text className="text-sm font-semibold text-slate-900 dark:text-white">{userLocation}</Text>
+          </Pressable>
+        </View>
+      </View>
+      <View className="mt-3">
+        <Pressable
+          onPress={() => router.push('/(jobseeker)/lowongan')}
+          className="flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3.5 dark:border-slate-700 dark:bg-slate-900">
+          <Ionicons name="search" size={18} color="#94A3B8" />
+          <Text className="text-base text-slate-400">Cari lowongan...</Text>
+        </Pressable>
+      </View>
+
+      {locationOptionsVisible ? (
+        <Card className="mt-3">
+          <Text className="font-bold text-slate-900 dark:text-white mb-3">Pilih Lokasi</Text>
+          <View className="flex-row flex-wrap gap-2">
+            {CITY_OPTIONS.map((city) => {
+              const active = city === userLocation;
+              return (
+                <Pressable
+                  key={city}
+                  onPress={() => {
+                    setLocation(city);
+                    setLocationOptionsVisible(false);
+                  }}
+                  className={`rounded-xl px-3 py-2 text-center ${active ? 'bg-primary text-slate-950' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}`}
+                >
+                  <Text className={`font-semibold ${active ? 'text-slate-950' : 'text-slate-700 dark:text-slate-200'}`}>{city}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Card>
+      ) : null}
 
       <Pressable
         onPress={() => router.push('/(jobseeker)/wallet')}
