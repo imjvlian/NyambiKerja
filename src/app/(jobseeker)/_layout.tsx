@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function JobseekerLayout() {
   const theme = useAppStore((s) => s.theme);
+  const insets = useSafeAreaInsets();
   const isDark = theme === 'dark';
 
   return (
@@ -15,8 +17,8 @@ export default function JobseekerLayout() {
         tabBarStyle: {
           backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
           borderTopColor: isDark ? '#1E293B' : '#E2E8F0',
-          height: 64,
-          paddingBottom: 8,
+          height: 64 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 6,
         },
       }}>

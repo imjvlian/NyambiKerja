@@ -1,7 +1,9 @@
 import '../../global.css';
 import { useEffect, useRef } from 'react';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore, useStoreHydrated } from '@/store/useAppStore';
 
 export default function RootLayout() {
@@ -28,20 +30,23 @@ export default function RootLayout() {
   const isEmployer = hydrated && user?.role === 'employer';
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="index" />
+    <SafeAreaView edges={['top']} className="flex-1 bg-white dark:bg-slate-900">
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
 
-      <Stack.Protected guard={isGuest} redirectTo={isEmployer ? '(employer)' : '(jobseeker)'}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
+        <Stack.Protected guard={isGuest} redirectTo={isEmployer ? '(employer)' : '(jobseeker)'}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
 
-      <Stack.Protected guard={isJobSeeker} redirectTo={isEmployer ? '(employer)' : '(auth)'}>
-        <Stack.Screen name="(jobseeker)" />
-      </Stack.Protected>
+        <Stack.Protected guard={isJobSeeker} redirectTo={isEmployer ? '(employer)' : '(auth)'}>
+          <Stack.Screen name="(jobseeker)" />
+        </Stack.Protected>
 
-      <Stack.Protected guard={isEmployer} redirectTo={isJobSeeker ? '(jobseeker)' : '(auth)'}>
-        <Stack.Screen name="(employer)" />
-      </Stack.Protected>
-    </Stack>
+        <Stack.Protected guard={isEmployer} redirectTo={isJobSeeker ? '(jobseeker)' : '(auth)'}>
+          <Stack.Screen name="(employer)" />
+        </Stack.Protected>
+      </Stack>
+    </SafeAreaView>
   );
 }
