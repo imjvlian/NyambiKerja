@@ -41,7 +41,7 @@ export default function JobDetailScreen() {
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <View className="mt-4 flex-row items-start justify-between">
         <Pressable onPress={() => router.back()} className="p-2">
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons name="arrow-back" size={20} color="#D4FF00" />
         </Pressable>
         <Pressable
           onPress={() => {

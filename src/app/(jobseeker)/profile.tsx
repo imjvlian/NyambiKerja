@@ -64,22 +64,38 @@ export default function ProfileScreen() {
       </View>
 
       <View className="mt-6 flex-row gap-3">
-        <Card className="flex-1 items-center">
-          <Text className="text-xs uppercase text-slate-400">Saldo</Text>
-          <Text className="mt-1 font-black text-slate-900 dark:text-white">{formatRupiah(balance)}</Text>
-        </Card>
-        <Card className="flex-1 items-center">
-          <Text className="text-xs uppercase text-slate-400">Lamaran</Text>
-          <Text className="mt-1 font-black text-slate-900 dark:text-white">{appliedCount}</Text>
-        </Card>
-        <Card className="flex-1 items-center">
-          <Text className="text-xs uppercase text-slate-400">Sampingan</Text>
-          <Text className="mt-1 font-black text-slate-900 dark:text-white">{claimedCount}</Text>
-        </Card>
-        <Card className="flex-1 items-center">
-          <Text className="text-xs uppercase text-slate-400">Tersimpan</Text>
-          <Text className="mt-1 font-black text-slate-900 dark:text-white">{savedCount}</Text>
-        </Card>
+        <Pressable
+          onPress={() => router.push('/(jobseeker)/wallet')}
+          className="flex-1">
+          <Card className="items-center">
+            <Text className="text-xs uppercase text-slate-400">Saldo</Text>
+            <Text className="mt-1 font-black text-slate-900 dark:text-white">{formatRupiah(balance)}</Text>
+          </Card>
+        </Pressable>
+        <Pressable
+          onPress={() => router.push('/(jobseeker)/applications')}
+          className="flex-1">
+          <Card className="items-center">
+            <Text className="text-xs uppercase text-slate-400">Lamaran</Text>
+            <Text className="mt-1 font-black text-slate-900 dark:text-white">{appliedCount}</Text>
+          </Card>
+        </Pressable>
+        <Pressable
+          onPress={() => router.push('/(jobseeker)/gigs')}
+          className="flex-1">
+          <Card className="items-center">
+            <Text className="text-xs uppercase text-slate-400">Sampingan</Text>
+            <Text className="mt-1 font-black text-slate-900 dark:text-white">{claimedCount}</Text>
+          </Card>
+        </Pressable>
+        <Pressable
+          onPress={() => router.push('/(jobseeker)/saved')}
+          className="flex-1">
+          <Card className="items-center">
+            <Text className="text-xs uppercase text-slate-400">Tersimpan</Text>
+            <Text className="mt-1 font-bold text-slate-900 dark:text-white">{savedCount}</Text>
+          </Card>
+        </Pressable>
       </View>
 
       <View className="mt-6 gap-3">
@@ -96,24 +112,23 @@ export default function ProfileScreen() {
           {savedCount > 0 ? (
             <View className="gap-2">
               {JOBS.filter((j) => savedJobIds.includes(j.id)).map((job) => (
-                <Card key={job.id} className="flex-row gap-3 p-3">
-                  <View className="flex-1">
+                <Pressable
+                  key={job.id}
+                  onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
+                  className="flex-row gap-3 p-3">
+                  <Card className="flex-1 items-start">
                     <Text className="font-bold text-slate-900 dark:text-white">{job.title}</Text>
                     <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">
                       {job.company} · {job.location}
                     </Text>
-                  </View>
-                  <Pressable
-                    onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
-                    className="p-2">
-                    <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
-                  </Pressable>
-                </Card>
+                  </Card>
+                  <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+                </Pressable>
               ))}
             </View>
           ) : null}
           <Pressable
-            onPress={() => router.push('/(jobseeker)/lowongan')}
+            onPress={() => router.push('/(jobseeker)/saved')}
             className="items-center py-2">
             <Text className="font-bold text-primary-700 dark:text-primary">Buka Semua Tersimpan</Text>
           </Pressable>
