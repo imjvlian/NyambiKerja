@@ -33,6 +33,7 @@ export default function EmployerLayout() {
       <Tabs.Screen name="topup" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
       <Tabs.Screen name="notifications" options={{ href: null }} />
+      <Tabs.Screen name="boost/[id]" options={{ href: null }} />
     </Tabs>
   );
 }

@@ -4,9 +4,11 @@ import { useRouter } from 'expo-router';
 import { JobCard } from '@/components/JobCard';
 import { Input } from '@/components/ui/Input';
 import { JOBS } from '@/data/mock';
+import { useAppStore } from '@/store/useAppStore';
 
 export default function SearchScreen() {
   const router = useRouter();
+  const boostedJobIds = useAppStore((s) => s.boostedJobIds);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Semua');
 
@@ -17,6 +19,7 @@ export default function SearchScreen() {
     const inQuery = !q || `${j.title} ${j.company} ${j.category} ${j.location}`.toLowerCase().includes(q);
     return inCategory && inQuery;
   });
+  const sorted = [...filtered].sort((a, b) => Number(boostedJobIds.includes(b.id)) - Number(boostedJobIds.includes(a.id)));
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -44,8 +47,8 @@ export default function SearchScreen() {
       <Text className="mb-3 mt-5 text-sm text-slate-500 dark:text-slate-300">
         {filtered.length} lowongan ditemukan
       </Text>
-      {filtered.map((job) => (
-        <JobCard key={job.id} job={job} onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })} />
+      {sorted.map((job) => (
+        <JobCard key={job.id} job={job} boosted={boostedJobIds.includes(job.id)} onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })} />
       ))}
       {filtered.length === 0 ? (
         <Text className="mt-8 text-center text-base text-slate-400">Tidak ada lowongan yang cocok. Coba kata kunci lain.</Text>

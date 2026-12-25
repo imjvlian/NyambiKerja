@@ -8,9 +8,10 @@ interface Props {
   job: Job;
   onPress: () => void;
   matchPercent?: number;
+  boosted?: boolean;
 }
 
-export function JobCard({ job, onPress, matchPercent }: Props) {
+export function JobCard({ job, onPress, matchPercent, boosted }: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -25,7 +26,8 @@ export function JobCard({ job, onPress, matchPercent }: Props) {
       <Text className="mt-2 text-sm text-slate-500 dark:text-slate-300">
         {job.location} · {formatRupiah(job.salary)}/{job.salaryType}
       </Text>
-      <View className="mt-3 flex-row gap-2">
+      <View className="mt-3 flex-row flex-wrap gap-2">
+        {boosted ? <Badge label="Unggulan" variant="accent" /> : null}
         <Badge label={job.category} variant="neutral" />
         {matchPercent !== undefined && matchPercent > 0 ? <Badge label={`${matchPercent}% sesuai keahlian`} variant="accent" /> : null}
       </View>

@@ -29,15 +29,21 @@ export default function JobseekerHome() {
   const user = useAppStore((s) => s.user);
   const balance = useAppStore((s) => s.balance);
   const skills = useAppStore((s) => s.skills);
+  const boostedJobIds = useAppStore((s) => s.boostedJobIds);
   const readNotificationIds = useAppStore((s) => s.readNotificationIds);
   const unreadCount = NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
 
   const recommendations = useMemo(
     () =>
       JOBS.map((job) => ({ job, percent: matchPercent(job, skills) }))
-        .sort((a, b) => b.percent - a.percent || b.job.salary - a.job.salary)
+        .sort(
+          (a, b) =>
+            b.percent - a.percent ||
+            Number(boostedJobIds.includes(b.job.id)) - Number(boostedJobIds.includes(a.job.id)) ||
+            b.job.salary - a.job.salary,
+        )
         .slice(0, 3),
-    [skills],
+    [skills, boostedJobIds],
   );
 
   const premiumGigs = useMemo(() => [...GIGS].sort((a, b) => b.reward - a.reward).slice(0, 3), []);
@@ -90,6 +96,7 @@ export default function JobseekerHome() {
           key={job.id}
           job={job}
           matchPercent={percent}
+          boosted={boostedJobIds.includes(job.id)}
           onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
         />
       ))}
@@ -118,9 +125,12 @@ export default function JobseekerHome() {
           <Text className="text-sm font-bold text-primary-700 dark:text-primary">Lihat Semua</Text>
         </Pressable>
       </View>
-      {JOBS.slice(0, 3).map((job) => (
-        <JobCard key={job.id} job={job} onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })} />
-      ))}
+      {[...JOBS]
+        .sort((a, b) => Number(boostedJobIds.includes(b.id)) - Number(boostedJobIds.includes(a.id)))
+        .slice(0, 3)
+        .map((job) => (
+          <JobCard key={job.id} job={job} boosted={boostedJobIds.includes(job.id)} onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })} />
+        ))}
     </ScrollView>
   );
 }

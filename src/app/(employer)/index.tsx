@@ -2,9 +2,10 @@ import { ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { NotificationBell } from '@/components/ui/NotificationBell';
-import { EMPLOYER_NOTIFICATIONS } from '@/data/mock';
+import { EMPLOYER_NOTIFICATIONS, JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
@@ -21,6 +22,8 @@ export default function EmployerHome() {
   const theme = useAppStore((s) => s.theme);
   const readNotificationIds = useAppStore((s) => s.readNotificationIds);
   const unreadCount = EMPLOYER_NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
+  const boostedJobIds = useAppStore((s) => s.boostedJobIds);
+  const boostedJobs = JOBS.filter((j) => boostedJobIds.includes(j.id));
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -51,6 +54,28 @@ export default function EmployerHome() {
         </View>
         <Button title="Isi saldo" className="px-4" onPress={() => router.push('/(employer)/wallet')} />
       </Card>
+
+      {boostedJobs.length > 0 ? (
+        <>
+          <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Boost Aktif</Text>
+          <View className="gap-3">
+            {boostedJobs.map((job) => (
+              <Card key={job.id}>
+                <View className="flex-row items-center gap-3">
+                  <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
+                    <Ionicons name="rocket-outline" size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="font-bold text-slate-900 dark:text-white">{job.title}</Text>
+                    <Text className="text-sm text-slate-500 dark:text-slate-300">{job.company}</Text>
+                  </View>
+                  <Badge label="Unggulan" variant="accent" />
+                </View>
+              </Card>
+            ))}
+          </View>
+        </>
+      ) : null}
 
       <View className="mt-6 gap-3">
         <Button title="Buat lowongan baru" onPress={() => router.push('/(employer)/post-job')} />

@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { JOBS } from '@/data/mock';
 import { formatRupiah } from '@/utils/format';
+import { useAppStore } from '@/store/useAppStore';
 import { SwitchToggle } from '@/components/ui/SwitchToggle';
 
 export default function EmployerJobsScreen() {
   const router = useRouter();
+  const boostedJobIds = useAppStore((s) => s.boostedJobIds);
   const [activeMap, setActiveMap] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(JOBS.map((j) => [j.id, true])),
   );
@@ -33,7 +35,10 @@ export default function EmployerJobsScreen() {
                     {job.location} · {formatRupiah(job.salary)}/{job.salaryType}
                   </Text>
                 </View>
-                <Badge label={active ? 'Aktif' : 'Nonaktif'} variant={active ? 'success' : 'neutral'} />
+                <View className="items-end gap-2">
+                  {boostedJobIds.includes(job.id) ? <Badge label="Unggulan" variant="accent" /> : null}
+                  <Badge label={active ? 'Aktif' : 'Nonaktif'} variant={active ? 'success' : 'neutral'} />
+                </View>
               </View>
               <View className="mt-3 flex-row items-center justify-between">
                 <Text className="text-sm text-slate-500 dark:text-slate-300">Tampilkan di pencarian</Text>
@@ -43,7 +48,14 @@ export default function EmployerJobsScreen() {
                   accessibilityLabel="Tampilkan lowongan di pencarian"
                 />
               </View>
-              <Button title="Lihat pelamar" variant="outline" className="mt-3" onPress={() => router.push('/(employer)/applicants')} />
+              <View className="mt-3 flex-row gap-3">
+                <Button title="Lihat Pelamar" variant="outline" className="flex-1" onPress={() => router.push('/(employer)/applicants')} />
+                <Button
+                  title={boostedJobIds.includes(job.id) ? 'Kelola Boost' : 'Boost Lowongan'}
+                  className="flex-1"
+                  onPress={() => router.push({ pathname: '/(employer)/boost/[id]', params: { id: job.id } })}
+                />
+              </View>
             </Card>
           );
         })}
