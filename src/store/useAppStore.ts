@@ -2,7 +2,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { AppRating, AppUser, BoostReach, ContentReport, GigClaim, ReportStatus, WalletTransaction } from '@/types';
+import type {
+  ApplicationStatus,
+  AppRating,
+  AppUser,
+  BoostReach,
+  ContentReport,
+  GigClaim,
+  ReportStatus,
+  WalletTransaction,
+} from '@/types';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -13,6 +22,7 @@ interface AppState {
   appliedJobIds: string[];
   claimedGigIds: string[];
   gigClaims: Record<string, GigClaim>;
+  applications: Record<string, ApplicationStatus>;
   savedJobIds: string[];
   watchedAdIds: string[];
   transactions: WalletTransaction[];
@@ -39,6 +49,7 @@ interface AppState {
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   applyJob: (jobId: string) => void;
+  updateApplicationStatus: (jobId: string, applicantId: string, newStatus: ApplicationStatus) => void;
   saveJob: (jobId: string) => void;
   unsaveJob: (jobId: string) => void;
   claimGig: (gigId: string, reward: number, title: string, timeLimitMinutes?: number) => void;
@@ -80,6 +91,7 @@ export const useAppStore = create<AppState>()(
       appliedJobIds: [],
       claimedGigIds: [],
       gigClaims: {},
+      applications: {},
       savedJobIds: [],
       watchedAdIds: [],
       transactions: [],
@@ -156,6 +168,11 @@ export const useAppStore = create<AppState>()(
 
       applyJob: (jobId) =>
         set((s) => (s.appliedJobIds.includes(jobId) ? s : { appliedJobIds: [...s.appliedJobIds, jobId] })),
+
+      updateApplicationStatus: (jobId, applicantId, newStatus) =>
+        set((s) => ({
+          applications: { ...s.applications, [`${jobId}:${applicantId}`]: newStatus },
+        })),
 
       saveJob: (jobId) =>
         set((s) => (s.savedJobIds.includes(jobId) ? s : { savedJobIds: [...s.savedJobIds, jobId] })),

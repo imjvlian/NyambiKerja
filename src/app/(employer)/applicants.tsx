@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import type { Href } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -10,7 +12,9 @@ import { APPLICATION_STATUS_LABELS, type ApplicationStatus } from '@/types';
 
 interface Applicant {
   id: string;
+  jobId: string;
   name: string;
+  email: string;
   jobTitle: string;
   date: string;
   ratingAvg: number;
@@ -18,11 +22,11 @@ interface Applicant {
   initialStatus: ApplicationStatus;
 }
 
-const INITIAL: Applicant[] = [
-  { id: 'a1', name: 'Budi Santoso', jobTitle: 'Mobile App Developer', date: '25 Des 2026', ratingAvg: 4.8, ratingCount: 12, initialStatus: 'submitted' },
-  { id: 'a2', name: 'Siti Rahayu', jobTitle: 'Graphic Designer', date: '24 Des 2026', ratingAvg: 4.9, ratingCount: 8, initialStatus: 'viewed' },
-  { id: 'a3', name: 'Ahmad Fauzi', jobTitle: 'Content Writer', date: '23 Des 2026', ratingAvg: 4.5, ratingCount: 5, initialStatus: 'interview' },
-  { id: 'a4', name: 'Rina Wijaya', jobTitle: 'Staff Admin Online Shop', date: '22 Des 2026', ratingAvg: 5.0, ratingCount: 9, initialStatus: 'accepted' },
+export const INITIAL: Applicant[] = [
+  { id: 'a1', jobId: 'job-1', name: 'Budi Santoso', email: 'budi.santoso@email.com', jobTitle: 'Mobile App Developer', date: '25 Des 2026', ratingAvg: 4.8, ratingCount: 12, initialStatus: 'submitted' },
+  { id: 'a2', jobId: 'job-2', name: 'Siti Rahayu', email: 'siti.rahayu@email.com', jobTitle: 'Graphic Designer', date: '24 Des 2026', ratingAvg: 4.9, ratingCount: 8, initialStatus: 'viewed' },
+  { id: 'a3', jobId: 'job-3', name: 'Ahmad Fauzi', email: 'ahmad.fauzi@email.com', jobTitle: 'Content Writer', date: '23 Des 2026', ratingAvg: 4.5, ratingCount: 5, initialStatus: 'interview' },
+  { id: 'a4', jobId: 'job-4', name: 'Rina Wijaya', email: 'rina.wijaya@email.com', jobTitle: 'Staff Admin Online Shop', date: '22 Des 2026', ratingAvg: 5.0, ratingCount: 9, initialStatus: 'accepted' },
 ];
 
 const STATUS_VARIANTS: Record<ApplicationStatus, 'warning' | 'info' | 'accent' | 'success' | 'error'> = {
@@ -40,29 +44,35 @@ const NEXT_ACTION: Partial<Record<ApplicationStatus, { label: string; next: Appl
 };
 
 export default function ApplicantsScreen() {
-  const [statuses, setStatuses] = useState<Record<string, ApplicationStatus>>(() =>
-    Object.fromEntries(INITIAL.map((a) => [a.id, a.initialStatus])),
-  );
+  const router = useRouter();
+  const statuses = useAppStore((s) => s.applications);
+  const updateApplicationStatus = useAppStore((s) => s.updateApplicationStatus);
   const ratings = useAppStore((s) => s.ratings);
   const addRating = useAppStore((s) => s.addRating);
   const [ratingTarget, setRatingTarget] = useState<string | null>(null);
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Text className="text-2xl font-black text-slate-900 dark:text-white">Pelamar</Text>
+      <Pressable onPress={() => router.back()}>
+        <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
+      </Pressable>
+      <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Pelamar</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
         Tinjau lamaran masuk dan majukan statusnya: Terkirim, Dilihat, Wawancara, hingga keputusan akhir.
       </Text>
 
       <View className="mt-5 gap-3">
         {INITIAL.map((a) => {
-          const status = statuses[a.id];
+          const applicationKey = `${a.jobId}:${a.id}`;
+          const status = statuses[applicationKey] ?? a.initialStatus;
           const myRating = ratings.find((r) => r.targetKind === 'worker' && r.targetKey === a.name)?.stars;
           const next = NEXT_ACTION[status];
           const isFinal = status === 'accepted' || status === 'rejected';
           return (
             <Card key={a.id}>
-              <View className="flex-row items-start justify-between gap-3">
+              <Pressable
+                onPress={() => router.push(`/(employer)/pelamar/${a.id}` as Href)}
+                className="flex-row items-start justify-between gap-3">
                 <View className="flex-1">
                   <Text className="font-bold text-slate-900 dark:text-white">{a.name}</Text>
                   <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{a.jobTitle}</Text>
@@ -73,11 +83,15 @@ export default function ApplicantsScreen() {
                   </View>
                 </View>
                 <Badge label={APPLICATION_STATUS_LABELS[status]} variant={STATUS_VARIANTS[status]} />
-              </View>
+              </Pressable>
               {!isFinal && next ? (
                 <View className="mt-4 flex-row gap-3">
-                  <Button title={next.label} className="flex-1" onPress={() => setStatuses((s) => ({ ...s, [a.id]: next.next }))} />
-                  <Button title="Tolak" variant="danger" className="flex-1" onPress={() => setStatuses((s) => ({ ...s, [a.id]: 'rejected' }))} />
+                  <Button
+                    title={next.label}
+                    className="flex-1"
+                    onPress={() => updateApplicationStatus(a.jobId, a.id, next.next)}
+                  />
+                  <Button title="Tolak" variant="danger" className="flex-1" onPress={() => updateApplicationStatus(a.jobId, a.id, 'rejected')} />
                 </View>
               ) : null}
               {status === 'accepted' ? (
