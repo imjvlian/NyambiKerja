@@ -28,6 +28,7 @@ export default function RootLayout() {
   const isGuest = hydrated && !user;
   const isJobSeeker = hydrated && user?.role === 'job_seeker';
   const isEmployer = hydrated && user?.role === 'employer';
+  const isAdmin = hydrated && user?.role === 'admin';
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-950">
@@ -35,16 +36,20 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
 
-        <Stack.Protected guard={isGuest} redirectTo={isEmployer ? '(employer)' : '(jobseeker)'}>
+        <Stack.Protected guard={isGuest} redirectTo={isAdmin ? '(admin)' : isEmployer ? '(employer)' : '(jobseeker)'}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
 
-        <Stack.Protected guard={isJobSeeker} redirectTo={isEmployer ? '(employer)' : '(auth)'}>
+        <Stack.Protected guard={isJobSeeker} redirectTo={isAdmin ? '(admin)' : isEmployer ? '(employer)' : '(auth)'}>
           <Stack.Screen name="(jobseeker)" />
         </Stack.Protected>
 
-        <Stack.Protected guard={isEmployer} redirectTo={isJobSeeker ? '(jobseeker)' : '(auth)'}>
+        <Stack.Protected guard={isEmployer} redirectTo={isAdmin ? '(admin)' : isJobSeeker ? '(jobseeker)' : '(auth)'}>
           <Stack.Screen name="(employer)" />
+        </Stack.Protected>
+
+        <Stack.Protected guard={isAdmin} redirectTo={isJobSeeker ? '(jobseeker)' : isEmployer ? '(employer)' : '(auth)'}>
+          <Stack.Screen name="(admin)" />
         </Stack.Protected>
       </Stack>
     </SafeAreaView>

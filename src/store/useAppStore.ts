@@ -31,6 +31,9 @@ interface AppState {
 }
 
 function seedFor(user: AppUser): Pick<AppState, 'balance' | 'transactions'> {
+  if (user.role === 'admin') {
+    return { balance: 0, transactions: [] };
+  }
   if (user.role === 'employer') {
     return {
       balance: 12500000,

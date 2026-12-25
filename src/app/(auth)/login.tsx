@@ -9,6 +9,7 @@ import type { UserRole } from '@/types';
 const ROLES: { value: UserRole; label: string; hint: string }[] = [
   { value: 'job_seeker', label: 'Pencari Kerja', hint: 'Cari lowongan & sampingan' },
   { value: 'employer', label: 'Pemberi Kerja', hint: 'Menerbitkan lowongan & tugas' },
+  { value: 'admin', label: 'Admin', hint: 'Pemilik aplikasi' },
 ];
 
 export default function LoginScreen() {

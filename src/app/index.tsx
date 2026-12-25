@@ -11,6 +11,7 @@ export default function Index() {
   useEffect(() => {
     if (!hydrated) return;
     if (!user) router.replace('/(auth)/login');
+    else if (user.role === 'admin') router.replace('/(admin)/index');
     else if (user.role === 'job_seeker') router.replace('/(jobseeker)');
     else router.replace('/(employer)');
   }, [hydrated, user, router]);

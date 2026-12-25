@@ -1,4 +1,4 @@
-export type UserRole = 'job_seeker' | 'employer';
+export type UserRole = 'job_seeker' | 'employer' | 'admin';
 
 export interface AppUser {
   name: string;
