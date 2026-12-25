@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
@@ -31,14 +32,27 @@ export default function EditProfileScreen() {
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
-  const [photo] = useState(user?.photo ?? '');
+  const [photo, setPhoto] = useState(user?.photo ?? '');
   const [location, setLocation] = useState(() => useAppStore.getState().location);
   const [skills, setSkills] = useState(() => useAppStore.getState().skills.join(', '));
   const [experience, setExperience] = useState<WorkExperience[]>([]);
   const [education, setEducation] = useState<Education[]>([]);
 
-  const handleChangePhoto = () => {
-    Alert.alert('Ganti foto', 'Pilih foto dari galeri (fitur akan dihubungkan ke ImagePicker).');
+  const handleChangePhoto = async () => {
+    const permission = await ImagePicker.getCameraPermissionsAsync();
+    if (permission.granted === false) {
+      Alert.alert('Izin kamera', 'Izinkan akses kamera untuk mengganti foto profil.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    if (!result.canceled && result.assets[0]) {
+      setPhoto(result.assets[0].uri);
+    }
   };
 
   const addExperience = () => setExperience([...experience, { jabatan: '', perusahaan: '', tahun: '' }]);
