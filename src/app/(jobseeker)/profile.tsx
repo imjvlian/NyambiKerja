@@ -106,9 +106,10 @@ export default function ProfileScreen() {
 
       <View className="mt-6 gap-3">
         <MenuRow label="Edit Profil & CV" hint="Data diri, kontak, keahlian" icon="create-outline" onPress={() => router.push('/(jobseeker)/edit-profile')} />
-        {portfolios.length > 0 ? (
-          <View className="mt-6 gap-3">
-            <Text className="text-lg font-black text-slate-900 dark:text-white">Portofolio Saya</Text>
+
+        <View className="mt-6 gap-3">
+          <Text className="text-lg font-black text-slate-900 dark:text-white">Portofolio Saya</Text>
+          {portfolios.length > 0 ? (
             <View className="gap-2">
               {portfolios.map((item) => (
                 <Pressable
@@ -134,24 +135,30 @@ export default function ProfileScreen() {
                 </Pressable>
               ))}
             </View>
-            <Pressable
-              onPress={() => router.push('/(jobseeker)/portfolio/upload' as any)}
-              className="active:opacity-70">
-              <Card>
-                <View className="flex-row items-center gap-3">
-                  <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
-                    <Ionicons name="add-outline" size={20} color="#D4FF00" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="font-bold text-slate-900 dark:text-white">Tambah Portofolio</Text>
-                    <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Unggah hasil pekerjaan atau link</Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+          ) : (
+            <View className="items-center py-6 bg-white dark:bg-slate-900 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+              <Ionicons name="briefcase-outline" size={32} color="#94A3B8" />
+              <Text className="mt-2 text-sm text-slate-500 dark:text-slate-400">Belum ada portofolio</Text>
+            </View>
+          )}
+          <Pressable
+            onPress={() => router.push('/(jobseeker)/portfolio/upload' as any)}
+            className="active:opacity-70">
+            <Card>
+              <View className="flex-row items-center gap-3">
+                <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
+                  <Ionicons name="add-outline" size={20} color="#D4FF00" />
                 </View>
-              </Card>
-            </Pressable>
-          </View>
-        ) : null}
+                <View className="flex-1">
+                  <Text className="font-bold text-slate-900 dark:text-white">Tambah Portofolio</Text>
+                  <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Unggah hasil pekerjaan atau link</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              </View>
+            </Card>
+          </Pressable>
+        </View>
+
         <MenuRow label="Notifikasi" hint="Info lamaran & imbalan" icon="notifications-outline" onPress={() => router.push('/(jobseeker)/notifications')} />
         <MenuRow label="Pengaturan" hint="Tema, notifikasi, tentang aplikasi" icon="settings-outline" onPress={() => router.push('/(jobseeker)/settings')} />
         <MenuRow label="Lamaran Saya" hint="Lihat status lamaran" icon="document-text-outline" onPress={() => router.push('/(jobseeker)/applications')} />
