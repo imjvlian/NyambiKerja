@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { SwitchToggle } from '@/components/ui/SwitchToggle';
 import { useAppStore } from '@/store/useAppStore';
+import { sendAnnouncementNotification } from '@/utils/notifications';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -58,6 +59,12 @@ export default function SettingsScreen() {
             Versi 1.0.0. Platform lowongan kerja, pekerjaan sampingan, dan tugas berhadiah untuk Android dan iOS.
           </Text>
         </Card>
+
+        <Pressable
+          onPress={() => void sendAnnouncementNotification()}
+          className="items-center justify-center rounded-xl bg-lime-400 px-5 py-3 active:opacity-80">
+          <Text className="text-base font-bold text-slate-950">Tes Pengumuman Dev</Text>
+        </Pressable>
       </View>
 
       <Button title="Keluar akun" variant="danger" className="mt-6" onPress={logout} />

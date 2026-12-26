@@ -3,9 +3,14 @@ import { useEffect, useRef } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
+import { Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore, useStoreHydrated } from '@/store/useAppStore';
-import { configureNotifications, registerForPushNotificationsAsync } from '@/utils/notifications';
+import {
+  configureNotifications,
+  registerForPushNotificationsAsync,
+  sendAnnouncementNotification,
+} from '@/utils/notifications';
 
 export default function RootLayout() {
   const user = useAppStore((s) => s.user);
@@ -44,6 +49,45 @@ export default function RootLayout() {
       cancelled = true;
     };
   }, [setPushToken]);
+
+  // Deep link pengumuman dev (tanpa backend): <scheme>://dev-notice?msg=... atau .../pengumuman?message=...
+  useEffect(() => {
+    const handleUrl = (rawUrl: string | null | undefined) => {
+      try {
+        if (!rawUrl) return;
+        if (!rawUrl.includes('dev-notice') && !rawUrl.includes('pengumuman')) return;
+        let message: string | undefined;
+        const queryIndex = rawUrl.indexOf('?');
+        if (queryIndex >= 0) {
+          const query = rawUrl.slice(queryIndex + 1).split('#')[0];
+          for (const pair of query.split('&')) {
+            const eqIndex = pair.indexOf('=');
+            if (eqIndex < 0) continue;
+            const key = decodeURIComponent(pair.slice(0, eqIndex).replace(/\+/g, ' '));
+            if (key === 'msg' || key === 'message') {
+              message = decodeURIComponent(pair.slice(eqIndex + 1).replace(/\+/g, ' '));
+              break;
+            }
+          }
+        }
+        void sendAnnouncementNotification(message);
+      } catch {
+        // Abaikan: deep link pengumuman tidak boleh menggagalkan mount/navigasi.
+      }
+    };
+
+    try {
+      void Linking.getInitialURL()
+        .then((url) => handleUrl(url))
+        .catch(() => {
+          // Abaikan: URL awal tidak tersedia.
+        });
+      const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url));
+      return () => subscription.remove();
+    } catch {
+      return undefined;
+    }
+  }, []);
 
   const isGuest = hydrated && !user;
   const isJobSeeker = hydrated && user?.role === 'job_seeker';

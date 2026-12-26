@@ -64,7 +64,11 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
   }
 }
 
-/** Notifikasi lokal segera (trigger null) untuk simulasi aksi di store. Tidak pernah throw. */
+/**
+ * Notifikasi lokal segera untuk simulasi aksi di store. Tidak pernah throw.
+ * SDK 58: trigger `{ channelId }` (ChannelAwareTriggerInput) = kirim segera
+ * dengan channel Android "default"; di iOS channelId diabaikan (immediate).
+ */
 export async function sendLocalNotification(
   title: string,
   body: string,
@@ -73,9 +77,19 @@ export async function sendLocalNotification(
   try {
     await Notifications.scheduleNotificationAsync({
       content: { title, body, data: data ?? {} },
-      trigger: null,
+      trigger: { channelId: DEFAULT_NOTIFICATION_CHANNEL_ID },
     });
   } catch {
     // Abaikan: notifikasi bersifat fire-and-forget.
   }
+}
+
+/** Pengumuman tes dari developer (tanpa backend) via notifikasi lokal. Tidak pernah throw. */
+export async function sendAnnouncementNotification(message?: string): Promise<void> {
+  const trimmed = message?.trim();
+  await sendLocalNotification(
+    'Pengumuman dari Dev',
+    trimmed ? trimmed : 'Ini pengumuman tes dari developer. Aplikasi Nyambi Kerja berjalan normal.',
+    { type: 'dev-announcement' },
+  );
 }
