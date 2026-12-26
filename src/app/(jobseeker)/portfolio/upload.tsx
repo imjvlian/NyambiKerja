@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { useAppStore } from '@/store/useAppStore';
+import type { PortfolioMediaKind } from '@/types';
+
+const MEDIA_KINDS: { value: PortfolioMediaKind; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { value: 'image', label: 'Gambar', icon: 'image-outline' },
+  { value: 'file', label: 'File', icon: 'document-outline' },
+  { value: 'link', label: 'Tautan', icon: 'link-outline' },
+];
+
+export default function PortfolioUploadScreen() {
+  const router = useRouter();
+  const addPortfolio = useAppStore((s) => s.addPortfolio);
+
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [mediaKind, setMediaKind] = useState<PortfolioMediaKind>('link');
+  const [url, setUrl] = useState('');
+
+  const handleSave = () => {
+    if (!title.trim()) {
+      Alert.alert('Judul diperlukan', 'Silakan masukkan judul portofolio.');
+      return;
+    }
+    if (!url.trim()) {
+      Alert.alert('URL / file diperlukan', 'Silakan masukkan tautan atau unggah file.');
+      return;
+    }
+
+    addPortfolio({
+      title: title.trim(),
+      description: description.trim(),
+      mediaKind,
+      url: url.trim(),
+    });
+
+    Alert.alert('Berhasil', 'Portofolio Anda telah ditambahkan.');
+    router.back();
+  };
+
+  return (
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
+      <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
+        <Pressable onPress={() => router.back()} className="mb-2">
+          <Ionicons name="arrow-back" size={24} color="#D4FF00" />
+        </Pressable>
+        <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Upload Portofolio</Text>
+
+        <View className="mt-6 gap-4">
+          <Input label="Judul portofolio" value={title} onChangeText={setTitle} placeholder="Contoh: Desain Logo Perusahaan X" />
+          <Input label="Deskripsi" value={description} onChangeText={setDescription} placeholder="Ceritakan singkat tentang hasil pekerjaan ini..." multiline numberOfLines={3} />
+        </View>
+
+        <Card className="mt-5 gap-3">
+          <Text className="font-bold text-slate-900 dark:text-white">Jenis media</Text>
+          <View className="flex-row gap-2">
+            {MEDIA_KINDS.map((kind) => (
+              <Pressable
+                key={kind.value}
+                onPress={() => setMediaKind(kind.value)}
+                className={`flex-1 items-center justify-center rounded-xl p-3 border ${
+                  mediaKind === kind.value
+                    ? 'bg-primary/10 border-primary text-primary'
+                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                <Ionicons name={kind.icon} size={20} color={mediaKind === kind.value ? '#D4FF00' : '#94A3B8'} />
+                <Text className="mt-1 text-xs font-medium">{kind.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <Input
+            label={mediaKind === 'link' ? 'Tautan portofolio' : mediaKind === 'file' ? 'Path file' : 'URL gambar'}
+            value={url}
+            onChangeText={setUrl}
+            placeholder={mediaKind === 'link' ? 'https://contoh.com/portofolio' : 'Masukkan path file atau URL'}
+          />
+        </Card>
+
+        <Button title="Simpan Portofolio" className="mt-8" onPress={handleSave} />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

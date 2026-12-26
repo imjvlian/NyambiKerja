@@ -124,3 +124,14 @@ export interface Conversation {
   unread: boolean;
   messages: ChatMessage[];
 }
+
+export type PortfolioMediaKind = 'image' | 'file' | 'link';
+
+export interface PortfolioItem {
+  id: string;
+  title: string;
+  description: string;
+  mediaKind: PortfolioMediaKind;
+  url: string;
+  createdAt: string;
+}

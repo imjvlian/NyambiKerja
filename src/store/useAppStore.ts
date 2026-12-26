@@ -11,6 +11,7 @@ import type {
   BoostReach,
   ContentReport,
   GigClaim,
+  PortfolioItem,
   ReportStatus,
   WalletTransaction,
 } from '@/types';
@@ -30,6 +31,7 @@ interface AppState {
   watchedAdIds: string[];
   transactions: WalletTransaction[];
   skills: string[];
+  portfolios: PortfolioItem[];
   readNotificationIds: string[];
   readChatIds: string[];
   lastActiveTabName: string | null;
@@ -67,6 +69,8 @@ interface AppState {
   watchAd: (adId: string, points: number, title: string) => void;
   topUpBalance: (amount: number, method: string, description: string) => boolean;
   withdrawBalance: (amount: number, targetAccount: string, description: string) => boolean;
+  addPortfolio: (item: Omit<PortfolioItem, 'id' | 'createdAt'>) => void;
+  removePortfolio: (id: string) => void;
 }
 
 function seedFor(user: AppUser): Pick<AppState, 'balance' | 'transactions'> {
@@ -105,6 +109,7 @@ export const useAppStore = create<AppState>()(
       watchedAdIds: [],
       transactions: [],
       skills: ['React Native', 'TypeScript', 'Figma'],
+      portfolios: [],
       readNotificationIds: [],
       readChatIds: [],
       lastActiveTabName: null,
@@ -341,6 +346,22 @@ export const useAppStore = create<AppState>()(
           amount,
         });
         return true;
+      },
+
+      addPortfolio: (item) => {
+        const newItem: PortfolioItem = {
+          ...item,
+          id: `portfolio-${Date.now()}`,
+          createdAt: new Date().toISOString(),
+        };
+        set((s) => ({ portfolios: [newItem, ...s.portfolios] }));
+        void sendLocalNotification('Portofolio ditambahkan', `Portofolio "${newItem.title}" berhasil diunggah.`);
+      },
+
+      removePortfolio: (id) => {
+        set((s) => ({
+          portfolios: s.portfolios.filter((p) => p.id !== id),
+        }));
       },
     }),
     {

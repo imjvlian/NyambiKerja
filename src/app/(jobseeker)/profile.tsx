@@ -46,6 +46,7 @@ export default function ProfileScreen() {
   const claimedCount = useAppStore((s) => s.claimedGigIds.length);
   const savedJobIds = useAppStore((s) => s.savedJobIds);
   const savedCount = savedJobIds.length;
+  const portfolios = useAppStore((s) => s.portfolios);
   const logout = useAppStore((s) => s.logout);
   const login = useAppStore((s) => s.login);
   const isOwner = user?.email.trim().toLowerCase() === OWNER_EMAIL;
@@ -105,6 +106,37 @@ export default function ProfileScreen() {
 
       <View className="mt-6 gap-3">
         <MenuRow label="Edit Profil & CV" hint="Data diri, kontak, keahlian" icon="create-outline" onPress={() => router.push('/(jobseeker)/edit-profile')} />
+        {portfolios.length > 0 ? (
+          <View className="mt-6 gap-3">
+            <Text className="text-lg font-black text-slate-900 dark:text-white">Portofolio Saya</Text>
+            <View className="gap-2">
+              {portfolios.map((item) => (
+                <Pressable
+                  key={item.id}
+                  onPress={() => router.push({ pathname: '/(jobseeker)/portfolio/[id]', params: { id: item.id } } as any)}
+                  className="flex-row gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <View className="h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                    <Ionicons
+                      name={item.mediaKind === 'link' ? 'link-outline' : item.mediaKind === 'file' ? 'document-outline' : 'image-outline'}
+                      size={18}
+                      color="#D4FF00"
+                    />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="font-bold text-slate-900 dark:text-white">{item.title}</Text>
+                    <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{item.description}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+                </Pressable>
+              ))}
+            </View>
+            <Pressable
+              onPress={() => router.push('/(jobseeker)/portfolio/upload' as any)}
+              className="items-center py-2">
+              <Text className="font-bold text-primary-700 dark:text-primary">Tambah Portofolio</Text>
+            </Pressable>
+          </View>
+        ) : null}
         <MenuRow label="Notifikasi" hint="Info lamaran & imbalan" icon="notifications-outline" onPress={() => router.push('/(jobseeker)/notifications')} />
         <MenuRow label="Pengaturan" hint="Tema, notifikasi, tentang aplikasi" icon="settings-outline" onPress={() => router.push('/(jobseeker)/settings')} />
         <MenuRow label="Lamaran Saya" hint="Lihat status lamaran" icon="document-text-outline" onPress={() => router.push('/(jobseeker)/applications')} />
