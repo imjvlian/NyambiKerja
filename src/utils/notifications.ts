@@ -1,0 +1,81 @@
+import Constants from 'expo-constants';
+import { AndroidImportance } from 'expo-notifications';
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+
+export const DEFAULT_NOTIFICATION_CHANNEL_ID = 'default';
+
+async function ensureAndroidChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(DEFAULT_NOTIFICATION_CHANNEL_ID, {
+    name: 'Umum',
+    importance: AndroidImportance.MAX,
+  });
+}
+
+/**
+ * Pasang handler foreground (banner+list, sound, badge) dan channel Android "default"/"Umum".
+ * SDK 58: `shouldShowAlert` deprecated, diganti `shouldShowBanner` + `shouldShowList`.
+ * Tidak pernah throw.
+ */
+export async function configureNotifications(): Promise<void> {
+  try {
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: true,
+      }),
+    });
+    await ensureAndroidChannel();
+  } catch {
+    // Notifikasi tidak tersedia (mis. web) — aplikasi tetap berjalan.
+  }
+}
+
+/**
+ * Minta izin lalu ambil Expo push token. Return null bila izin ditolak/tidak tersedia.
+ * Remote push tidak tersedia di Expo Go Android (SDK 53+) — kegagalan ditangkap, tidak crash.
+ */
+export async function registerForPushNotificationsAsync(): Promise<string | null> {
+  try {
+    if (Platform.OS !== 'android' && Platform.OS !== 'ios') return null;
+
+    // Channel harus dibuat sebelum prompt izin Android 13+.
+    await ensureAndroidChannel();
+
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+    if (existingStatus !== 'granted') {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+    if (finalStatus !== 'granted') return null;
+
+    const projectId =
+      Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+    const token = projectId
+      ? await Notifications.getExpoPushTokenAsync({ projectId })
+      : await Notifications.getExpoPushTokenAsync();
+    return token.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Notifikasi lokal segera (trigger null) untuk simulasi aksi di store. Tidak pernah throw. */
+export async function sendLocalNotification(
+  title: string,
+  body: string,
+  data?: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await Notifications.scheduleNotificationAsync({
+      content: { title, body, data: data ?? {} },
+      trigger: null,
+    });
+  } catch {
+    // Abaikan: notifikasi bersifat fire-and-forget.
+  }
+}

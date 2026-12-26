@@ -5,9 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore, useStoreHydrated } from '@/store/useAppStore';
+import { configureNotifications, registerForPushNotificationsAsync } from '@/utils/notifications';
 
 export default function RootLayout() {
   const user = useAppStore((s) => s.user);
+  const setPushToken = useAppStore((s) => s.setPushToken);
   const theme = useAppStore((s) => s.theme);
   const hydrated = useStoreHydrated();
   const { setColorScheme } = useColorScheme();
@@ -24,6 +26,24 @@ export default function RootLayout() {
       // darkMode flag may not be set on the very first frame; next change retries.
     }
   }, [theme]);
+
+  // Registrasi push token sekali saat root mount. Helper tidak pernah throw
+  // (remote push terbatas di Expo Go Android), token null dibiarkan apa adanya.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        await configureNotifications();
+        const token = await registerForPushNotificationsAsync();
+        if (!cancelled && token) setPushToken(token);
+      } catch {
+        // Abaikan: notifikasi tidak boleh menggagalkan mount aplikasi.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [setPushToken]);
 
   const isGuest = hydrated && !user;
   const isJobSeeker = hydrated && user?.role === 'job_seeker';

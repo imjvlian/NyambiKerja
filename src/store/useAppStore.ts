@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import * as Location from 'expo-location';
+import { APPLICATION_STATUS_LABELS } from '@/types';
 import type {
   ApplicationStatus,
   AppRating,
@@ -13,6 +14,7 @@ import type {
   ReportStatus,
   WalletTransaction,
 } from '@/types';
+import { sendLocalNotification } from '@/utils/notifications';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -31,6 +33,8 @@ interface AppState {
   readNotificationIds: string[];
   readChatIds: string[];
   lastActiveTabName: string | null;
+  pushToken: string | null;
+  setPushToken: (token: string | null) => void;
   location: string;
   boostedEntries: { jobId: string; reach: BoostReach }[];
   ratings: AppRating[];
@@ -104,6 +108,7 @@ export const useAppStore = create<AppState>()(
       readNotificationIds: [],
       readChatIds: [],
       lastActiveTabName: null,
+      pushToken: null,
       location: 'Jakarta',
       gpsLocation: null,
       gpsLoading: false,
@@ -147,6 +152,8 @@ export const useAppStore = create<AppState>()(
       setLastActiveTabName: (name) =>
         set((s) => (s.lastActiveTabName === name ? s : { lastActiveTabName: name })),
 
+      setPushToken: (pushToken) => set({ pushToken }),
+
       setLocation: (location) => set({ location }),
 
       setGpsLocation: (lat, lng, city) =>
@@ -186,13 +193,27 @@ export const useAppStore = create<AppState>()(
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),
 
-      applyJob: (jobId) =>
-        set((s) => (s.appliedJobIds.includes(jobId) ? s : { appliedJobIds: [...s.appliedJobIds, jobId] })),
+      applyJob: (jobId) => {
+        if (get().appliedJobIds.includes(jobId)) return;
+        set((s) => ({ appliedJobIds: [...s.appliedJobIds, jobId] }));
+        void sendLocalNotification('Lamaran terkirim', 'Lamaranmu berhasil terkirim.', {
+          type: 'job_applied',
+          jobId,
+        });
+      },
 
-      updateApplicationStatus: (jobId, applicantId, newStatus) =>
+      updateApplicationStatus: (jobId, applicantId, newStatus) => {
         set((s) => ({
           applications: { ...s.applications, [`${jobId}:${applicantId}`]: newStatus },
-        })),
+        }));
+        const label = APPLICATION_STATUS_LABELS[newStatus] ?? newStatus;
+        void sendLocalNotification(`Status lamaran diperbarui: ${label}`, `Status lamaran kini: ${label}.`, {
+          type: 'application_status_updated',
+          jobId,
+          applicantId,
+          status: newStatus,
+        });
+      },
 
       saveJob: (jobId) =>
         set((s) => (s.savedJobIds.includes(jobId) ? s : { savedJobIds: [...s.savedJobIds, jobId] })),
@@ -220,36 +241,48 @@ export const useAppStore = create<AppState>()(
           };
         }),
 
-      submitGigProof: (gigId, proofUrl) =>
-        set((s) => {
-          const claim = s.gigClaims[gigId];
-          if (!claim || claim.status !== 'claimed') return s;
-          const next: GigClaim = { ...claim, status: 'submitted', proofUrl };
-          return {
-            gigClaims: {
-              ...s.gigClaims,
-              [gigId]: next,
-            },
-          };
-        }),
+      submitGigProof: (gigId, proofUrl) => {
+        const claim = get().gigClaims[gigId];
+        if (!claim || claim.status !== 'claimed') return;
+        set((s) => ({
+          gigClaims: {
+            ...s.gigClaims,
+            [gigId]: { ...claim, status: 'submitted' as const, proofUrl },
+          },
+        }));
+        void sendLocalNotification('Bukti tugas terkirim, menunggu verifikasi', 'Bukti tugasmu sudah terkirim dan sedang menunggu verifikasi.', {
+          type: 'gig_proof_submitted',
+          gigId,
+        });
+      },
 
-      completeGig: (gigId, approved) =>
+      completeGig: (gigId, approved) => {
+        const claim = get().gigClaims[gigId];
+        if (!claim || (claim.status !== 'submitted' && claim.status !== 'claimed')) return;
         set((s) => {
-          const claim = s.gigClaims[gigId];
-          if (!claim || (claim.status !== 'submitted' && claim.status !== 'claimed')) return s;
-          const next: GigClaim = { ...claim, status: approved ? 'verified' : 'rejected' };
+          const current = s.gigClaims[gigId];
+          if (!current || (current.status !== 'submitted' && current.status !== 'claimed')) return s;
+          const next: GigClaim = { ...current, status: approved ? 'verified' : 'rejected' };
           const updates: Partial<AppState> = {
             gigClaims: { ...s.gigClaims, [gigId]: next },
           };
           if (approved) {
-            updates.balance = s.balance + claim.reward;
+            updates.balance = s.balance + current.reward;
             updates.transactions = [
-              { id: `tx-${Date.now()}`, amount: claim.reward, description: `Pekerjaan sampingan: ${claim.title}`, date: 'Hari ini', kind: 'credit' as const },
+              { id: `tx-${Date.now()}`, amount: current.reward, description: `Pekerjaan sampingan: ${current.title}`, date: 'Hari ini', kind: 'credit' as const },
               ...s.transactions,
             ];
           }
           return updates;
-        }),
+        });
+        void sendLocalNotification(
+          approved ? 'Imbalan tugas masuk saldo' : 'Bukti tugas ditolak',
+          approved
+            ? 'Imbalan tugas sudah masuk ke saldo kamu.'
+            : 'Bukti tugasmu ditolak. Silakan periksa kembali tugasnya.',
+          { type: approved ? 'gig_approved' : 'gig_rejected', gigId },
+        );
+      },
 
       watchAd: (adId, points, title) =>
         set((s) => {
@@ -279,6 +312,10 @@ export const useAppStore = create<AppState>()(
             ...s.transactions,
           ],
         }));
+        void sendLocalNotification('Top-up saldo berhasil', 'Saldo kamu berhasil ditambah.', {
+          type: 'wallet_top_up',
+          amount,
+        });
         return true;
       },
 
@@ -299,6 +336,10 @@ export const useAppStore = create<AppState>()(
             ...s.transactions,
           ],
         }));
+        void sendLocalNotification('Penarikan saldo berhasil', 'Penarikan saldo kamu berhasil diproses.', {
+          type: 'wallet_withdraw',
+          amount,
+        });
         return true;
       },
     }),
