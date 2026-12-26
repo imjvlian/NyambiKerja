@@ -188,16 +188,21 @@ export default function ProfileScreen() {
       {/* ============ VERIFIKASI & RATING ============ */}
       <View className="flex-row items-center justify-between mb-6">
         <View className="flex-row items-center gap-2">
-          <Pressable
-            onPress={handleVerifyKTP}
-            className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-              isVerified
-                ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
-                : 'bg-yellow-500/10 border border-yellow-500/20 text-yellow-400'
-            }`}
-          >
-            {isVerified ? 'Terverifikasi' : 'Belum terverifikasi'}
-          </Pressable>
+          {isVerified ? (
+            <Pressable
+              onPress={handleVerifyKTP}
+              className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+            >
+              Terverifikasi
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={handleVerifyKTP}
+              className="px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-500/10 border border-yellow-500/20 text-yellow-400"
+            >
+              Belum terverifikasi
+            </Pressable>
+          )}
         </View>
         {userRatings.length > 0 ? (
           <View className="flex-row items-center gap-1">
@@ -308,7 +313,16 @@ export default function ProfileScreen() {
               <View className="h-1.5 w-1.5 rounded-full bg-slate-700" />
               <Text className="text-sm text-slate-300">KTP</Text>
             </View>
-            <Text className="text-xs font-bold text-slate-500">Belum terverifikasi</Text>
+            {isVerified ? (
+              <Text className="text-xs font-bold text-emerald-400">Terverifikasi</Text>
+            ) : (
+              <Button
+                title="Verifikasi KTP"
+                variant="outline"
+                className="px-3 py-1.5 text-xs"
+                onPress={handleVerifyKTP}
+              />
+            )}
           </Pressable>
         </View>
       </Card>
