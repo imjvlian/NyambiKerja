@@ -1,20 +1,23 @@
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { JOBS } from '@/data/mock';
+import { Input } from '@/components/ui/Input';
 import { useAppStore } from '@/store/useAppStore';
-import { formatRupiah } from '@/utils/format';
 
 export default function PortfolioDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const user = useAppStore((s) => s.user);
-  const job = JOBS.find((j) => j.id === id);
+  const portfolios = useAppStore((s) => s.portfolios);
+  const [offerMessage, setOfferMessage] = useState('');
 
-  if (!job) {
+  const item = portfolios.find((p) => p.id === id);
+
+  if (!item) {
     return (
       <View className="flex-1 items-center justify-center bg-white px-6 dark:bg-slate-900">
         <Text className="text-base text-slate-500">Portofolio tidak ditemukan.</Text>
@@ -23,69 +26,67 @@ export default function PortfolioDetailScreen() {
     );
   }
 
+  const handleOffer = () => {
+    if (!offerMessage.trim()) {
+      // Just navigate to employer page / post-job for now
+      router.push('/(employer)/post-job');
+      return;
+    }
+    Alert.alert('Tawaran Terkirim', 'Tawaran pekerjaan Anda telah dikirim ke freelancer.');
+    router.back();
+  };
+
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <View className="flex-row items-start justify-between">
+      <View className="flex-row items-start justify-between mb-2">
         <Pressable onPress={() => router.back()} className="p-2">
           <Ionicons name="arrow-back" size={20} color="#D4FF00" />
         </Pressable>
         <Text className="text-xl font-black text-slate-900 dark:text-white">Detail Portofolio</Text>
       </View>
 
-      <View className="mt-4 flex-row gap-2">
-        <Badge label={job.jobType} variant="accent" />
-        <Badge label={job.category} variant="neutral" />
+      <View className="flex-row items-center gap-2">
+        <Badge label={item.mediaKind === 'link' ? 'Tautan' : item.mediaKind === 'file' ? 'File' : 'Gambar'} variant="accent" />
       </View>
 
-      <Text className="mt-3 text-xs font-semibold uppercase text-slate-400">{job.company}</Text>
-      <Text className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{job.title}</Text>
-      <Text className="mt-2 text-base text-slate-500 dark:text-slate-300">
-        {job.location} · {formatRupiah(job.salary)}/{job.salaryType}
-      </Text>
-
-      <Button
-        title="Tawar pekerjaan"
-        className="mt-6 w-full"
-        onPress={() => {
-          // Navigate to employer page with offer form
-          // For now, navigate to applications or a simple offer page
-          router.push('/(employer)/post-job');
-        }}
-      />
+      <Text className="mt-3 text-xs font-semibold uppercase text-slate-400">Dikelola oleh: {user?.name ?? 'Pengguna'}</Text>
+      <Text className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{item.title}</Text>
+      <Text className="mt-2 text-base text-slate-500 dark:text-slate-300">{item.description}</Text>
 
       <Card className="mt-4">
-        <Text className="font-bold text-slate-900 dark:text-white">Deskripsi</Text>
-        <Text className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{job.description}</Text>
-      </Card>
-
-      <Card className="mt-3">
-        <Text className="font-bold text-slate-900 dark:text-white">Syarat & kualifikasi</Text>
-        {job.requirements.map((r) => (
-          <Text key={r} className="mt-2 text-sm text-slate-600 dark:text-slate-300">• {r}</Text>
-        ))}
-      </Card>
-
-      <Card className="mt-3">
-        <Text className="font-bold text-slate-900 dark:text-white">Fasilitas</Text>
-        {job.benefits.map((b) => (
-          <Text key={b} className="mt-2 text-sm text-slate-600 dark:text-slate-300">• {b}</Text>
-        ))}
-        <Text className="mt-4 text-sm text-slate-400">Deadline: {job.deadline}</Text>
-      </Card>
-
-      <Card className="mt-4">
-        <Text className="font-bold text-slate-900 dark:text-white">Riwayat Pekerjaan Sebelumnya</Text>
-        {user?.name && (
-          <Text className="mt-2 text-sm text-slate-500 dark:text-slate-300">
-            Anda sebelumnya telah mengajukan lamaran untuk posisi yang serupa. Lima lowongan terbaru yang cocok dengan keahlian Anda:{" "}
-          </Text>
+        <Text className="font-bold text-slate-900 dark:text-white">Media</Text>
+        {item.mediaKind === 'link' ? (
+          <Pressable
+            onPress={() => {
+              // In a real app, this would open the link in a browser
+              Alert.alert('Buka Tautan', item.url);
+            }}
+            className="flex-row items-center gap-3 p-3">
+            <Ionicons name="link-outline" size={20} color="#D4FF00" />
+            <Text className="flex-1 text-sm text-primary-700 dark:text-primary">{item.url}</Text>
+            <Ionicons name="open-outline" size={16} color="#94A3B8" />
+          </Pressable>
+        ) : (
+          <Text className="p-3 text-sm text-slate-600 dark:text-slate-300">{item.url}</Text>
         )}
-        <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300">
-          <li>Mobile App Developer - TechSolusi Indonesia (2024)</li>
-          <li>Content Writer - Media Nusantara (2023)</li>
-          <li>Graphic Designer - Kreasi Visual (2022)</li>
-        </ul>
       </Card>
+
+      <View className="mt-6 gap-3">
+        <Button title="Tawar pekerjaan" className="mt-6 w-full" onPress={handleOffer} />
+
+        <Card className="mt-4">
+          <Text className="font-bold text-slate-900 dark:text-white">Kirim Tawaran Pekerjaan</Text>
+          <Input
+            label="Pesan tawaran"
+            value={offerMessage}
+            onChangeText={setOfferMessage}
+            placeholder="Ceritakan singkat pekerjaan yang ingin Anda tawarkan..."
+            multiline
+            numberOfLines={3}
+          />
+          <Button title="Kirim Tawaran" className="mt-4 w-full" onPress={handleOffer} />
+        </Card>
+      </View>
     </ScrollView>
   );
 }
