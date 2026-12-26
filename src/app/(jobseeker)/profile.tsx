@@ -61,18 +61,19 @@ export default function ProfileScreen() {
 
   // Profil lengkap berdasarkan data yang tersedia (tidak dummy)
   const completionItems = [
-    { label: 'Nama', filled: !!user?.name?.trim() },
-    { label: 'Email', filled: !!user?.email?.trim() },
-    { label: 'Nomor HP', filled: !!user?.phone?.trim() },
-    { label: 'Keahlian', filled: skills.length > 0 },
-    { label: 'Foto profil', filled: !!user?.photo?.trim() },
+    { label: 'Nama', filled: !!user?.name?.trim(), key: 'name' },
+    { label: 'Email', filled: !!user?.email?.trim(), key: 'email' },
+    { label: 'Nomor HP', filled: !!user?.phone?.trim(), key: 'phone' },
+    { label: 'Keahlian', filled: skills.length > 0, key: 'skills' },
+    { label: 'Foto profil', filled: !!user?.photo?.trim(), key: 'photo' },
   ];
   const completionPercent = Math.round(
     (completionItems.filter((f) => f.filled).length / completionItems.length) * 100,
   );
 
-  // Verifikasi KTP & Pusat Bantuan & Hapus akun: belum ada backend support
-  // Tidak dipalsukan, tampilkan alert saat diklik dan laporkan ke pengguna
+  // Verifikasi KTP: belum ada backend support, default belum terverifikasi
+  const isVerified = false;
+
   const handleVerifyKTP = () => {
     Alert.alert(
       'Verifikasi KTP',
@@ -154,15 +155,9 @@ export default function ProfileScreen() {
           <Text className="text-sm font-bold text-slate-300 uppercase tracking-wider">
             Keahlian
           </Text>
-          <Button
-            title="+ Tambah"
-            variant="outline"
-            className="px-3 py-1.5 text-xs"
-            onPress={() => router.push('/(jobseeker)/edit-profile')}
-          />
         </View>
         {skills.length > 0 ? (
-          <View className="flex-wrap gap-2">
+          <View className="flex-row flex-wrap gap-2">
             {skills.map((skill, i) => (
               <Pressable
                 key={i}
@@ -173,28 +168,47 @@ export default function ProfileScreen() {
                 </Text>
               </Pressable>
             ))}
+            <Pressable
+              onPress={() => router.push('/(jobseeker)/edit-profile')}
+              className="h-9 min-w-[44px] items-center justify-center rounded-full border-2 border-dashed border-primary/50 px-2.5"
+            >
+              <Text className="text-xs font-bold text-primary">+</Text>
+            </Pressable>
           </View>
         ) : (
-          <Text className="text-sm text-slate-500">
-            Belum ada keahlian. Tambahkan di Edit Profil.
-          </Text>
+          <Pressable
+            onPress={() => router.push('/(jobseeker)/edit-profile')}
+            className="h-9 min-w-[44px] items-center justify-center rounded-full border-2 border-dashed border-primary/50 px-2.5"
+          >
+            <Text className="text-xs font-bold text-primary">+ Tambah</Text>
+          </Pressable>
         )}
       </View>
 
       {/* ============ VERIFIKASI & RATING ============ */}
       <View className="flex-row items-center justify-between mb-6">
         <View className="flex-row items-center gap-2">
-          <View className="h-2 w-2 rounded-full bg-slate-500" />
-          <Text className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-            Verifikasi
-          </Text>
+          <Pressable
+            onPress={handleVerifyKTP}
+            className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+              isVerified
+                ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
+                : 'bg-yellow-500/10 border border-yellow-500/20 text-yellow-400'
+            }`}
+          >
+            {isVerified ? 'Terverifikasi' : 'Belum terverifikasi'}
+          </Pressable>
         </View>
-        <View className="flex-row items-center gap-1">
-          <StarRating value={avgRating} size={14} showValue />
-          <Text className="text-xs text-slate-400">
-            ({userRatings.length} ulasan)
-          </Text>
-        </View>
+        {userRatings.length > 0 ? (
+          <View className="flex-row items-center gap-1">
+            <StarRating value={avgRating} size={14} showValue />
+            <Text className="text-xs text-slate-400">
+              ({userRatings.length} ulasan)
+            </Text>
+          </View>
+        ) : (
+          <Text className="text-xs text-slate-500">Belum ada ulasan</Text>
+        )}
       </View>
 
       {/* ============ SALDO ============ */}
@@ -263,11 +277,18 @@ export default function ProfileScreen() {
           <Text className="text-xs font-bold text-primary">{completionPercent}%</Text>
         </View>
         <View className="h-1.5 w-full rounded-full bg-slate-800 mb-4 overflow-hidden">
-          <View className={`h-full rounded-full bg-primary w-[${completionPercent}%]`} />
+          <View
+            className="h-full rounded-full bg-primary"
+            style={{ width: `${completionPercent}%` }}
+          />
         </View>
         <View className="space-y-3">
-          {completionItems.map((item, i) => (
-            <View key={i} className="flex-row items-center justify-between">
+          {completionItems.map((item) => (
+            <Pressable
+              key={item.key}
+              onPress={() => router.push('/(jobseeker)/edit-profile')}
+              className="flex-row items-center justify-between w-full active:opacity-60"
+            >
               <View className="flex-row items-center gap-2">
                 <View
                   className={`h-1.5 w-1.5 rounded-full ${item.filled ? 'bg-primary' : 'bg-slate-700'}`}
@@ -275,22 +296,20 @@ export default function ProfileScreen() {
                 <Text className="text-sm text-slate-300">{item.label}</Text>
               </View>
               <Text className={`text-xs font-bold ${item.filled ? 'text-primary' : 'text-slate-500'}`}>
-                {item.filled ? 'Terisi' : 'Kosong'}
+                {item.filled ? 'Terisi' : 'Lengkapi ›'}
               </Text>
-            </View>
+            </Pressable>
           ))}
-          <View className="flex-row items-center justify-between pt-2 border-t border-slate-800">
+          <Pressable
+            onPress={handleVerifyKTP}
+            className="flex-row items-center justify-between w-full active:opacity-60 pt-2 border-t border-slate-800"
+          >
             <View className="flex-row items-center gap-2">
               <View className="h-1.5 w-1.5 rounded-full bg-slate-700" />
               <Text className="text-sm text-slate-300">KTP</Text>
             </View>
-            <Button
-              title="Verifikasi KTP"
-              variant="outline"
-              className="px-3 py-1.5 text-xs"
-              onPress={handleVerifyKTP}
-            />
-          </View>
+            <Text className="text-xs font-bold text-slate-500">Belum terverifikasi</Text>
+          </Pressable>
         </View>
       </Card>
 
@@ -370,7 +389,7 @@ export default function ProfileScreen() {
       </View>
 
       {/* ============ AKUN & BANTUAN ============ */}
-      <View className="mb-6">
+      <View className="mb-6 gap-3">
         <Text className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">
           Akun & Bantuan
         </Text>
