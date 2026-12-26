@@ -153,10 +153,8 @@ export default function ProfileScreen() {
 
         {/* Edit Profil & CV */}
         <MenuRow label="Edit Profil & CV" hint="Data diri, kontak, keahlian & pengalaman" icon="create-outline" onPress={() => router.push('/(jobseeker)/edit-profile')} />
-      </View>
 
-      {/* ============ MENU ============ */}
-      <View className="mt-8 gap-4">
+        {/* Menu Rows - semua dalam satu view, jarak seragam */}
         <MenuRow label="Pengaturan" hint="Tema, notifikasi, tentang aplikasi" icon="settings-outline" onPress={() => router.push('/(jobseeker)/settings')} />
         <MenuRow label="Privacy & Keamanan" hint="Ubah kata sandi & privasi akun" icon="lock-closed-outline" onPress={() => Alert.alert('Privacy & Keamanan', 'Fitur ubah kata sandi dan privasi akun akan segera hadir.')} />
         <MenuRow label="Lamaran Saya" hint="Lihat status lamaran" icon="document-text-outline" onPress={() => router.push('/(jobseeker)/applications')} />
