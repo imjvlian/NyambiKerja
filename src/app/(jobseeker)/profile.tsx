@@ -80,7 +80,7 @@ export default function ProfileScreen() {
               <Ionicons name="wallet-outline" size={24} color="#0F172A" />
             </View>
             <Text className="text-xs font-bold text-slate-500 dark:text-slate-400 text-center">Saldo</Text>
-            <Text className="mt-1 text-lg font-black text-slate-900 dark:text-white text-nowrap">{formatRupiah(balance)}</Text>
+            <Text className="mt-1 text-base font-black text-slate-900 dark:text-white text-nowrap">{formatRupiah(balance)}</Text>
           </Card>
         </Pressable>
         <Pressable onPress={() => router.push('/(jobseeker)/applications')} className="flex-1">
