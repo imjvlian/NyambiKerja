@@ -76,7 +76,7 @@ export async function sendLocalNotification(
 ): Promise<void> {
   try {
     await Notifications.scheduleNotificationAsync({
-      content: { title, body, data: data ?? {} },
+      content: { title, body, sound: true, priority: 'high', data: data ?? {} },
       trigger: { channelId: DEFAULT_NOTIFICATION_CHANNEL_ID },
     });
   } catch {
@@ -93,3 +93,4 @@ export async function sendAnnouncementNotification(message?: string): Promise<vo
     { type: 'dev-announcement' },
   );
 }
+

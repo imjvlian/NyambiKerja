@@ -7,7 +7,16 @@
     "icon": "./assets/icon.png",
     "scheme": "nyambikerja",
     "userInterfaceStyle": "automatic",
-    "plugins": ["expo-router", "expo-notifications"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#84CC16"
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     },
