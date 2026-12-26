@@ -29,7 +29,7 @@ export default function PortfolioUploadScreen() {
       return;
     }
     if (!url.trim()) {
-      Alert.alert('URL / file diperlukan', 'Silakan masukkan tautan atau unggah file.');
+      Alert.alert('URL / file diperlukan', 'Silakan masukkan tautan atau path file.');
       return;
     }
 
@@ -51,33 +51,33 @@ export default function PortfolioUploadScreen() {
           <Ionicons name="arrow-back" size={24} color="#D4FF00" />
         </Pressable>
         <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Upload Portofolio</Text>
+        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">Bagikan hasil kerja Anda untuk ditampilkan di profil.</Text>
 
-        <View className="mt-6 gap-4">
-          <Input label="Judul portofolio" value={title} onChangeText={setTitle} placeholder="Contoh: Desain Logo Perusahaan X" />
+        <View className="mt-8 gap-4">
+          <Input label="Judul Portofolio" value={title} onChangeText={setTitle} placeholder="Contoh: Desain Logo Perusahaan X" />
           <Input label="Deskripsi" value={description} onChangeText={setDescription} placeholder="Ceritakan singkat tentang hasil pekerjaan ini..." multiline numberOfLines={3} />
         </View>
 
-        <Card className="mt-5 gap-3">
-          <Text className="font-bold text-slate-900 dark:text-white">Jenis media</Text>
+        <Card className="mt-6 gap-3 p-5">
+          <Text className="font-bold text-slate-900 dark:text-white text-lg">Jenis Media</Text>
           <View className="flex-row gap-2">
             {MEDIA_KINDS.map((kind) => (
               <Pressable
                 key={kind.value}
                 onPress={() => setMediaKind(kind.value)}
-                className={`flex-1 items-center justify-center rounded-xl p-3 border ${
+                className={`flex-1 items-center justify-center rounded-xl p-4 border ${
                   mediaKind === kind.value
                     ? 'bg-primary/10 border-primary text-primary'
                     : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                <Ionicons name={kind.icon} size={20} color={mediaKind === kind.value ? '#D4FF00' : '#94A3B8'} />
-                <Text className="mt-1 text-xs font-medium">{kind.label}</Text>
+                }`}>
+                <Ionicons name={kind.icon} size={24} color={mediaKind === kind.value ? '#D4FF00' : '#94A3B8'} />
+                <Text className="mt-2 text-sm font-medium">{kind.label}</Text>
               </Pressable>
             ))}
           </View>
 
           <Input
-            label={mediaKind === 'link' ? 'Tautan portofolio' : mediaKind === 'file' ? 'Path file' : 'URL gambar'}
+            label={mediaKind === 'link' ? 'Tautan Portofolio' : mediaKind === 'file' ? 'Path File' : 'URL Gambar'}
             value={url}
             onChangeText={setUrl}
             placeholder={mediaKind === 'link' ? 'https://contoh.com/portofolio' : 'Masukkan path file atau URL'}

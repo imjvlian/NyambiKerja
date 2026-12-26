@@ -20,24 +20,20 @@ export default function PortfolioDetailScreen() {
   if (!item) {
     return (
       <View className="flex-1 items-center justify-center bg-white px-6 dark:bg-slate-900">
-        <Text className="text-base text-slate-500">Portofolio tidak ditemukan.</Text>
-        <Button title="Kembali" onPress={() => router.back()} variant="outline" />
+        <Ionicons name="alert-circle-outline" size={48} color="#94A3B8" />
+        <Text className="mt-4 text-base text-slate-500 text-center">Portofolio tidak ditemukan.</Text>
+        <Button title="Kembali" onPress={() => router.back()} className="mt-6" variant="outline" />
       </View>
     );
   }
 
   const handleOffer = () => {
-    if (!offerMessage.trim()) {
-      // Just navigate to employer page / post-job for now
-      router.push('/(employer)/post-job');
-      return;
-    }
     Alert.alert('Tawaran Terkirim', 'Tawaran pekerjaan Anda telah dikirim ke freelancer.');
     router.back();
   };
 
   return (
-    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-14 pt-6">
       <View className="flex-row items-start justify-between mb-2">
         <Pressable onPress={() => router.back()} className="p-2">
           <Ionicons name="arrow-back" size={20} color="#D4FF00" />
@@ -49,42 +45,66 @@ export default function PortfolioDetailScreen() {
         <Badge label={item.mediaKind === 'link' ? 'Tautan' : item.mediaKind === 'file' ? 'File' : 'Gambar'} variant="accent" />
       </View>
 
-      <Text className="mt-3 text-xs font-semibold uppercase text-slate-400">Dikelola oleh: {user?.name ?? 'Pengguna'}</Text>
-      <Text className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{item.title}</Text>
+      <View className="mt-4 flex-row items-start gap-3">
+        <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15 flex-shrink-0">
+          <Ionicons name="person-outline" size={24} color="#D4FF00" />
+        </View>
+        <View className="flex-1">
+          <Text className="text-xs font-semibold uppercase text-slate-400">Dikelola oleh</Text>
+          <Text className="mt-1 text-lg font-black text-slate-900 dark:text-white">{user?.name ?? 'Pengguna'}</Text>
+        </View>
+      </View>
+
+      <Text className="mt-3 text-3xl font-black text-slate-900 dark:text-white">{item.title}</Text>
       <Text className="mt-2 text-base text-slate-500 dark:text-slate-300">{item.description}</Text>
 
-      <Card className="mt-4">
-        <Text className="font-bold text-slate-900 dark:text-white">Media</Text>
+      <Card className="mt-6 p-5">
+        <View className="flex-row items-center gap-2 mb-3">
+          <Ionicons name="link-outline" size={18} color="#D4FF00" />
+          <Text className="font-bold text-slate-900 dark:text-white">Media</Text>
+        </View>
         {item.mediaKind === 'link' ? (
           <Pressable
             onPress={() => {
-              // In a real app, this would open the link in a browser
               Alert.alert('Buka Tautan', item.url);
             }}
-            className="flex-row items-center gap-3 p-3">
+            className="flex-row items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
             <Ionicons name="link-outline" size={20} color="#D4FF00" />
             <Text className="flex-1 text-sm text-primary-700 dark:text-primary">{item.url}</Text>
             <Ionicons name="open-outline" size={16} color="#94A3B8" />
           </Pressable>
         ) : (
-          <Text className="p-3 text-sm text-slate-600 dark:text-slate-300">{item.url}</Text>
+          <View className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
+            <Text className="text-sm text-slate-600 dark:text-slate-300">{item.url}</Text>
+          </View>
         )}
       </Card>
 
-      <View className="mt-6 gap-3">
-        <Button title="Tawar pekerjaan" className="mt-6 w-full" onPress={handleOffer} />
+      <Card className="mt-4 p-5">
+        <View className="flex-row items-center gap-2 mb-3">
+          <Ionicons name="calendar-outline" size={18} color="#D4FF00" />
+          <Text className="font-bold text-slate-900 dark:text-white">Ditambahkan pada</Text>
+        </View>
+        <Text className="text-sm text-slate-600 dark:text-slate-300">{new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
+      </Card>
 
-        <Card className="mt-4">
-          <Text className="font-bold text-slate-900 dark:text-white">Kirim Tawaran Pekerjaan</Text>
+      <View className="mt-8 gap-3">
+        {/* Offer form below */}
+
+        <Card className="mt-4 p-5">
+          <View className="flex-row items-center gap-2 mb-4">
+            <Ionicons name="mail-outline" size={18} color="#D4FF00" />
+            <Text className="font-bold text-slate-900 dark:text-white">Kirim Tawaran Pekerjaan</Text>
+          </View>
           <Input
-            label="Pesan tawaran"
+            label="Pesan Tawaran"
             value={offerMessage}
             onChangeText={setOfferMessage}
             placeholder="Ceritakan singkat pekerjaan yang ingin Anda tawarkan..."
             multiline
-            numberOfLines={3}
+            numberOfLines={4}
           />
-          <Button title="Kirim Tawaran" className="mt-4 w-full" onPress={handleOffer} />
+          <Button title="Kirim Tawaran" className="mt-5 w-full" onPress={handleOffer} />
         </Card>
       </View>
     </ScrollView>

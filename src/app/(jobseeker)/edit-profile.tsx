@@ -83,25 +83,26 @@ export default function EditProfileScreen() {
         <Pressable onPress={() => router.back()} className="mb-2">
           <Ionicons name="arrow-back" size={24} color="#D4FF00" />
         </Pressable>
-        <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Edit profil</Text>
+        <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Edit Profil</Text>
+        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">Perbarui data diri dan keahlian Anda.</Text>
 
-        <View className="mt-6 items-center gap-3">
+        <View className="mt-8 items-center gap-3">
           <Pressable onPress={handleChangePhoto} className="relative">
             {photo ? (
-              <Image source={{ uri: photo }} className="h-24 w-24 rounded-full" />
+              <Image source={{ uri: photo }} className="h-28 w-28 rounded-full border-2 border-white dark:border-slate-800 shadow-lg" />
             ) : (
-              <View className="h-24 w-24 items-center justify-center rounded-full bg-primary">
-                <Text className="text-3xl font-black text-slate-950">{initial}</Text>
+              <View className="h-28 w-28 items-center justify-center rounded-full bg-primary border-2 border-white dark:border-slate-800 shadow-lg">
+                <Text className="text-4xl font-black text-slate-950">{initial}</Text>
               </View>
             )}
-            <Pressable className="absolute bottom-0 right-0 h-8 w-8 rounded-full bg-primary items-center justify-center shadow-md">
-              <Ionicons name="camera-outline" size={16} color="#0F172A" />
+            <Pressable className="absolute bottom-0 right-0 h-10 w-10 rounded-full bg-primary items-center justify-center shadow-lg border-2 border-white dark:border-slate-950">
+              <Ionicons name="camera-outline" size={20} color="#0F172A" />
             </Pressable>
           </Pressable>
           <Text className="text-sm text-slate-500 dark:text-slate-400">Tekan foto untuk mengganti</Text>
         </View>
 
-        <View className="mt-6 gap-4">
+        <View className="mt-8 gap-4">
           <Input label="Nama lengkap" value={name} onChangeText={setName} placeholder="Nama lengkap Anda" />
           <Input label="Email" value={email} onChangeText={setEmail} placeholder="email@contoh.id" keyboardType="email-address" />
           <Input label="Nomor HP" value={phone} onChangeText={setPhone} placeholder="08xxxxxxxxxx" keyboardType="phone-pad" />
@@ -109,16 +110,16 @@ export default function EditProfileScreen() {
           <Input label="Keahlian (pisah koma)" value={skills} onChangeText={setSkills} placeholder="React Native, Figma, Excel" />
         </View>
 
-        <Card className="mt-6 gap-3">
+        <Card className="mt-8 gap-3 p-5">
           <View className="flex-row justify-between items-start">
-            <Text className="font-bold text-slate-900 dark:text-white">Pengalaman Kerja</Text>
+            <Text className="font-bold text-slate-900 dark:text-white text-lg">Pengalaman Kerja</Text>
             <Pressable onPress={addExperience} className="active:opacity-80">
-              <Ionicons name="add-outline" size={18} color="#D4FF00" />
+              <Ionicons name="add-outline" size={20} color="#D4FF00" />
             </Pressable>
           </View>
           <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Tambahkan riwayat pekerjaan Anda.</Text>
           {experience.map((item, index) => (
-            <View key={index} className="flex-row gap-2 mt-2">
+            <View key={index} className="flex-row gap-3 mt-3">
               <View className="flex-1">
                 <Input
                   value={item.jabatan}
@@ -137,7 +138,7 @@ export default function EditProfileScreen() {
                   placeholder="Perusahaan"
                 />
               </View>
-              <View className="w-24">
+              <View className="w-28">
                 <Input
                   value={item.tahun}
                   onChangeText={(t) => setExperience(experience.map((x, i) => (i === index ? { ...x, tahun: t } : x)))}
@@ -146,22 +147,22 @@ export default function EditProfileScreen() {
                 />
               </View>
               <Pressable onPress={() => removeExperience(index)} className="active:opacity-80">
-                <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                <Ionicons name="trash-outline" size={18} color="#EF4444" />
               </Pressable>
             </View>
           ))}
         </Card>
 
-        <Card className="mt-6 gap-3">
+        <Card className="mt-6 gap-3 p-5">
           <View className="flex-row justify-between items-start">
-            <Text className="font-bold text-slate-900 dark:text-white">Pendidikan</Text>
+            <Text className="font-bold text-slate-900 dark:text-white text-lg">Pendidikan</Text>
             <Pressable onPress={addEducation} className="active:opacity-80">
-              <Ionicons name="add-outline" size={18} color="#D4FF00" />
+              <Ionicons name="add-outline" size={20} color="#D4FF00" />
             </Pressable>
           </View>
           <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Tambahkan riwayat pendidikan Anda.</Text>
           {education.map((item, index) => (
-            <View key={index} className="flex-row gap-2 mt-2">
+            <View key={index} className="flex-row gap-3 mt-3">
               <View className="flex-1">
                 <Input
                   value={item.sekolah}
@@ -176,7 +177,7 @@ export default function EditProfileScreen() {
                   placeholder="Jurusan"
                 />
               </View>
-              <View className="w-24">
+              <View className="w-28">
                 <Input
                   value={item.lulus}
                   onChangeText={(t) => setEducation(education.map((x, i) => (i === index ? { ...x, lulus: t } : x)))}
@@ -185,13 +186,13 @@ export default function EditProfileScreen() {
                 />
               </View>
               <Pressable onPress={() => removeEducation(index)} className="active:opacity-80">
-                <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                <Ionicons name="trash-outline" size={18} color="#EF4444" />
               </Pressable>
             </View>
           ))}
         </Card>
 
-        <Button title="Simpan Profil" className="mt-6" onPress={handleSave} />
+        <Button title="Simpan Perubahan" className="mt-8" onPress={handleSave} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
