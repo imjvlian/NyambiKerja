@@ -49,7 +49,7 @@ export default function SearchScreen() {
   const sorted = [...localSorted, ...otherSorted];
 
   return (
-    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
+    <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <Text className="text-2xl font-black text-slate-900 dark:text-white">Pencarian Lowongan</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
         Temukan lowongan yang sesuai dengan keahlian dan lokasi Anda.
@@ -58,22 +58,22 @@ export default function SearchScreen() {
       {/* Satu baris: search bar besar kiri + tombol lokasi kecil (ikon) kanan */}
       <View className="mt-5 flex-row items-center gap-2">
         <View className="flex-1">
-          <Input value={query} onChangeText={setQuery} placeholder="Judul, perusahaan, atau lokasi..." />
+          <Input value={query} onChangeText={setQuery} placeholder="Cari lowongan..." />
         </View>
         <Pressable
           onPress={() => setLocationOptionsVisible(!locationOptionsVisible)}
-          className="flex-row items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 min-h-[52px]"
+          className="flex-row items-center gap-2 px-3 py-2.5 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 shadow-sm min-h-[56px]"
         >
-          <Ionicons name="location-outline" size={16} color="#D4FF00" />
-          <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate" numberOfLines={1}>
+          <Ionicons name="location-outline" size={18} color="#D4FF00" />
+          <Text className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate uppercase tracking-wider" numberOfLines={1}>
             {userLocation}
           </Text>
         </Pressable>
       </View>
 
       {locationOptionsVisible && (
-        <Card className="mt-3">
-          <Text className="font-bold text-slate-900 dark:text-white mb-3">Pilih Lokasi</Text>
+        <Card className="mt-3 shadow-xl">
+          <Text className="font-bold text-slate-900 dark:text-white mb-4 text-lg">Pilih Lokasi</Text>
           <View className="flex-row flex-wrap gap-2">
             {CITY_OPTIONS.map((city) => {
               const active = city === userLocation;
@@ -84,9 +84,9 @@ export default function SearchScreen() {
                     setLocation(city);
                     setLocationOptionsVisible(false);
                   }}
-                  className={`rounded-xl px-3 py-2 text-center ${active ? 'bg-primary text-slate-950' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}`}
+                  className={`rounded-xl px-4 py-2.5 text-center font-bold ${active ? 'bg-primary text-slate-950' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}`}
                 >
-                  <Text className={`font-semibold ${active ? 'text-slate-950' : 'text-slate-700 dark:text-slate-200'}`}>
+                  <Text className={`uppercase tracking-wider ${active ? 'text-slate-950' : 'text-slate-700 dark:text-slate-200'}`}>
                     {city}
                   </Text>
                 </Pressable>
