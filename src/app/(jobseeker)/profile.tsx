@@ -88,45 +88,45 @@ export default function ProfileScreen() {
       {/* ============ QUICK STATS ============ */}
       <View className="mt-10 flex-row gap-3">
         <Pressable onPress={() => router.push('/(jobseeker)/wallet')} className="flex-1">
-          <Card className="items-center p-5">
-            <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary/100 mb-3">
-              <Ionicons name="wallet-outline" size={24} color="#0F172A" />
+          <Card className="items-center p-4">
+            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-primary/100 mb-2">
+              <Ionicons name="wallet-outline" size={22} color="#0F172A" />
             </View>
-            <Text className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Saldo</Text>
-            <Text className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{formatRupiah(balance)}</Text>
+            <Text className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center">Saldo</Text>
+            <Text className="mt-1 text-xl font-black text-slate-900 dark:text-white">{formatRupiah(balance)}</Text>
           </Card>
         </Pressable>
         <Pressable onPress={() => router.push('/(jobseeker)/applications')} className="flex-1">
-          <Card className="items-center p-5">
-            <View className="h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/100 mb-3">
-              <Ionicons name="document-text-outline" size={24} color="#0F172A" />
+          <Card className="items-center p-4">
+            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/100 mb-2">
+              <Ionicons name="document-text-outline" size={22} color="#0F172A" />
             </View>
-            <Text className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Lamaran</Text>
-            <Text className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{appliedCount}</Text>
+            <Text className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center">Lamaran</Text>
+            <Text className="mt-1 text-xl font-black text-slate-900 dark:text-white">{appliedCount}</Text>
           </Card>
         </Pressable>
         <Pressable onPress={() => router.push('/(jobseeker)/gigs')} className="flex-1">
-          <Card className="items-center p-5">
-            <View className="h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/100 mb-3">
-              <Ionicons name="briefcase-outline" size={24} color="#0F172A" />
+          <Card className="items-center p-4">
+            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/100 mb-2">
+              <Ionicons name="briefcase-outline" size={22} color="#0F172A" />
             </View>
-            <Text className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sampingan</Text>
-            <Text className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{claimedCount}</Text>
+            <Text className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center">Sampingan</Text>
+            <Text className="mt-1 text-xl font-black text-slate-900 dark:text-white">{claimedCount}</Text>
           </Card>
         </Pressable>
         <Pressable onPress={() => router.push('/(jobseeker)/saved')} className="flex-1">
-          <Card className="items-center p-5">
-            <View className="h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/100 mb-3">
-              <Ionicons name="bookmark-outline" size={24} color="#0F172A" />
+          <Card className="items-center p-4">
+            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-rose-500/100 mb-2">
+              <Ionicons name="bookmark-outline" size={22} color="#0F172A" />
             </View>
-            <Text className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tersimpan</Text>
-            <Text className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{savedCount}</Text>
+            <Text className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center">Tersimpan</Text>
+            <Text className="mt-1 text-xl font-black text-slate-900 dark:text-white">{savedCount}</Text>
           </Card>
         </Pressable>
       </View>
 
       {/* ============ PORTOFOLIO (di atas Edit CV) ============ */}
-      <View className="mt-10 gap-4">
+      <View className="mt-8 gap-4">
         <View className="gap-4">
           <View className="flex-row items-center justify-between">
             <Text className="text-xl font-black text-slate-900 dark:text-white">Portofolio Saya</Text>
@@ -165,7 +165,7 @@ export default function ProfileScreen() {
       </View>
 
       {/* ============ MENU ============ */}
-      <View className="mt-10 gap-3">
+      <View className="mt-8 gap-4">
         <MenuRow label="Notifikasi" hint="Info lamaran & imbalan" icon="notifications-outline" onPress={() => router.push('/(jobseeker)/notifications')} />
         <MenuRow label="Pengaturan" hint="Tema, notifikasi, tentang aplikasi" icon="settings-outline" onPress={() => router.push('/(jobseeker)/settings')} />
         <MenuRow label="Privacy & Keamanan" hint="Ubah kata sandi & privasi akun" icon="lock-closed-outline" onPress={() => Alert.alert('Privacy & Keamanan', 'Fitur ubah kata sandi dan privasi akun akan segera hadir.')} />
@@ -175,7 +175,7 @@ export default function ProfileScreen() {
 
       {/* ============ SAVED JOBS ============ */}
       {savedCount > 0 ? (
-        <View className="mt-10 gap-4">
+        <View className="mt-8 gap-4">
           <View className="flex-row items-center justify-between">
             <Text className="text-xl font-black text-slate-900 dark:text-white">Lowongan Tersimpan</Text>
             <Pressable onPress={() => router.push('/(jobseeker)/saved')} className="text-sm font-bold text-primary-700 dark:text-primary uppercase tracking-wider">Lihat Semua</Pressable>
@@ -198,7 +198,7 @@ export default function ProfileScreen() {
       ) : null}
 
       {/* ============ AKUN ============ */}
-      <View className="mt-12 gap-4 border-t border-slate-200 dark:border-slate-800 pt-8">
+      <View className="mt-8 gap-4 border-t border-slate-200 dark:border-slate-800 pt-8">
         <Text className="text-xl font-black text-slate-900 dark:text-white">Akun</Text>
         <Button title="Keluar" variant="danger" className="w-full" onPress={logout} />
         {isOwner ? (
