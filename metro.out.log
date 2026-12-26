@@ -1,9 +1,0 @@
-Starting project at F:\N
-Using src/app as the root directory for Expo Router.
-Starting Metro Bundler
-
-Waiting on http://localhost:8081
-
-Logs for your project will appear below.
-Android Bundled 1506ms node_modules\expo-router\entry.js (1821 modules)
- WARN  ImageBackground is deprecated and will be removed in a future release. Use a View with an absolutely positioned Image instead. See https://reactnative.dev/docs/imagebackground
