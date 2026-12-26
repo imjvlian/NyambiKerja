@@ -195,15 +195,13 @@ export default function JobseekerHome() {
           <Text className="text-sm font-bold text-primary-700 dark:text-primary uppercase tracking-wider">Lihat Semua</Text>
         </Pressable>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <View className="flex-row gap-3 px-1">
-          {premiumGigs.map((gig) => (
-            <View key={gig.id} className="w-72 shrink-0">
-              <GigCard gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />
-            </View>
-          ))}
-        </View>
-      </ScrollView>
+      <View className="gap-3">
+        {premiumGigs.map((gig) => (
+          <View key={gig.id} className="w-full shrink-0">
+            <GigCard gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />
+          </View>
+        ))}
+      </View>
 
       {/* Latest Jobs */}
       <View className="mb-4 mt-10 flex-row items-center justify-between">
@@ -212,22 +210,23 @@ export default function JobseekerHome() {
           <Text className="text-sm font-bold text-primary-700 dark:text-primary uppercase tracking-wider">Lihat Semua</Text>
         </Pressable>
       </View>
-      <View className="flex-row gap-3">
+      <View className="gap-3">
         {[...JOBS]
           .sort((a, b) => Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id)))
           .slice(0, 3)
           .map((job) => (
-            <JobCard
-              key={job.id}
-              job={job}
-              boosted={boostedForMe.has(job.id)}
-              isSaved={savedJobIds.includes(job.id)}
-              onSave={() => {
-                if (savedJobIds.includes(job.id)) unsaveJob(job.id);
-                else saveJob(job.id);
-              }}
-              onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
-            />
+            <View key={job.id} className="w-full shrink-0">
+              <JobCard
+                job={job}
+                boosted={boostedForMe.has(job.id)}
+                isSaved={savedJobIds.includes(job.id)}
+                onSave={() => {
+                  if (savedJobIds.includes(job.id)) unsaveJob(job.id);
+                  else saveJob(job.id);
+                }}
+                onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
+              />
+            </View>
           ))}
       </View>
     </ScrollView>

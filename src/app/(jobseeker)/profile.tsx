@@ -20,7 +20,7 @@ function MenuRow({
   onPress: () => void;
 }) {
   return (
-    <Pressable onPress={onPress} className="active:opacity-60">
+    <Pressable onPress={onPress} className="active:opacity-60 w-full">
       <Card className="p-4">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 dark:bg-primary/5">
@@ -125,10 +125,8 @@ export default function ProfileScreen() {
         </Pressable>
       </View>
 
-      {/* ============ EDIT PROFILE & PORTFOLIO ============ */}
+      {/* ============ PORTOFOLIO (di atas Edit CV) ============ */}
       <View className="mt-10 gap-4">
-        <MenuRow label="Edit Profil & CV" hint="Data diri, kontak, keahlian & pengalaman" icon="create-outline" onPress={() => router.push('/(jobseeker)/edit-profile')} />
-
         <View className="gap-4">
           <View className="flex-row items-center justify-between">
             <Text className="text-xl font-black text-slate-900 dark:text-white">Portofolio Saya</Text>
@@ -162,6 +160,12 @@ export default function ProfileScreen() {
           )}
         </View>
 
+        {/* Edit Profil & CV (di bawah Portofolio) */}
+        <MenuRow label="Edit Profil & CV" hint="Data diri, kontak, keahlian & pengalaman" icon="create-outline" onPress={() => router.push('/(jobseeker)/edit-profile')} />
+      </View>
+
+      {/* ============ MENU ============ */}
+      <View className="mt-10 gap-3">
         <MenuRow label="Notifikasi" hint="Info lamaran & imbalan" icon="notifications-outline" onPress={() => router.push('/(jobseeker)/notifications')} />
         <MenuRow label="Pengaturan" hint="Tema, notifikasi, tentang aplikasi" icon="settings-outline" onPress={() => router.push('/(jobseeker)/settings')} />
         <MenuRow label="Privacy & Keamanan" hint="Ubah kata sandi & privasi akun" icon="lock-closed-outline" onPress={() => Alert.alert('Privacy & Keamanan', 'Fitur ubah kata sandi dan privasi akun akan segera hadir.')} />
@@ -193,7 +197,7 @@ export default function ProfileScreen() {
         </View>
       ) : null}
 
-      {/* ============ ACCOUNT ============ */}
+      {/* ============ AKUN ============ */}
       <View className="mt-12 gap-4 border-t border-slate-200 dark:border-slate-800 pt-8">
         <Text className="text-xl font-black text-slate-900 dark:text-white">Akun</Text>
         <Button title="Keluar" variant="danger" className="w-full" onPress={logout} />
