@@ -1,0 +1,101 @@
+import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { useAppStore } from '@/store/useAppStore';
+import { formatRupiah } from '@/utils/format';
+
+function formatDateTime(timestamp: number): string {
+  return new Date(timestamp).toLocaleString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function isImageUri(value: string | undefined): boolean {
+  return !!value && /^(file|content|ph|https?):\/\//.test(value);
+}
+
+export default function EmployerProofsScreen() {
+  const router = useRouter();
+  const gigClaims = useAppStore((s) => s.gigClaims);
+  const completeGig = useAppStore((s) => s.completeGig);
+
+  const submitted = Object.entries(gigClaims).filter(([, claim]) => claim.status === 'submitted');
+
+  const handleApprove = (gigId: string) => {
+    completeGig(gigId, true);
+    Alert.alert('Bukti Disetujui', 'Imbalan tugas telah dicairkan ke pekerja.');
+  };
+
+  const handleReject = (gigId: string) => {
+    completeGig(gigId, false);
+    Alert.alert('Bukti Ditolak', 'Pekerja telah diberitahu bahwa bukti tugas ditolak.');
+  };
+
+  return (
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
+      <Pressable onPress={() => router.back()} accessibilityLabel="Kembali" className="mb-2 self-start">
+        <Ionicons name="arrow-back" size={24} color="#D4FF00" />
+      </Pressable>
+      <Text className="mt-2 text-2xl font-black text-slate-900 dark:text-white">Verifikasi Bukti Tugas</Text>
+      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
+        Periksa bukti pengerjaan. Jika disetujui, imbalan akan masuk ke saldo pekerja.
+      </Text>
+
+      {submitted.length === 0 ? (
+        <View className="mt-10 items-center gap-3 px-6">
+          <Ionicons name="receipt-outline" size={48} color="#D4FF00" />
+          <Text className="text-center text-base font-semibold text-slate-500 dark:text-slate-300">
+            Tidak ada bukti yang menunggu verifikasi.
+          </Text>
+        </View>
+      ) : (
+        <View className="mt-5 gap-3">
+          {submitted.map(([gigId, claim]) => (
+            <Card key={gigId}>
+              <View className="flex-row items-start justify-between gap-3">
+                <View className="flex-1">
+                  <Text className="font-bold text-slate-900 dark:text-white">{claim.title}</Text>
+                  <Text className="mt-1 text-sm font-semibold text-slate-700 dark:text-primary">{formatRupiah(claim.reward)}</Text>
+                </View>
+                <Badge label="Menunggu" variant="warning" />
+              </View>
+
+              <View className="mt-3">
+                {isImageUri(claim.proofUrl) ? (
+                  <Image source={{ uri: claim.proofUrl }} className="h-48 w-full rounded-xl" resizeMode="cover" />
+                ) : (
+                  <View className="h-24 items-center justify-center rounded-xl bg-slate-100 px-4 dark:bg-slate-700">
+                    <Text className="text-center text-xs font-semibold uppercase text-slate-400 dark:text-slate-300" numberOfLines={2}>
+                      {claim.proofUrl ?? 'Bukti tidak tersedia'}
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              <Text className="mt-3 text-xs text-slate-400">
+                Dimulai: {formatDateTime(claim.startedAt)} · Batas waktu: {formatDateTime(claim.deadlineAt)}
+              </Text>
+              {claim.proofUrl && isImageUri(claim.proofUrl) ? (
+                <Text className="mt-1 text-xs text-slate-400" numberOfLines={1}>
+                  Bukti: {claim.proofUrl.split('/').pop() ?? claim.proofUrl}
+                </Text>
+              ) : null}
+
+              <View className="mt-4 flex-row gap-3">
+                <Button title="Setujui" className="flex-1" onPress={() => handleApprove(gigId)} />
+                <Button title="Tolak" variant="danger" className="flex-1" onPress={() => handleReject(gigId)} />
+              </View>
+            </Card>
+          ))}
+        </View>
+      )}
+    </ScrollView>
+  );
+}

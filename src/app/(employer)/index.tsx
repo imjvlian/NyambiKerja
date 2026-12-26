@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +25,8 @@ export default function EmployerHome() {
   const unreadCount = EMPLOYER_NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
   const boostedEntries = useAppStore((s) => s.boostedEntries);
   const boostedJobs = JOBS.filter((j) => boostedEntries.some((e) => e.jobId === j.id));
+  const gigClaims = useAppStore((s) => s.gigClaims);
+  const pendingProofCount = Object.values(gigClaims).filter((c) => c.status === 'submitted').length;
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -81,6 +83,23 @@ export default function EmployerHome() {
       ) : null}
 
       <View className="mt-6 gap-3">
+        <Pressable onPress={() => router.push('/(employer)/proofs')} className="active:opacity-70">
+          <Card>
+            <View className="flex-row items-center gap-3">
+              <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
+                <Ionicons name="receipt-outline" size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
+              </View>
+              <View className="flex-1">
+                <Text className="font-bold text-slate-900 dark:text-white">Verifikasi Bukti Tugas</Text>
+                <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">
+                  {pendingProofCount > 0 ? `${pendingProofCount} bukti menunggu verifikasi` : 'Tidak ada bukti yang menunggu'}
+                </Text>
+              </View>
+              {pendingProofCount > 0 ? <Badge label={`${pendingProofCount}`} variant="warning" /> : null}
+              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            </View>
+          </Card>
+        </Pressable>
         <Button title="Buat lowongan baru" onPress={() => router.push('/(employer)/post-job')} />
         <Button title="Buat Tugas Sampingan" variant="outline" onPress={() => router.push('/(employer)/post-gig')} />
         <Button title="Kelola lowongan saya" variant="outline" onPress={() => router.push('/(employer)/jobs')} />

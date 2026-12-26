@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -22,7 +23,8 @@ export default function GigDetailScreen() {
   const addReport = useAppStore((s) => s.addReport);
   const [ratingVisible, setRatingVisible] = useState(false);
   const [reportVisible, setReportVisible] = useState(false);
-  const [uploaded, setUploaded] = useState(false);
+  const [proofUri, setProofUri] = useState<string | null>(null);
+  const [proofName, setProofName] = useState<string | null>(null);
   const gig = GIGS.find((g) => g.id === id);
 
   const claim = gig ? gigClaims[gig.id] : undefined;
@@ -32,6 +34,26 @@ export default function GigDetailScreen() {
 
   const [timeLeft, setTimeLeft] = useState(0);
   const deadlineRef = useRef(0);
+
+  const handlePickProof = async () => {
+    const permission = await ImagePicker.getMediaLibraryPermissionsAsync();
+    if (permission.granted === false) {
+      const requested = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (requested.granted === false) {
+        Alert.alert('Izin galeri', 'Izinkan akses galeri untuk memilih bukti tugas.');
+        return;
+      }
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: false,
+      quality: 0.8,
+    });
+    if (!result.canceled && result.assets[0]) {
+      setProofUri(result.assets[0].uri);
+      setProofName(result.assets[0].fileName ?? result.assets[0].uri.split('/').pop() ?? null);
+    }
+  };
 
   useEffect(() => {
     if (!gig || !claim || status !== 'claimed') return;
@@ -144,24 +166,31 @@ export default function GigDetailScreen() {
               </Card>
 
               <Pressable
-                onPress={() => {
-                  Alert.alert('Pilih Bukti', 'Pilih tangkapan layar hasil tugas dari galeri atau kamera.', [
-                    { text: 'Ambil dari Kamera', onPress: () => setUploaded(true) },
-                    { text: 'Pilih dari Galeri', onPress: () => setUploaded(true) },
-                    { text: 'Batal', style: 'cancel' },
-                  ]);
-                }}
+                onPress={handlePickProof}
                 className="mt-3 items-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 dark:border-slate-600 dark:bg-slate-800">
-                <Text className="font-bold text-slate-900 dark:text-white">Ketuk untuk mengunggah bukti</Text>
-                <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Yang dibutuhkan: {gig.proofRequired}</Text>
+                {proofUri ? (
+                  <>
+                    <Image source={{ uri: proofUri }} className="h-40 w-full rounded-xl" resizeMode="cover" />
+                    <Text className="mt-3 text-sm font-semibold text-slate-900 dark:text-white" numberOfLines={1}>
+                      {proofName ?? proofUri.split('/').pop() ?? proofUri}
+                    </Text>
+                    <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Ketuk untuk mengganti bukti</Text>
+                  </>
+                ) : (
+                  <>
+                    <Text className="font-bold text-slate-900 dark:text-white">Ketuk untuk memilih bukti dari galeri</Text>
+                    <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Yang dibutuhkan: {gig.proofRequired}</Text>
+                  </>
+                )}
               </Pressable>
 
               <Button
                 title="Kirim Bukti & Tunggu Verifikasi"
-                disabled={!uploaded}
+                disabled={!proofUri}
                 className="mt-6"
                 onPress={() => {
-                  submitGigProof(gig.id, 'tangkapan-layar-tugas.png');
+                  if (!proofUri) return;
+                  submitGigProof(gig.id, proofUri);
                   Alert.alert('Bukti Terkirim', 'Pemberi tugas akan memverifikasi bukti Anda segera.');
                 }}
               />

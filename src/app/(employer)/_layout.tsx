@@ -30,6 +30,7 @@ export default function EmployerLayout() {
       <Tabs.Screen name="post-job" options={{ title: 'Posting', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'add-circle' : 'add-circle-outline'} size={size} color={color as string} /> }} />
       <Tabs.Screen name="verify" options={{ title: 'Verifikasi', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'checkmark-circle' : 'checkmark-circle-outline'} size={size} color={color as string} /> }} />
       <Tabs.Screen name="wallet" options={{ title: 'Dompet', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'wallet' : 'wallet-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="proofs" options={{ href: null }} />
       <Tabs.Screen name="post-gig" options={{ href: null }} />
       <Tabs.Screen name="jobs" options={{ href: null }} />
       <Tabs.Screen name="company-profile" options={{ href: null }} />
