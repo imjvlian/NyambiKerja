@@ -114,26 +114,41 @@ export default function ProfileScreen() {
                 <Pressable
                   key={item.id}
                   onPress={() => router.push({ pathname: '/(jobseeker)/portfolio/[id]', params: { id: item.id } } as any)}
-                  className="flex-row gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                  <View className="h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                    <Ionicons
-                      name={item.mediaKind === 'link' ? 'link-outline' : item.mediaKind === 'file' ? 'document-outline' : 'image-outline'}
-                      size={18}
-                      color="#D4FF00"
-                    />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="font-bold text-slate-900 dark:text-white">{item.title}</Text>
-                    <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{item.description}</Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+                  className="active:opacity-70">
+                  <Card>
+                    <View className="flex-row items-center gap-3">
+                      <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
+                        <Ionicons
+                          name={item.mediaKind === 'link' ? 'link-outline' : item.mediaKind === 'file' ? 'document-outline' : 'image-outline'}
+                          size={20}
+                          color="#D4FF00"
+                        />
+                      </View>
+                      <View className="flex-1">
+                        <Text className="font-bold text-slate-900 dark:text-white">{item.title}</Text>
+                        <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{item.description}</Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                    </View>
+                  </Card>
                 </Pressable>
               ))}
             </View>
             <Pressable
               onPress={() => router.push('/(jobseeker)/portfolio/upload' as any)}
-              className="items-center py-2">
-              <Text className="font-bold text-primary-700 dark:text-primary">Tambah Portofolio</Text>
+              className="active:opacity-70">
+              <Card>
+                <View className="flex-row items-center gap-3">
+                  <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
+                    <Ionicons name="add-outline" size={20} color="#D4FF00" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="font-bold text-slate-900 dark:text-white">Tambah Portofolio</Text>
+                    <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Unggah hasil pekerjaan atau link</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                </View>
+              </Card>
             </Pressable>
           </View>
         ) : null}

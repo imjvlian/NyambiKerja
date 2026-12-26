@@ -192,15 +192,6 @@ export default function EditProfileScreen() {
         </Card>
 
         <Button title="Simpan Profil" className="mt-6" onPress={handleSave} />
-
-        <Pressable
-          onPress={() => router.push('/(jobseeker)/portfolio' as any)}
-          className="mt-4 w-full rounded-xl bg-primary p-3 text-center"
-        >
-          <Text className="text-base font-bold text-slate-950 dark:text-white">
-            Lihat Portofolio
-          </Text>
-        </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
   );
