@@ -191,16 +191,16 @@ export default function ProfileScreen() {
           {isVerified ? (
             <Pressable
               onPress={handleVerifyKTP}
-              className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+              className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 border border-emerald-500/20"
             >
-              Terverifikasi
+              <Text className="text-emerald-400">Terverifikasi</Text>
             </Pressable>
           ) : (
             <Pressable
               onPress={handleVerifyKTP}
-              className="px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-500/10 border border-yellow-500/20 text-yellow-400"
+              className="px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-500/10 border border-yellow-500/20"
             >
-              Belum terverifikasi
+              <Text className="text-yellow-400">Belum terverifikasi</Text>
             </Pressable>
           )}
         </View>
