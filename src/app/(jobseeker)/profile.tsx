@@ -161,6 +161,7 @@ export default function ProfileScreen() {
 
         <MenuRow label="Notifikasi" hint="Info lamaran & imbalan" icon="notifications-outline" onPress={() => router.push('/(jobseeker)/notifications')} />
         <MenuRow label="Pengaturan" hint="Tema, notifikasi, tentang aplikasi" icon="settings-outline" onPress={() => router.push('/(jobseeker)/settings')} />
+        <MenuRow label="Privacy & Keamanan" hint="Ubah kata sandi & privasi akun" icon="lock-closed-outline" onPress={() => Alert.alert('Privacy & Keamanan', 'Fitur ubah kata sandi dan privasi akun akan segera hadir.')} />
         <MenuRow label="Lamaran Saya" hint="Lihat status lamaran" icon="document-text-outline" onPress={() => router.push('/(jobseeker)/applications')} />
         <MenuRow label="Dompet Saya" hint="Saldo & riwayat transaksi" icon="wallet-outline" onPress={() => router.push('/(jobseeker)/wallet')} />
       </View>
@@ -194,25 +195,22 @@ export default function ProfileScreen() {
         </View>
       ) : null}
 
-      <Button
-        title="Edit Profil"
-        variant="outline"
-        className="mt-6"
-        onPress={() => Alert.alert('Edit Profil', 'Perubahan profil dan CV Anda telah disimpan.')}
-      />
-      {isOwner ? (
+      <View className="mt-8 gap-3 border-t border-slate-200 dark:border-slate-800 pt-6">
+        <Text className="text-lg font-black text-slate-900 dark:text-white">Akun</Text>
         <Button
-          title="Masuk sebagai Admin"
-          className="mt-3"
-          onPress={() => login({ name: user?.name ?? 'Admin', email: user?.email ?? OWNER_EMAIL, role: 'admin' })}
+          title="Keluar"
+          variant="danger"
+          className="w-full"
+          onPress={logout}
         />
-      ) : null}
-      <Button
-        title="Keluar"
-        variant="danger"
-        className="mt-3"
-        onPress={logout}
-      />
+        {isOwner ? (
+          <Button
+            title="Masuk sebagai Admin"
+            className="mt-3 w-full"
+            onPress={() => login({ name: user?.name ?? 'Admin', email: user?.email ?? OWNER_EMAIL, role: 'admin' })}
+          />
+        ) : null}
+      </View>
     </ScrollView>
   );
 }
