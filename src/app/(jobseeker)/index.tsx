@@ -195,11 +195,15 @@ export default function JobseekerHome() {
           <Text className="text-sm font-bold text-primary-700 dark:text-primary uppercase tracking-wider">Lihat Semua</Text>
         </Pressable>
       </View>
-      <View className="flex-row gap-3">
-        {premiumGigs.map((gig) => (
-          <GigCard key={gig.id} gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />
-        ))}
-      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View className="flex-row gap-3 px-1">
+          {premiumGigs.map((gig) => (
+            <View key={gig.id} className="w-72 shrink-0">
+              <GigCard gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />
+            </View>
+          ))}
+        </View>
+      </ScrollView>
 
       {/* Latest Jobs */}
       <View className="mb-4 mt-10 flex-row items-center justify-between">
