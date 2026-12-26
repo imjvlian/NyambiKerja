@@ -72,17 +72,22 @@ export default function ProfileScreen() {
         {user?.phone && <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{user.phone}</Text>}
       </View>
 
-      {/* ============ QUICK STATS ============ */}
-      <View className="mt-8 flex-row gap-3">
-        <Pressable onPress={() => router.push('/(jobseeker)/wallet')} className="flex-1">
-          <Card className="items-center p-4">
-            <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary/100 mb-2">
-              <Ionicons name="wallet-outline" size={24} color="#0F172A" />
-            </View>
-            <Text className="text-xs font-bold text-slate-500 dark:text-slate-400 text-center">Saldo</Text>
-            <Text className="mt-1 text-base font-black text-slate-900 dark:text-white text-nowrap">{formatRupiah(balance)}</Text>
-          </Card>
-        </Pressable>
+      {/* ============ SALDO (atas) ============ */}
+      <Pressable onPress={() => router.push('/(jobseeker)/wallet')} className="mt-8 w-full">
+        <Card className="flex-row items-center gap-4 p-5">
+          <View className="h-14 w-14 items-center justify-center rounded-2xl bg-primary/100">
+            <Ionicons name="wallet-outline" size={32} color="#0F172A" />
+          </View>
+          <View className="flex-1">
+            <Text className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Saldo Anda</Text>
+            <Text className="mt-1 text-2xl font-black text-slate-900 dark:text-white text-nowrap">{formatRupiah(balance)}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
+        </Card>
+      </Pressable>
+
+      {/* ============ QUICK STATS (3 kartu) ============ */}
+      <View className="mt-6 flex-row gap-3">
         <Pressable onPress={() => router.push('/(jobseeker)/applications')} className="flex-1">
           <Card className="items-center p-4">
             <View className="h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/100 mb-2">
