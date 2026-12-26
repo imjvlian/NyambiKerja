@@ -28,8 +28,8 @@ export default function JobDetailScreen() {
 
   if (!job) {
     return (
-      <View className="flex-1 items-center justify-center bg-white px-6 dark:bg-slate-900">
-        <Ionicons name="alert-circle-outline" size={48} color="#94A3B8" />
+      <View className="flex-1 items-center justify-center bg-white px-6 dark:bg-slate-950">
+        <Ionicons name="alert-circle-outline" size={56} color="#94A3B8" />
         <Text className="mt-4 text-base text-slate-500 text-center">Lowongan tidak ditemukan.</Text>
         <Button title="Kembali" onPress={() => router.back()} className="mt-6" />
       </View>
@@ -40,7 +40,7 @@ export default function JobDetailScreen() {
   const isSaved = savedJobIds.includes(job.id);
 
   return (
-    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-14 pt-6">
+    <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">
       <View className="mt-4 flex-row items-start justify-between">
         <Pressable onPress={() => router.back()} className="p-2">
           <Ionicons name="arrow-back" size={20} color="#D4FF00" />
@@ -60,13 +60,13 @@ export default function JobDetailScreen() {
       </View>
 
       {/* Company Header */}
-      <Card className="mt-4 p-5">
+      <Card className="mt-4 p-6 shadow-sm">
         <View className="flex-row items-center gap-3">
-          <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
-            <Ionicons name="business-outline" size={24} color="#D4FF00" />
+          <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary/100">
+            <Ionicons name="business-outline" size={24} color="#0F172A" />
           </View>
           <View className="flex-1">
-            <Text className="font-bold text-slate-900 dark:text-white">{job.company}</Text>
+            <Text className="font-bold text-slate-900 dark:text-white text-lg">{job.company}</Text>
             {job.companyRating ? (
               <View className="mt-1 flex-row items-center gap-1">
                 <StarRating value={job.companyRating} size={14} showValue />
@@ -82,9 +82,9 @@ export default function JobDetailScreen() {
         <Badge label={job.category} variant="neutral" />
       </View>
 
-      <Text className="mt-3 text-xs font-semibold uppercase text-slate-400">{job.location}</Text>
+      <Text className="mt-3 text-xs font-black text-slate-400 uppercase tracking-wider">{job.location}</Text>
       <Text className="mt-1 text-3xl font-black text-slate-900 dark:text-white">{job.title}</Text>
-      <Text className="mt-3 text-base text-slate-500 dark:text-slate-300">
+      <Text className="mt-3 text-base text-slate-500 dark:text-slate-400">
         {formatRupiah(job.salary)}/{job.salaryType}
       </Text>
 
@@ -99,18 +99,18 @@ export default function JobDetailScreen() {
         }}
       />
       <Pressable onPress={() => router.push('/(jobseeker)/applications')} className="mt-3 items-center py-2">
-        <Text className="font-bold text-primary-700 dark:text-primary">Lihat Lamaran Saya</Text>
+        <Text className="font-bold text-primary-700 dark:text-primary uppercase tracking-wider text-sm">Lihat Lamaran Saya</Text>
       </Pressable>
       <Button title="Laporkan Lowongan" variant="outline" className="mt-1" onPress={() => setReportVisible(true)} />
 
       <Modal visible={applyModalVisible} transparent animationType="slide" onRequestClose={() => setApplyModalVisible(false)}>
         <Pressable onPress={() => setApplyModalVisible(false)} className="flex-1 justify-end bg-black/50">
-          <Pressable onPress={() => {}} className="rounded-t-3xl bg-white px-5 pb-8 pt-5 dark:bg-slate-900">
+          <Pressable onPress={() => {}} className="rounded-t-3xl bg-white px-5 pb-8 pt-5 dark:bg-slate-950 shadow-2xl">
             <View className="items-center">
-              <View className="h-1.5 w-12 rounded-full bg-slate-200 dark:bg-slate-700" />
+              <View className="h-1.5 w-12 rounded-full bg-slate-200 dark:bg-slate-800" />
             </View>
             <Text className="mt-4 text-xl font-black text-slate-900 dark:text-white">Masukkan Lamaran</Text>
-            <Text className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-300">
+            <Text className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400 text-center px-4">
               Kirim surat pengantar Anda kepada {job.company} untuk lowongan {job.title}. Pemberi kerja akan meninjau lamaran Anda.
             </Text>
 
@@ -147,38 +147,38 @@ export default function JobDetailScreen() {
         </Pressable>
       </Modal>
 
-      <Card className="mt-8 p-5">
-        <View className="flex-row items-center gap-2 mb-3">
-          <Ionicons name="document-text-outline" size={18} color="#D4FF00" />
-          <Text className="font-bold text-slate-900 dark:text-white">Deskripsi Pekerjaan</Text>
+      <Card className="mt-8 p-6 shadow-sm">
+        <View className="flex-row items-center gap-2 mb-4">
+          <Ionicons name="document-text-outline" size={20} color="#D4FF00" />
+          <Text className="font-bold text-slate-900 dark:text-white text-lg">Deskripsi Pekerjaan</Text>
         </View>
-        <Text className="text-sm leading-6 text-slate-600 dark:text-slate-300">{job.description}</Text>
+        <Text className="text-sm leading-7 text-slate-600 dark:text-slate-400">{job.description}</Text>
       </Card>
 
-      <Card className="mt-4 p-5">
-        <View className="flex-row items-center gap-2 mb-3">
-          <Ionicons name="list-outline" size={18} color="#D4FF00" />
-          <Text className="font-bold text-slate-900 dark:text-white">Syarat & Kualifikasi</Text>
+      <Card className="mt-4 p-6 shadow-sm">
+        <View className="flex-row items-center gap-2 mb-4">
+          <Ionicons name="list-outline" size={20} color="#D4FF00" />
+          <Text className="font-bold text-slate-900 dark:text-white text-lg">Syarat & Kualifikasi</Text>
         </View>
         {job.requirements.map((r, i) => (
-          <View key={i} className="flex-row items-start gap-2 mt-2">
-            <View className="h-2 w-2 rounded-full bg-primary mt-1.5 flex-shrink-0" />
-            <Text className="text-sm text-slate-600 dark:text-slate-300">{r}</Text>
+          <View key={i} className="flex-row items-start gap-3 mt-3">
+            <View className="h-2.5 w-2.5 rounded-full bg-primary mt-1 flex-shrink-0" />
+            <Text className="text-sm text-slate-600 dark:text-slate-400">{r}</Text>
           </View>
         ))}
       </Card>
 
-      <Card className="mt-4 p-5">
-        <View className="flex-row items-center gap-2 mb-3">
-          <Ionicons name="gift-outline" size={18} color="#D4FF00" />
-          <Text className="font-bold text-slate-900 dark:text-white">Fasilitas</Text>
+      <Card className="mt-4 p-6 shadow-sm">
+        <View className="flex-row items-center gap-2 mb-4">
+          <Ionicons name="gift-outline" size={20} color="#D4FF00" />
+          <Text className="font-bold text-slate-900 dark:text-white text-lg">Fasilitas</Text>
         </View>
         <View className="flex-row flex-wrap gap-2">
           {job.benefits.map((b, i) => (
             <Badge key={i} label={b} variant="neutral" />
           ))}
         </View>
-        <Text className="mt-4 text-sm text-slate-400">Deadline: {job.deadline}</Text>
+        <Text className="mt-5 text-sm text-slate-400">Deadline: {job.deadline}</Text>
       </Card>
 
       <ReportModal

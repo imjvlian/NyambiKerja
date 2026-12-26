@@ -19,19 +19,18 @@ function MenuRow({
   icon: keyof typeof Ionicons.glyphMap;
   onPress: () => void;
 }) {
-  const theme = useAppStore((s) => s.theme);
   return (
-    <Pressable onPress={onPress} className="active:opacity-70">
+    <Pressable onPress={onPress} className="active:opacity-60">
       <Card className="p-4">
         <View className="flex-row items-center gap-3">
-          <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
-            <Ionicons name={icon} size={22} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
+          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 dark:bg-primary/5">
+            <Ionicons name={icon} size={22} color="#D4FF00" />
           </View>
           <View className="flex-1">
             <Text className="font-bold text-slate-900 dark:text-white">{label}</Text>
-            <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{hint}</Text>
+            <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{hint}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
         </View>
       </Card>
     </Pressable>
@@ -47,7 +46,7 @@ export default function ProfileScreen() {
   const savedJobIds = useAppStore((s) => s.savedJobIds);
   const savedCount = savedJobIds.length;
   const portfolios = useAppStore((s) => s.portfolios);
-  const theme = useAppStore((s) => s.theme);
+  const skills = useAppStore((s) => s.skills);
   const logout = useAppStore((s) => s.logout);
   const login = useAppStore((s) => s.login);
   const isOwner = user?.email.trim().toLowerCase() === OWNER_EMAIL;
@@ -55,127 +54,112 @@ export default function ProfileScreen() {
   const initial = (user?.name ?? 'P').charAt(0).toUpperCase();
 
   return (
-    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-14 pt-6">
-      {/* Header */}
-      <View className="items-center mb-4">
+    <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">
+      {/* ============ HEADER ============ */}
+      <View className="items-center mb-6">
         {user?.photo ? (
-          <Image source={{ uri: user.photo }} className="h-24 w-24 rounded-full border-2 border-white dark:border-slate-800 shadow-md" />
+          <Image source={{ uri: user.photo }} className="h-32 w-32 rounded-full border-4 border-white dark:border-slate-800 shadow-lg" />
         ) : (
-          <View className="h-24 w-24 items-center justify-center rounded-full bg-primary border-2 border-white dark:border-slate-800 shadow-md">
-            <Text className="text-4xl font-black text-slate-950">{initial}</Text>
+          <View className="h-32 w-32 items-center justify-center rounded-full bg-gradient-to-br from-primary to-emerald-500 shadow-lg border-4 border-white dark:border-slate-800">
+            <Text className="text-5xl font-black text-slate-950">{initial}</Text>
           </View>
         )}
-        <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">{user?.name ?? 'Pengguna'}</Text>
-        <View className="flex-row items-center gap-1.5 mt-1">
-          <View className="h-2 w-2 rounded-full bg-green-400" />
-          <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300">Tersedia</Text>
+        <Text className="mt-4 text-3xl font-black text-slate-900 dark:text-white">{user?.name ?? 'Pengguna'}</Text>
+        <View className="flex-row items-center justify-center gap-2 mt-2">
+          <View className="h-2 w-2 rounded-full bg-emerald-400" />
+          <Text className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Tersedia</Text>
         </View>
-        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">{user?.email ?? '-'}</Text>
-        {user?.phone && <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{user.phone}</Text>}
-        <View className="mt-3 flex-row items-center justify-center gap-2">
-          <Pressable onPress={() => router.push('/(jobseeker)/edit-profile')} className="p-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <Ionicons name="create-outline" size={18} color="#0F172A" />
-          </Pressable>
-          <Pressable onPress={() => router.push('/(jobseeker)/settings')} className="p-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <Ionicons name="settings-outline" size={18} color="#0F172A" />
-          </Pressable>
+        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">{user?.email ?? '-'}</Text>
+        {user?.phone && <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{user.phone}</Text>}
+        <View className="mt-3 text-xs font-black text-primary-700 dark:text-primary uppercase tracking-wider">
+          Pencari Kerja
         </View>
-        <Text className="mt-2 text-sm font-bold text-primary-700 dark:text-primary">Pencari Kerja</Text>
+        {skills.length > 0 && (
+          <View className="mt-4 flex-wrap gap-2">
+            {skills.slice(0, 5).map((skill, i) => (
+              <Pressable key={i} className="px-3 py-1.5 rounded-full bg-primary/50 dark:bg-primary/20 border border-primary/30 dark:border-primary/20">
+                <Text className="text-xs font-bold text-primary-700 dark:text-primary capitalize">{skill}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
       </View>
 
-      {/* Quick Stats */}
-      <View className="mt-8 flex-row gap-3">
+      {/* ============ QUICK STATS ============ */}
+      <View className="mt-10 flex-row gap-3">
         <Pressable onPress={() => router.push('/(jobseeker)/wallet')} className="flex-1">
-          <Card className="items-center p-4">
-            <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15 mb-2">
-              <Ionicons name="wallet-outline" size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
+          <Card className="items-center p-5">
+            <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary/100 mb-3">
+              <Ionicons name="wallet-outline" size={24} color="#0F172A" />
             </View>
-            <Text className="text-xs uppercase text-slate-400 font-semibold">Saldo</Text>
-            <Text className="mt-1 text-xl font-black text-slate-900 dark:text-white">{formatRupiah(balance)}</Text>
+            <Text className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Saldo</Text>
+            <Text className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{formatRupiah(balance)}</Text>
           </Card>
         </Pressable>
         <Pressable onPress={() => router.push('/(jobseeker)/applications')} className="flex-1">
-          <Card className="items-center p-4">
-            <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15 mb-2">
-              <Ionicons name="document-text-outline" size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
+          <Card className="items-center p-5">
+            <View className="h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/100 mb-3">
+              <Ionicons name="document-text-outline" size={24} color="#0F172A" />
             </View>
-            <Text className="text-xs uppercase text-slate-400 font-semibold">Lamaran</Text>
-            <Text className="mt-1 text-xl font-black text-slate-900 dark:text-white">{appliedCount}</Text>
+            <Text className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Lamaran</Text>
+            <Text className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{appliedCount}</Text>
           </Card>
         </Pressable>
         <Pressable onPress={() => router.push('/(jobseeker)/gigs')} className="flex-1">
-          <Card className="items-center p-4">
-            <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15 mb-2">
-              <Ionicons name="briefcase-outline" size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
+          <Card className="items-center p-5">
+            <View className="h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/100 mb-3">
+              <Ionicons name="briefcase-outline" size={24} color="#0F172A" />
             </View>
-            <Text className="text-xs uppercase text-slate-400 font-semibold">Sampingan</Text>
-            <Text className="mt-1 text-xl font-black text-slate-900 dark:text-white">{claimedCount}</Text>
+            <Text className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sampingan</Text>
+            <Text className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{claimedCount}</Text>
           </Card>
         </Pressable>
         <Pressable onPress={() => router.push('/(jobseeker)/saved')} className="flex-1">
-          <Card className="items-center p-4">
-            <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15 mb-2">
-              <Ionicons name="bookmark-outline" size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
+          <Card className="items-center p-5">
+            <View className="h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/100 mb-3">
+              <Ionicons name="bookmark-outline" size={24} color="#0F172A" />
             </View>
-            <Text className="text-xs uppercase text-slate-400 font-semibold">Tersimpan</Text>
-            <Text className="mt-1 text-xl font-black text-slate-900 dark:text-white">{savedCount}</Text>
+            <Text className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tersimpan</Text>
+            <Text className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{savedCount}</Text>
           </Card>
         </Pressable>
       </View>
 
-      {/* Edit Profile & Portfolio Section */}
-      <View className="mt-8 gap-3">
+      {/* ============ EDIT PROFILE & PORTFOLIO ============ */}
+      <View className="mt-10 gap-4">
         <MenuRow label="Edit Profil & CV" hint="Data diri, kontak, keahlian & pengalaman" icon="create-outline" onPress={() => router.push('/(jobseeker)/edit-profile')} />
 
-        <View className="mt-2 gap-3">
-          <Text className="text-lg font-black text-slate-900 dark:text-white">Portofolio Saya</Text>
+        <View className="gap-4">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xl font-black text-slate-900 dark:text-white">Portofolio Saya</Text>
+            <Button title="Tambah" variant="outline" className="px-3 py-2 text-sm" onPress={() => router.push('/(jobseeker)/portfolio/upload' as any)} />
+          </View>
           {portfolios.length > 0 ? (
             <View className="flex-row gap-3">
               {portfolios.map((item) => (
-                <Pressable
-                  key={item.id}
-                  onPress={() => router.push({ pathname: '/(jobseeker)/portfolio/[id]', params: { id: item.id } } as any)}
-                  className="flex-1 aspect-[4/3] overflow-hidden rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <View className="flex-1 items-center justify-center bg-slate-100 dark:bg-slate-800 h-full p-3">
+                <Pressable key={item.id} onPress={() => router.push({ pathname: '/(jobseeker)/portfolio/[id]', params: { id: item.id } } as any)} className="flex-1 aspect-[1] overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                  <View className="flex-1 items-center justify-center bg-slate-50 dark:bg-slate-800 h-full p-4">
                     <View className="items-center gap-2">
-                      <Ionicons
-                        name={item.mediaKind === 'link' ? 'link-outline' : item.mediaKind === 'file' ? 'document-outline' : 'image-outline'}
-                        size={32}
-                        color="#D4FF00"
-                      />
-                      <View className="h-1 w-8 rounded-full bg-slate-300 dark:bg-slate-600" />
+                      <Ionicons name={item.mediaKind === 'link' ? 'link-outline' : item.mediaKind === 'file' ? 'document-outline' : 'image-outline'} size={40} color="#D4FF00" />
                     </View>
-                    <Text className="mt-3 text-center text-sm font-bold text-slate-900 dark:text-white line-clamp-2">{item.title}</Text>
-                    <Text className="mt-1 text-center text-xs text-slate-500 dark:text-slate-400 line-clamp-1">{item.description}</Text>
+                    <Text className="mt-4 text-center text-sm font-bold text-slate-900 dark:text-white line-clamp-2 px-2">{item.title}</Text>
+                    <Text className="mt-1 text-center text-xs text-slate-500 dark:text-slate-400 line-clamp-1 px-2">{item.description}</Text>
                   </View>
                 </Pressable>
               ))}
+              <Pressable onPress={() => router.push('/(jobseeker)/portfolio/upload' as any)} className="flex-1 aspect-[1] rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-600 flex flex-col items-center justify-center gap-2">
+                <Ionicons name="add-outline" size={28} color="#D4FF00" />
+                <Text className="text-xs font-bold text-slate-500 dark:text-slate-400">Tambah</Text>
+              </Pressable>
             </View>
           ) : (
-            <View className="items-center py-8 bg-white dark:bg-slate-900 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700">
-              <Ionicons name="briefcase-outline" size={40} color="#94A3B8" />
-              <Text className="mt-3 text-lg font-black text-slate-900 dark:text-white">Belum ada portofolio</Text>
-              <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400 text-center px-4">
-                Unggah hasil pekerjaan atau link portofolio Anda untuk ditampilkan di profil.
-              </Text>
+            <View className="items-center py-10 bg-white dark:bg-slate-900 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-700 shadow-sm">
+              <Ionicons name="briefcase-outline" size={48} color="#94A3B8" />
+              <Text className="mt-4 text-lg font-black text-slate-900 dark:text-white">Belum ada portofolio</Text>
+              <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400 text-center px-6">Tunjukkan hasil kerja Anda agar pemberi kerja dapat memberi tawaran.</Text>
+              <Button title="Tambah Portofolio Pertama" className="mt-6 w-4/5" onPress={() => router.push('/(jobseeker)/portfolio/upload' as any)} />
             </View>
           )}
-          <Pressable
-            onPress={() => router.push('/(jobseeker)/portfolio/upload' as any)}
-            className="active:opacity-70">
-            <Card className="p-4">
-              <View className="flex-row items-center gap-3">
-                <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
-                  <Ionicons name="add-outline" size={22} color="#D4FF00" />
-                </View>
-                <View className="flex-1">
-                  <Text className="font-bold text-slate-900 dark:text-white">Tambah Portofolio</Text>
-                  <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">Unggah hasil pekerjaan atau link</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
-              </View>
-            </Card>
-          </Pressable>
         </View>
 
         <MenuRow label="Notifikasi" hint="Info lamaran & imbalan" icon="notifications-outline" onPress={() => router.push('/(jobseeker)/notifications')} />
@@ -185,25 +169,23 @@ export default function ProfileScreen() {
         <MenuRow label="Dompet Saya" hint="Saldo & riwayat transaksi" icon="wallet-outline" onPress={() => router.push('/(jobseeker)/wallet')} />
       </View>
 
-      {/* Saved Jobs */}
+      {/* ============ SAVED JOBS ============ */}
       {savedCount > 0 ? (
-        <View className="mt-8 gap-3">
+        <View className="mt-10 gap-4">
           <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-black text-slate-900 dark:text-white">Lowongan Tersimpan</Text>
-            <Pressable onPress={() => router.push('/(jobseeker)/saved')} className="text-sm font-bold text-primary-700 dark:text-primary">
-              Buka Semua
-            </Pressable>
+            <Text className="text-xl font-black text-slate-900 dark:text-white">Lowongan Tersimpan</Text>
+            <Pressable onPress={() => router.push('/(jobseeker)/saved')} className="text-sm font-bold text-primary-700 dark:text-primary uppercase tracking-wider">Lihat Semua</Pressable>
           </View>
-          <View className="gap-2">
-            {JOBS.filter((j) => savedJobIds.includes(j.id)).map((job) => (
-              <Pressable
-                key={job.id}
-                onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
-                className="flex-row items-center gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                <Card className="flex-1 items-start p-0 bg-transparent border-none shadow-none">
-                  <Text className="font-bold text-slate-900 dark:text-white text-sm">{job.title}</Text>
+          <View className="gap-3">
+            {JOBS.filter((j) => savedJobIds.includes(j.id)).slice(0, 3).map((job) => (
+              <Pressable key={job.id} onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })} className="flex-row items-center gap-3 p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary/100 flex-shrink-0">
+                  <Ionicons name="briefcase-outline" size={20} color="#0F172A" />
+                </View>
+                <View className="flex-1 min-w-0">
+                  <Text className="font-bold text-slate-900 dark:text-white text-sm line-clamp-1">{job.title}</Text>
                   <Text className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{job.company}</Text>
-                </Card>
+                </View>
                 <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
               </Pressable>
             ))}
@@ -211,9 +193,9 @@ export default function ProfileScreen() {
         </View>
       ) : null}
 
-      {/* Account Section */}
-      <View className="mt-8 gap-3 border-t border-slate-200 dark:border-slate-800 pt-8">
-        <Text className="text-lg font-black text-slate-900 dark:text-white">Akun</Text>
+      {/* ============ ACCOUNT ============ */}
+      <View className="mt-12 gap-4 border-t border-slate-200 dark:border-slate-800 pt-8">
+        <Text className="text-xl font-black text-slate-900 dark:text-white">Akun</Text>
         <Button title="Keluar" variant="danger" className="w-full" onPress={logout} />
         {isOwner ? (
           <Button title="Masuk sebagai Admin" className="mt-3 w-full" onPress={() => login({ name: user?.name ?? 'Admin', email: user?.email ?? OWNER_EMAIL, role: 'admin' })} />

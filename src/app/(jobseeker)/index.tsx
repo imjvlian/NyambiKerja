@@ -78,36 +78,39 @@ export default function JobseekerHome() {
   const premiumGigs = useMemo(() => [...GIGS].sort((a, b) => b.reward - a.reward).slice(0, 3), []);
 
   return (
-    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <View className="flex-row items-start justify-between">
+    <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">
+      {/* ============ HEADER ============ */}
+      <View className="flex-row items-start justify-between mb-4">
         <View className="flex-1 pr-3">
-          <Text className="text-2xl font-black text-slate-900 dark:text-white">Selamat datang, {user?.name ?? 'Pengguna'}</Text>
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
+          <Text className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            Selamat datang, {user?.name ?? 'Pengguna'}
+          </Text>
+          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Temukan lowongan dan pekerjaan sampingan yang sesuai untuk Anda.
           </Text>
         </View>
         <NotificationBell count={unreadCount} onPress={() => router.push('/(jobseeker)/notifications')} />
       </View>
 
-      {/* Satu baris: search bar besar kiri + tombol lokasi kecil (ikon) kanan */}
+      {/* Search & Location */}
       <View className="mt-5 flex-row items-center gap-2">
         <View className="flex-1">
           <Input value={query} onChangeText={setQuery} placeholder="Cari lowongan..." />
         </View>
         <Pressable
           onPress={() => setLocationOptionsVisible(!locationOptionsVisible)}
-          className="flex-row items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 min-h-[52px]"
+          className="flex-row items-center gap-2 px-3 py-2.5 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 shadow-sm min-h-[56px]"
         >
-          <Ionicons name="location-outline" size={16} color="#D4FF00" />
-          <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate" numberOfLines={1}>
+          <Ionicons name="location-outline" size={18} color="#D4FF00" />
+          <Text className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate uppercase tracking-wider" numberOfLines={1}>
             {userLocation}
           </Text>
         </Pressable>
       </View>
 
       {locationOptionsVisible && (
-        <Card className="mt-3">
-          <Text className="font-bold text-slate-900 dark:text-white mb-3">Pilih Lokasi</Text>
+        <Card className="mt-3 shadow-xl">
+          <Text className="font-bold text-slate-900 dark:text-white mb-4 text-lg">Pilih Lokasi</Text>
           <View className="flex-row flex-wrap gap-2">
             {CITY_OPTIONS.map((city) => {
               const active = city === userLocation;
@@ -118,9 +121,9 @@ export default function JobseekerHome() {
                     setLocation(city);
                     setLocationOptionsVisible(false);
                   }}
-                  className={`rounded-xl px-3 py-2 text-center ${active ? 'bg-primary text-slate-950' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}`}
+                  className={`rounded-xl px-4 py-2.5 text-center font-bold ${active ? 'bg-primary text-slate-950' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}`}
                 >
-                  <Text className={`font-semibold ${active ? 'text-slate-950' : 'text-slate-700 dark:text-slate-200'}`}>
+                  <Text className={`uppercase tracking-wider ${active ? 'text-slate-950' : 'text-slate-700 dark:text-slate-200'}`}>
                     {city}
                   </Text>
                 </Pressable>
@@ -130,29 +133,32 @@ export default function JobseekerHome() {
         </Card>
       )}
 
+      {/* Balance Card */}
       <Pressable
         onPress={() => router.push('/(jobseeker)/wallet')}
-        className="mt-4 flex-row items-center justify-between rounded-2xl bg-slate-900 p-4 dark:bg-slate-900">
+        className="mt-6 flex-row items-center justify-between rounded-3xl bg-gradient-to-r from-slate-900 to-slate-800 dark:from-slate-900 dark:to-slate-950 p-6 shadow-xl"
+      >
         <View>
-          <Text className="text-xs font-semibold uppercase text-slate-400">Saldo Anda</Text>
-          <Text className="mt-1 text-2xl font-black text-white">{formatRupiah(balance)}</Text>
+          <Text className="text-xs font-black text-slate-400 uppercase tracking-wider">Saldo Anda</Text>
+          <Text className="mt-1 text-3xl font-black text-white">{formatRupiah(balance)}</Text>
         </View>
-        <View className="flex-row items-center gap-1">
-          <Text className="font-bold text-primary">Dompet</Text>
-          <Ionicons name="chevron-forward" size={18} color="#D4FF00" />
+        <View className="flex-row items-center gap-2">
+          <Text className="font-bold text-white text-sm uppercase tracking-wider">Dompet</Text>
+          <Ionicons name="chevron-forward" size={20} color="#D4FF00" />
         </View>
       </Pressable>
 
-      <View className="mb-1 mt-7 flex-row items-center justify-between">
-        <Text className="text-lg font-black text-slate-900 dark:text-white">Rekomendasi untuk Anda</Text>
+      {/* Recommendations */}
+      <View className="mb-2 mt-10 flex-row items-center justify-between">
+        <Text className="text-xl font-black text-slate-900 dark:text-white">Rekomendasi untuk Anda</Text>
         <Pressable onPress={() => router.push('/(jobseeker)/lowongan')}>
-          <Text className="text-sm font-bold text-primary-700 dark:text-primary">Lihat Semua</Text>
+          <Text className="text-sm font-bold text-primary-700 dark:text-primary uppercase tracking-wider">Lihat Semua</Text>
         </Pressable>
       </View>
-      <Text className="mb-3 text-sm text-slate-500 dark:text-slate-300">
+      <Text className="mb-4 text-sm text-slate-500 dark:text-slate-400">
         {skills.length > 0
           ? `Lokasi terdekat dari ${userLocation} terlebih dahulu, lalu keahlian: ${skills.join(', ')}.`
-          : 'Urut berdasarkan lokasi terdekat. Lengkapi keahlian pada profil untuk rekomendasi yang lebih relevan.'}
+          : 'Urutkan berdasarkan lokasi terdekat. Lengkapi keahlian pada profil untuk rekomendasi yang lebih relevan.'}
       </Text>
       {recommendations.map(({ job, percent, distance }) => (
         <JobCard
@@ -171,45 +177,55 @@ export default function JobseekerHome() {
       ))}
       {skills.length === 0 ? (
         <Pressable onPress={() => router.push('/(jobseeker)/edit-profile')}>
-          <Text className="font-bold text-primary-700 dark:text-primary">Lengkapi Keahlian pada Profil</Text>
+          <Text className="mt-6 block text-center font-bold text-primary-700 dark:text-primary uppercase tracking-wider">
+            Lengkapi Keahlian pada Profil
+          </Text>
         </Pressable>
       ) : null}
 
-      <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Tugas Berhadiah</Text>
-      <AdTaskCard ad={AD_TASKS[0]} />
+      {/* Ad Tasks */}
+      <View className="mt-10">
+        <AdTaskCard ad={AD_TASKS[0]} />
+      </View>
 
-      <View className="mb-3 mt-7 flex-row items-center justify-between">
-        <Text className="text-lg font-black text-slate-900 dark:text-white">Pekerjaan Sampingan Berimbalan Tinggi</Text>
+      {/* Gigs */}
+      <View className="mb-4 mt-10 flex-row items-center justify-between">
+        <Text className="text-xl font-black text-slate-900 dark:text-white">Pekerjaan Sampingan Berimbalan Tinggi</Text>
         <Pressable onPress={() => router.push('/(jobseeker)/gigs')}>
-          <Text className="text-sm font-bold text-primary-700 dark:text-primary">Lihat Semua</Text>
+          <Text className="text-sm font-bold text-primary-700 dark:text-primary uppercase tracking-wider">Lihat Semua</Text>
         </Pressable>
       </View>
-      {premiumGigs.map((gig) => (
-        <GigCard key={gig.id} gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />
-      ))}
-
-      <View className="mb-3 mt-5 flex-row items-center justify-between">
-        <Text className="text-lg font-black text-slate-900 dark:text-white">Lowongan Terbaru</Text>
-        <Pressable onPress={() => router.push('/(jobseeker)/lowongan')}>
-          <Text className="text-sm font-bold text-primary-700 dark:text-primary">Lihat Semua</Text>
-        </Pressable>
-      </View>
-      {[...JOBS]
-        .sort((a, b) => Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id)))
-        .slice(0, 3)
-        .map((job) => (
-          <JobCard
-            key={job.id}
-            job={job}
-            boosted={boostedForMe.has(job.id)}
-            isSaved={savedJobIds.includes(job.id)}
-            onSave={() => {
-              if (savedJobIds.includes(job.id)) unsaveJob(job.id);
-              else saveJob(job.id);
-            }}
-            onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
-          />
+      <View className="flex-row gap-3">
+        {premiumGigs.map((gig) => (
+          <GigCard key={gig.id} gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />
         ))}
+      </View>
+
+      {/* Latest Jobs */}
+      <View className="mb-4 mt-10 flex-row items-center justify-between">
+        <Text className="text-xl font-black text-slate-900 dark:text-white">Lowongan Terbaru</Text>
+        <Pressable onPress={() => router.push('/(jobseeker)/lowongan')}>
+          <Text className="text-sm font-bold text-primary-700 dark:text-primary uppercase tracking-wider">Lihat Semua</Text>
+        </Pressable>
+      </View>
+      <View className="flex-row gap-3">
+        {[...JOBS]
+          .sort((a, b) => Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id)))
+          .slice(0, 3)
+          .map((job) => (
+            <JobCard
+              key={job.id}
+              job={job}
+              boosted={boostedForMe.has(job.id)}
+              isSaved={savedJobIds.includes(job.id)}
+              onSave={() => {
+                if (savedJobIds.includes(job.id)) unsaveJob(job.id);
+                else saveJob(job.id);
+              }}
+              onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
+            />
+          ))}
+      </View>
     </ScrollView>
   );
 }
