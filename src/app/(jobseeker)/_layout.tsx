@@ -15,7 +15,7 @@ export default function JobseekerLayout() {
       tabBar={(props) => <AppTabBar {...props} visibleNames={['index', 'lowongan', 'gigs', 'chat', 'profile']} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: isDark ? '#D4FF00' : '#4D7C0F',
+        tabBarActiveTintColor: isDark ? '#D4FF00' : '#84CC16',
         tabBarInactiveTintColor: '#94A3B8',
         tabBarStyle: {
           backgroundColor: isDark ? '#020617' : '#FFFFFF',

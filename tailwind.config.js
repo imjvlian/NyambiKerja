@@ -8,8 +8,8 @@ module.exports = {
       colors: {
         primary: {
           DEFAULT: '#D4FF00',
-          600: '#4D7C0F',
-          700: '#3F6212',
+          600: '#84CC16',
+          700: '#65A30D',
         },
         primarydark: '#A3E635',
       },
@@ -17,3 +17,4 @@ module.exports = {
   },
   plugins: [],
 };
+
