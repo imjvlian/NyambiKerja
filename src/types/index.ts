@@ -135,3 +135,20 @@ export interface PortfolioItem {
   url: string;
   createdAt: string;
 }
+
+export interface FreelancerService {
+  title: string;
+  desc: string;
+  price: string;
+}
+
+export interface Freelancer extends AppUser {
+  id: string;
+  skills: string[];
+  ratingAvg: number;
+  ratingCount: number;
+  location: string;
+  bio: string;
+  portfolios: PortfolioItem[];
+  services: FreelancerService[];
+}

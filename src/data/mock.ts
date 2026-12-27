@@ -1,4 +1,4 @@
-import type { AdTask, Gig, Job } from '@/types';
+import type { AdTask, Freelancer, Gig, Job } from '@/types';
 
 export const JOBS: Job[] = [
   {
@@ -149,6 +149,68 @@ export const JOB_TYPE_LABELS: Record<string, string> = {
   freelance: 'Freelance',
   contract: 'Contract',
 };
+
+export const FREELANCERS: Freelancer[] = [
+  {
+    id: 'fl-1',
+    name: 'Budi Santoso',
+    email: 'budi.santoso@email.com',
+    photo: undefined,
+    role: 'job_seeker',
+    skills: ['React Native', 'TypeScript', 'Figma', 'UI/UX Design'],
+    ratingAvg: 4.8,
+    ratingCount: 12,
+    location: 'Jakarta',
+    bio: 'Mobile App Developer dengan pengalaman 3 tahun membangun aplikasi React Native dan Expo untuk startup.',
+    portfolios: [
+      { id: 'p1', title: 'E-Commerce App', description: 'Aplikasi belanja online lengkap dengan pembayaran dan keranjang.', mediaKind: 'image', url: '', createdAt: '2026-10-01' },
+      { id: 'p2', title: 'Task Management', description: 'Sistem manajemen tugas dan proyek untuk tim remote.', mediaKind: 'image', url: '', createdAt: '2026-08-15' },
+    ],
+    services: [
+      { title: 'Pengembangan Aplikasi Mobile', desc: 'React Native & Expo, iOS & Android', price: 'Rp 5.000.000 / project' },
+      { title: 'Desain UI/UX', desc: 'Figma, prototipe, dan desain sistem', price: 'Rp 2.500.000 / project' },
+    ],
+  },
+  {
+    id: 'fl-2',
+    name: 'Siti Rahayu',
+    email: 'siti.rahayu@email.com',
+    photo: undefined,
+    role: 'job_seeker',
+    skills: ['Figma', 'Photoshop', 'Illustrator', 'Branding'],
+    ratingAvg: 4.9,
+    ratingCount: 8,
+    location: 'Bandung',
+    bio: 'Graphic Designer spesialis desain konten media sosial dan materi branding untuk UMKM dan startup.',
+    portfolios: [
+      { id: 'p3', title: 'Branding Startup', description: 'Identitas visual lengkap untuk startup teknologi.', mediaKind: 'image', url: '', createdAt: '2026-09-10' },
+      { id: 'p4', title: 'Kampanye Media Sosial', description: 'Serangkaian desain poster dan iklan digital.', mediaKind: 'image', url: '', createdAt: '2026-07-20' },
+    ],
+    services: [
+      { title: 'Desain Grafis', desc: 'Logo, poster, dan materi branding', price: 'Rp 1.500.000 / project' },
+      { title: 'Desain Media Sosial', desc: 'Konten Instagram, Facebook, TikTok', price: 'Rp 750.000 / paket' },
+    ],
+  },
+  {
+    id: 'fl-3',
+    name: 'Ahmad Fauzi',
+    email: 'ahmad.fauzi@email.com',
+    photo: undefined,
+    role: 'job_seeker',
+    skills: ['Content Writing', 'SEO', 'Copywriting', 'Editing'],
+    ratingAvg: 4.5,
+    ratingCount: 5,
+    location: 'Surabaya',
+    bio: 'Content Writer dengan keahlian menulis artikel dan konten digital untuk website dengan riset keyword.',
+    portfolios: [
+      { id: 'p5', title: 'Blog Teknologi', description: 'Serangkaian artikel teknis dan tutorial pemrograman.', mediaKind: 'image', url: '', createdAt: '2026-06-05' },
+    ],
+    services: [
+      { title: 'Content Writing', desc: 'Artikel, blog post, dan konten web', price: 'Rp 150.000 / artikel' },
+      { title: 'Copywriting', desc: 'Saluran iklan dan teks persuasif', price: 'Rp 300.000 / iklan' },
+    ],
+  },
+];
 
 export const CONVERSATIONS = [
   {
