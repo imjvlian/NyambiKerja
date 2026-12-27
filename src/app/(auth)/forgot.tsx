@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import BackButton from '@/components/BackButton';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -12,9 +13,7 @@ export default function ForgotPasswordScreen() {
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="flex-grow px-6 py-8" keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center justify-between">
-          <Pressable onPress={() => router.back()}>
-            <Text className="font-bold text-slate-900 dark:text-white">Kembali</Text>
-          </Pressable>
+          <BackButton />
         </View>
 
         <Text className="mt-10 text-3xl font-black text-slate-900 dark:text-white">Lupa kata sandi?</Text>

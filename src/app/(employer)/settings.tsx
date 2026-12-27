@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { ScrollView, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import BackButton from '@/components/BackButton';
 import { SwitchToggle } from '@/components/ui/SwitchToggle';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function EmployerSettingsScreen() {
-  const router = useRouter();
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
   const logout = useAppStore((s) => s.logout);
@@ -16,9 +15,7 @@ export default function EmployerSettingsScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Pressable onPress={() => router.back()}>
-        <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-      </Pressable>
+      <BackButton />
       <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Pengaturan</Text>
 
       <View className="mt-5 gap-3">

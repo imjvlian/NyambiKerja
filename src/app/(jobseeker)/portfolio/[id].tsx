@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import BackButton from '@/components/BackButton';
 import { Input } from '@/components/ui/Input';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -22,7 +23,7 @@ export default function PortfolioDetailScreen() {
       <View className="flex-1 items-center justify-center bg-white px-6 dark:bg-slate-900">
         <Ionicons name="alert-circle-outline" size={48} color="#94A3B8" />
         <Text className="mt-4 text-base text-slate-500 text-center">Portofolio tidak ditemukan.</Text>
-        <Button title="Kembali" onPress={() => router.back()} className="mt-6" variant="outline" />
+        <BackButton className="mt-6" />
       </View>
     );
   }
@@ -35,9 +36,7 @@ export default function PortfolioDetailScreen() {
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-14 pt-6">
       <View className="flex-row items-start justify-between mb-2">
-        <Pressable onPress={() => router.back()} className="p-2">
-          <Ionicons name="arrow-back" size={20} color="#D4FF00" />
-        </Pressable>
+        <BackButton className="p-2" />
         <Text className="text-xl font-black text-slate-900 dark:text-white">Detail Portofolio</Text>
       </View>
 

@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import BackButton from '@/components/BackButton';
 import { useAppStore } from '@/store/useAppStore';
 
 interface WorkExperience {
@@ -80,9 +81,7 @@ export default function EditProfileScreen() {
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
-        <Pressable onPress={() => router.back()} className="mb-2">
-          <Ionicons name="arrow-back" size={24} color="#D4FF00" />
-        </Pressable>
+        <BackButton className="mb-2" />
         <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Edit Profil</Text>
         <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">Perbarui data diri dan keahlian Anda.</Text>
 

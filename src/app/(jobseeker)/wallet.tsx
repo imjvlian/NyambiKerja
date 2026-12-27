@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Alert, ScrollView, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
+import BackButton from '@/components/BackButton';
 import { Card } from '@/components/ui/Card';
 import { WalletTopUpModal } from '@/components/WalletTopUpModal';
 import { WalletWithdrawModal } from '@/components/WalletWithdrawModal';
@@ -9,7 +9,6 @@ import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
 export default function WalletScreen() {
-  const router = useRouter();
   const balance = useAppStore((s) => s.balance);
   const transactions = useAppStore((s) => s.transactions);
   const [topUpVisible, setTopUpVisible] = useState(false);
@@ -17,9 +16,7 @@ export default function WalletScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Pressable onPress={() => router.back()}>
-        <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-      </Pressable>
+      <BackButton />
 
       <Text className="mt-8 text-2xl font-black text-slate-900 dark:text-white">Dompet Saya</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">Kelola saldo dan riwayat transaksi Anda.</Text>

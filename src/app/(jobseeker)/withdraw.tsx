@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
+import BackButton from '@/components/BackButton';
 import { Input } from '@/components/ui/Input';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
@@ -32,9 +33,7 @@ export default function WithdrawScreen() {
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
-        <Pressable onPress={() => router.back()}>
-          <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-        </Pressable>
+        <BackButton />
         <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Tarik Saldo</Text>
         <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Saldo tersedia: {formatRupiah(balance)} · Penarikan minimum Rp10.000</Text>
 

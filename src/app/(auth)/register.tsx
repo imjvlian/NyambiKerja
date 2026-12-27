@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-n
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import BackButton from '@/components/BackButton';
 import { useAppStore } from '@/store/useAppStore';
 import type { UserRole } from '@/types';
 
@@ -32,9 +33,7 @@ export default function RegisterScreen() {
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="flex-grow px-6 py-8" keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center justify-between">
-          <Pressable onPress={() => router.back()} accessibilityLabel="Kembali">
-            <Text className="text-base font-bold text-slate-900 dark:text-white">Kembali</Text>
-          </Pressable>
+          <BackButton />
         </View>
 
         <Text className="mt-8 text-3xl font-black text-slate-900 dark:text-white">Buat akun</Text>

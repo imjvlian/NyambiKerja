@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import BackButton from '@/components/BackButton';
 import { Input } from '@/components/ui/Input';
 import { CONVERSATIONS } from '@/data/mock';
 import type { ChatMessage } from '@/types';
 
 export default function ChatRoomScreen() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const conv = CONVERSATIONS.find((c) => c.id === id);
   const [messages, setMessages] = useState<ChatMessage[]>(conv?.messages ?? []);
@@ -49,9 +49,7 @@ export default function ChatRoomScreen() {
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <View className="flex-row items-center gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-        <Pressable onPress={() => router.back()}>
-          <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-        </Pressable>
+        <BackButton />
         <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/25 dark:bg-primary/15">
           <Text className="text-sm font-black text-slate-900 dark:text-primary">{conv.initials}</Text>
         </View>

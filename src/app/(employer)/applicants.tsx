@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import BackButton from '@/components/BackButton';
 import { RatingModal } from '@/components/ui/RatingModal';
 import { StarRating } from '@/components/ui/StarRating';
 import { useAppStore } from '@/store/useAppStore';
@@ -53,9 +54,7 @@ export default function ApplicantsScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Pressable onPress={() => router.back()}>
-        <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-      </Pressable>
+      <BackButton />
       <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Pelamar</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
         Tinjau lamaran masuk dan majukan statusnya: Terkirim, Dilihat, Wawancara, hingga keputusan akhir.

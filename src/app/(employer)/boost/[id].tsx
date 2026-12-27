@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import BackButton from '@/components/BackButton';
 import { BOOST_PACKAGES, JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
@@ -45,7 +46,7 @@ export default function BoostJobScreen() {
     return (
       <View className="flex-1 items-center justify-center bg-slate-50 px-6 dark:bg-slate-950">
         <Text className="text-base text-slate-500">Lowongan tidak ditemukan.</Text>
-        <Button title="Kembali" onPress={() => router.back()} className="mt-4" />
+        <BackButton className="mt-4" />
       </View>
     );
   }
@@ -65,9 +66,7 @@ export default function BoostJobScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Pressable onPress={() => router.back()}>
-        <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-      </Pressable>
+      <BackButton />
 
       <View className="mt-4 flex-row items-center gap-3">
         <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary/25 dark:bg-primary/15">

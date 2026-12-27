@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { RatingModal } from '@/components/ui/RatingModal';
 import { ReportModal } from '@/components/ui/ReportModal';
 import { StarRating } from '@/components/ui/StarRating';
+import BackButton from '@/components/BackButton';
 import { GIGS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
 export default function GigDetailScreen() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const claimGig = useAppStore((s) => s.claimGig);
   const submitGigProof = useAppStore((s) => s.submitGigProof);
@@ -70,7 +70,7 @@ export default function GigDetailScreen() {
     return (
       <View className="flex-1 items-center justify-center bg-white px-6 dark:bg-slate-900">
         <Text className="text-base text-slate-500">Task tidak ditemukan.</Text>
-        <Button title="Kembali" onPress={() => router.back()} className="mt-4" />
+        <BackButton className="mt-4" />
       </View>
     );
   }
@@ -85,9 +85,7 @@ export default function GigDetailScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Pressable onPress={() => router.back()}>
-        <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-      </Pressable>
+      <BackButton />
 
       <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">{gig.title}</Text>
       <Text className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-300">{gig.description}</Text>

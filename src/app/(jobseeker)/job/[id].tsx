@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import BackButton from '@/components/BackButton';
 import { Input } from '@/components/ui/Input';
 import { ReportModal } from '@/components/ui/ReportModal';
 import { StarRating } from '@/components/ui/StarRating';
@@ -31,7 +32,7 @@ export default function JobDetailScreen() {
       <View className="flex-1 items-center justify-center bg-white px-6 dark:bg-slate-950">
         <Ionicons name="alert-circle-outline" size={56} color="#94A3B8" />
         <Text className="mt-4 text-base text-slate-500 text-center">Lowongan tidak ditemukan.</Text>
-        <Button title="Kembali" onPress={() => router.back()} className="mt-6" />
+        <BackButton className="mt-6" />
       </View>
     );
   }
@@ -42,9 +43,7 @@ export default function JobDetailScreen() {
   return (
     <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">
       <View className="mt-4 flex-row items-start justify-between">
-        <Pressable onPress={() => router.back()} className="p-2">
-          <Ionicons name="arrow-back" size={20} color="#D4FF00" />
-        </Pressable>
+        <BackButton className="p-2" />
         <Pressable
           onPress={() => {
             if (isSaved) unsaveJob(job.id);

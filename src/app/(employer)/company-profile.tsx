@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import BackButton from '@/components/BackButton';
 import { OWNER_EMAIL } from '@/constants/owner';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -22,9 +23,7 @@ export default function CompanyProfileScreen() {
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
-        <Pressable onPress={() => router.back()}>
-          <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-        </Pressable>
+        <BackButton />
         <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Profil perusahaan</Text>
 
         <View className="mt-5 gap-4">

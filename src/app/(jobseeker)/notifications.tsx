@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { ScrollView, Text, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
+import BackButton from '@/components/BackButton';
 import { NOTIFICATIONS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function NotificationsScreen() {
-  const router = useRouter();
   const readNotificationIds = useAppStore((s) => s.readNotificationIds);
   const markNotificationsRead = useAppStore((s) => s.markNotificationsRead);
   const [unreadIds] = useState(() =>
@@ -19,9 +18,7 @@ export default function NotificationsScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Pressable onPress={() => router.back()}>
-        <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-      </Pressable>
+      <BackButton />
       <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Notifikasi</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
         Informasi terbaru mengenai lamaran, imbalan, dan tugas di sekitar Anda.

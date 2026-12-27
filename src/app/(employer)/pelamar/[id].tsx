@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import BackButton from '@/components/BackButton';
 import { INITIAL } from '../applicants';
 import { useAppStore } from '@/store/useAppStore';
 import { APPLICATION_STATUS_LABELS, type ApplicationStatus } from '@/types';
@@ -36,9 +37,7 @@ export default function ApplicantDetailScreen() {
   if (!applicant) {
     return (
       <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-        <Pressable onPress={() => router.back()} className="mb-4">
-          <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-        </Pressable>
+        <BackButton className="mb-4" />
         <Text className="text-2xl font-black text-slate-900 dark:text-white">Pelamar tidak ditemukan</Text>
       </ScrollView>
     );
@@ -46,10 +45,7 @@ export default function ApplicantDetailScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Pressable onPress={() => router.back()} className="mb-4 flex-row items-center gap-1.5">
-        <Ionicons name="chevron-back-outline" size={24} color={isDark ? '#D4FF00' : '#4D7C0F'} />
-        <Text className="font-bold text-primary-700 dark:text-primary -mt-0.5">Kembali</Text>
-      </Pressable>
+      <BackButton className="mb-4" />
 
       <Text className="mt-2 text-2xl font-black text-slate-900 dark:text-white">Detail Pelamar</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">

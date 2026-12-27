@@ -1,9 +1,9 @@
-import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Image, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import BackButton from '@/components/BackButton';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
@@ -22,7 +22,6 @@ function isImageUri(value: string | undefined): boolean {
 }
 
 export default function EmployerProofsScreen() {
-  const router = useRouter();
   const gigClaims = useAppStore((s) => s.gigClaims);
   const completeGig = useAppStore((s) => s.completeGig);
 
@@ -40,9 +39,7 @@ export default function EmployerProofsScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Pressable onPress={() => router.back()} accessibilityLabel="Kembali" className="mb-2 self-start">
-        <Ionicons name="arrow-back" size={24} color="#D4FF00" />
-      </Pressable>
+      <BackButton className="mb-2 self-start" />
       <Text className="mt-2 text-2xl font-black text-slate-900 dark:text-white">Verifikasi Bukti Tugas</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
         Periksa bukti pengerjaan. Jika disetujui, imbalan akan masuk ke saldo pekerja.

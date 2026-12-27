@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import BackButton from '@/components/BackButton';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function PortfolioScreen() {
@@ -13,9 +14,7 @@ export default function PortfolioScreen() {
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-14 pt-6">
       <View className="flex-row items-start justify-between mb-2">
-        <Pressable onPress={() => router.back()} className="p-2">
-          <Ionicons name="arrow-back" size={20} color="#D4FF00" />
-        </Pressable>
+        <BackButton className="p-2" />
         <Text className="text-2xl font-black text-slate-900 dark:text-white">Portofolio Saya</Text>
       </View>
 

@@ -3,6 +3,7 @@ import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from '
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import BackButton from '@/components/BackButton';
 import type { GigPlatform } from '@/types';
 
 const PLATFORMS: { value: GigPlatform; label: string }[] = [
@@ -32,9 +33,7 @@ export default function PostGigScreen() {
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
-        <Pressable onPress={() => router.back()}>
-          <Text className="font-bold text-primary-700 dark:text-primary">Kembali</Text>
-        </Pressable>
+        <BackButton />
         <Text className="mt-3 text-2xl font-black text-slate-900 dark:text-white">Buat Tugas Sampingan</Text>
         <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Tugas mikro sekali pengerjaan: mengikuti, mengulas, menyukai, dan survei.</Text>
 
