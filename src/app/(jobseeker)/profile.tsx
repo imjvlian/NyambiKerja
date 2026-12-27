@@ -431,6 +431,18 @@ export default function ProfileScreen() {
           icon="help-outline"
           onPress={handleHelpCenter}
         />
+        <MenuRow
+          label="Syarat & Ketentuan"
+          hint="Ketentuan dan penggunaan layanan Nyambi Kerja"
+          icon="document-text-outline"
+          onPress={() => router.push('/(legal)/terms' as any)}
+        />
+        <MenuRow
+          label="Kebijakan Privasi"
+          hint="Cara Nyambi Kerja mengumpulkan dan memproses data Anda"
+          icon="lock-closed-outline"
+          onPress={() => router.push('/(legal)/privacy' as any)}
+        />
       </View>
 
       {/* ============ KELUAR ============ */}

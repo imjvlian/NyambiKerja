@@ -115,6 +115,7 @@ export default function RootLayout() {
         <Stack.Protected guard={isAdmin} redirectTo={isJobSeeker ? '(jobseeker)' : isEmployer ? '(employer)' : '(auth)'}>
           <Stack.Screen name="(admin)" />
         </Stack.Protected>
+        <Stack.Screen name="(legal)" />
       </Stack>
     </SafeAreaView>
   );
