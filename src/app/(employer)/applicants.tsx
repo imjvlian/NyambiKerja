@@ -55,14 +55,14 @@ export default function ApplicantsScreen() {
   const [ratingTarget, setRatingTarget] = useState<string | null>(null);
 
   return (
-    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <BackButton />
-      <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Pelamar</Text>
-      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
+    <ScrollView className="flex-1 bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">
+      <BackButton className="mb-4" />
+      <Text className="text-2xl font-black text-slate-100">Pelamar</Text>
+      <Text className="mt-1 text-sm text-slate-400">
         Tinjau lamaran masuk dan majukan statusnya: Terkirim, Dilihat, Wawancara, hingga keputusan akhir.
       </Text>
 
-      <View className="mt-5 gap-3">
+      <View className="mt-6 gap-3">
         {INITIAL.map((a) => {
           const applicationKey = `${a.jobId}:${a.id}`;
           const status = statuses[applicationKey] ?? a.initialStatus;
@@ -70,14 +70,15 @@ export default function ApplicantsScreen() {
           const next = NEXT_ACTION[status];
           const isFinal = status === 'accepted' || status === 'rejected';
           return (
-            <Card key={a.id}>
+            <Card key={a.id} className="p-4">
               <Pressable
                 onPress={() => router.push(`/(employer)/pelamar/${a.id}` as Href)}
-                className="flex-row items-start justify-between gap-3">
+                className="flex-row items-start justify-between gap-3"
+              >
                 <View className="flex-1">
-                  <Text className="font-bold text-slate-900 dark:text-white">{a.name}</Text>
-                  <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{a.jobTitle}</Text>
-                  <Text className="mt-1 text-xs text-slate-400">{a.date}</Text>
+                  <Text className="font-bold text-slate-100 leading-tight">{a.name}</Text>
+                  <Text className="mt-0.5 text-sm text-slate-400">{a.jobTitle}</Text>
+                  <Text className="mt-1 text-xs text-slate-500">{a.date}</Text>
                   <View className="mt-1.5 flex-row items-center gap-1.5">
                     <StarRating value={a.ratingAvg} size={13} showValue />
                     <Text className="text-xs text-slate-400">({a.ratingCount} ulasan)</Text>
@@ -101,7 +102,7 @@ export default function ApplicantsScreen() {
                     <Badge label={`Dinilai ${myRating}/5 oleh Anda`} variant="success" />
                   </View>
                 ) : (
-                  <Button title="Beri Rating Pekerja" variant="outline" className="mt-3" onPress={() => setRatingTarget(a.name)} />
+                  <Button title="Beri Rating Pekerja" variant="outline" className="mt-3 w-full" onPress={() => setRatingTarget(a.name)} />
                 )
               ) : null}
             </Card>
@@ -114,18 +115,18 @@ export default function ApplicantsScreen() {
         <Text className="text-sm font-bold text-slate-300 uppercase tracking-wider">
           Rekomendasi Freelancer
         </Text>
-        <View className="flex-wrap gap-3">
+        <View className="space-y-3">
           {FREELANCERS.map((freelancer) => (
             <Pressable
               key={freelancer.id}
               onPress={() =>
                 router.push(`/(employer)/freelancer/${freelancer.id}` as any)
               }
-              className="active:opacity-60"
+              className="active:opacity-60 w-full"
             >
               <Card className="p-4">
-                <View className="flex-row items-start gap-3">
-                  <View className="h-16 w-16 items-center justify-center rounded-full bg-primary border-2 border-slate-700">
+                <View className="flex-row items-center gap-3">
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-primary border-2 border-slate-700">
                     <Text className="text-2xl font-black text-slate-950">
                       {freelancer.name.charAt(0).toUpperCase()}
                     </Text>
@@ -137,18 +138,6 @@ export default function ApplicantsScreen() {
                     <Text className="mt-0.5 text-sm text-slate-400">
                       {freelancer.location}
                     </Text>
-                    <View className="mt-1 flex-row flex-wrap gap-1.5">
-                      {freelancer.skills.slice(0, 3).map((skill: string) => (
-                        <Pressable
-                          key={skill}
-                          className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700"
-                        >
-                          <Text className="text-xs text-slate-300 capitalize">
-                            {skill}
-                          </Text>
-                        </Pressable>
-                      ))}
-                    </View>
                   </View>
                   <View className="flex-row items-center gap-1">
                     <Ionicons name="star" size={16} color="#D4FF00" />
@@ -157,6 +146,18 @@ export default function ApplicantsScreen() {
                     </Text>
                     <Text className="text-xs text-slate-500">({freelancer.ratingCount})</Text>
                   </View>
+                </View>
+                <View className="mt-3 flex-row flex-wrap gap-1.5">
+                  {freelancer.skills.slice(0, 4).map((skill: string) => (
+                    <Pressable
+                      key={skill}
+                      className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700"
+                    >
+                      <Text className="text-xs text-slate-300 capitalize">
+                        {skill}
+                      </Text>
+                    </Pressable>
+                  ))}
                 </View>
                 <View className="mt-3 flex-row items-center justify-between">
                   <View className="flex-row items-center gap-1">

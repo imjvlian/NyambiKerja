@@ -212,6 +212,39 @@ export const FREELANCERS: Freelancer[] = [
   },
 ];
 
+export const EMPLOYER_CONVERSATIONS = [
+  {
+    id: 'c1',
+    worker: 'Budi Santoso',
+    jobTitle: 'Mobile App Developer',
+    initials: 'BS',
+    unread: true,
+    messages: [
+      { id: 'm1', from: 'them' as const, text: 'Selamat pagi Pak, saya melamar lowongan Mobile App Developer.', time: '09:41' },
+      { id: 'm2', from: 'me' as const, text: 'Selamat pagi Budi. Lamaran Anda sudah kami terima.', time: '10:15' },
+    ],
+  },
+  {
+    id: 'c2',
+    worker: 'Siti Rahayu',
+    jobTitle: 'Graphic Designer',
+    initials: 'SR',
+    unread: false,
+    messages: [
+      { id: 'm1', from: 'them' as const, text: 'Portofolio saya sudah saya kirimkan via email.', time: 'Kemarin' },
+    ],
+  },
+  {
+    id: 'c3',
+    worker: 'Ahmad Fauzi',
+    jobTitle: 'Content Writer',
+    initials: 'AF',
+    unread: false,
+    messages: [
+      { id: 'm1', from: 'them' as const, text: 'Apakah lowongan Content Writer masih tersedia?', time: 'Senin' },
+    ],
+  },
+];
 export const CONVERSATIONS = [
   {
     id: 'chat-1',

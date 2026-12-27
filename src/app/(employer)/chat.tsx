@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CONVERSATIONS } from '@/data/mock';
+import { EMPLOYER_CONVERSATIONS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function ChatListScreen() {
@@ -16,7 +16,7 @@ export default function ChatListScreen() {
       </Text>
 
       <View className="mt-5 gap-3">
-        {CONVERSATIONS.map((conv) => {
+        {EMPLOYER_CONVERSATIONS.map((conv) => {
           const last = conv.messages[conv.messages.length - 1];
           const showUnread = conv.unread && !readChatIds.includes(conv.id);
           return (
@@ -33,12 +33,12 @@ export default function ChatListScreen() {
               </View>
               <View className="flex-1">
                 <View className="flex-row items-start justify-between gap-2">
-                  <Text className="font-bold text-slate-100">{conv.company}</Text>
+                  <Text className="font-bold text-slate-100">{conv.worker}</Text>
                   <Text className="text-[11px] text-slate-400">{last?.time}</Text>
                 </View>
                 <Text className="text-xs font-semibold text-slate-300">{conv.jobTitle}</Text>
                 <Text numberOfLines={1} className="mt-1 text-sm text-slate-400">
-                  {last?.from === 'them' ? `Mereka: ${last.text}` : last?.text}
+                  {last?.from === 'them' ? `${conv.worker}: ${last.text}` : last?.text}
                 </Text>
               </View>
               {showUnread ? (
