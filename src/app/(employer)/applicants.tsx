@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { Href } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -10,6 +11,7 @@ import { RatingModal } from '@/components/ui/RatingModal';
 import { StarRating } from '@/components/ui/StarRating';
 import { useAppStore } from '@/store/useAppStore';
 import { APPLICATION_STATUS_LABELS, type ApplicationStatus } from '@/types';
+import { FREELANCERS } from '@/data/mock';
 
 interface Applicant {
   id: string;
@@ -105,6 +107,75 @@ export default function ApplicantsScreen() {
             </Card>
           );
         })}
+      </View>
+
+      {/* ============ REKOMENDASI FREELANCER ============ */}
+      <View className="mt-8 gap-3">
+        <Text className="text-sm font-bold text-slate-300 uppercase tracking-wider">
+          Rekomendasi Freelancer
+        </Text>
+        <View className="flex-wrap gap-3">
+          {FREELANCERS.map((freelancer) => (
+            <Pressable
+              key={freelancer.id}
+              onPress={() =>
+                router.push(`/(employer)/freelancer/${freelancer.id}` as any)
+              }
+              className="active:opacity-60"
+            >
+              <Card className="p-4">
+                <View className="flex-row items-start gap-3">
+                  <View className="h-16 w-16 items-center justify-center rounded-full bg-primary border-2 border-slate-700">
+                    <Text className="text-2xl font-black text-slate-950">
+                      {freelancer.name.charAt(0).toUpperCase()}
+                    </Text>
+                  </View>
+                  <View className="flex-1 min-w-0">
+                    <Text className="font-bold text-slate-100 leading-tight">
+                      {freelancer.name}
+                    </Text>
+                    <Text className="mt-0.5 text-sm text-slate-400">
+                      {freelancer.location}
+                    </Text>
+                    <View className="mt-1 flex-row flex-wrap gap-1.5">
+                      {freelancer.skills.slice(0, 3).map((skill: string) => (
+                        <Pressable
+                          key={skill}
+                          className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700"
+                        >
+                          <Text className="text-xs text-slate-300 capitalize">
+                            {skill}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  </View>
+                  <View className="flex-row items-center gap-1">
+                    <Ionicons name="star" size={16} color="#D4FF00" />
+                    <Text className="text-xs font-bold text-slate-300">
+                      {freelancer.ratingAvg.toFixed(1)}
+                    </Text>
+                    <Text className="text-xs text-slate-500">({freelancer.ratingCount})</Text>
+                  </View>
+                </View>
+                <View className="mt-3 flex-row items-center justify-between">
+                  <View className="flex-row items-center gap-1">
+                    <Ionicons name="briefcase-outline" size={14} color="#94A3B8" />
+                    <Text className="text-xs text-slate-400">
+                      {freelancer.portfolios.length} portofolio
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center gap-1">
+                    <Ionicons name="construct-outline" size={14} color="#94A3B8" />
+                    <Text className="text-xs text-slate-400">
+                      {freelancer.services.length} layanan
+                    </Text>
+                  </View>
+                </View>
+              </Card>
+            </Pressable>
+          ))}
+        </View>
       </View>
 
       <RatingModal

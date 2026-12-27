@@ -12,7 +12,7 @@ export default function EmployerLayout() {
   return (
     <Tabs
       backBehavior="history"
-      tabBar={(props) => <AppTabBar {...props} visibleNames={['index', 'applicants', 'freelancers', 'post-job', 'verify']} />}
+      tabBar={(props) => <AppTabBar {...props} visibleNames={['index', 'applicants', 'post-job', 'company-profile', 'chat']} />}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: isDark ? '#D4FF00' : '#84CC16',
@@ -27,13 +27,13 @@ export default function EmployerLayout() {
       }}>
       <Tabs.Screen name="index" options={{ title: 'Beranda', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'business' : 'business-outline'} size={size} color={color as string} /> }} />
       <Tabs.Screen name="applicants" options={{ title: 'Pelamar', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color as string} /> }} />
-      <Tabs.Screen name="freelancers" options={{ title: 'Freelancer', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color as string} /> }} />
       <Tabs.Screen name="post-job" options={{ title: 'Posting', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'add-circle' : 'add-circle-outline'} size={size} color={color as string} /> }} />
-      <Tabs.Screen name="verify" options={{ title: 'Verifikasi', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'checkmark-circle' : 'checkmark-circle-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="company-profile" options={{ title: 'Profil', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'briefcase' : 'briefcase-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="chat" options={{ title: 'Chat', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'chatbubbles' : 'chatbubbles-outline'} size={size} color={color as string} /> }} />
+      <Tabs.Screen name="chat/[id]" options={{ href: null }} />
       <Tabs.Screen name="proofs" options={{ href: null }} />
       <Tabs.Screen name="post-gig" options={{ href: null }} />
       <Tabs.Screen name="jobs" options={{ href: null }} />
-      <Tabs.Screen name="company-profile" options={{ href: null }} />
       <Tabs.Screen name="topup" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
       <Tabs.Screen name="notifications" options={{ href: null }} />
