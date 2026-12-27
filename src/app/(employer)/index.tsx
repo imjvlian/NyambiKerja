@@ -31,32 +31,34 @@ export default function EmployerHome() {
         <NotificationBell count={unreadCount} onPress={() => router.push('/(employer)/notifications')} />
       </View>
 
-      <View className="mt-4 flex-row gap-3">
-        <Card className="flex-1 p-4">
+      <View className="mt-4 flex-row flex-wrap gap-3">
+        <Card className="flex-1 p-4 min-w-[90px]">
           <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider">
             Saldo
           </Text>
-          <Text className="mt-0.5 text-2xl font-black text-slate-100 text-nowrap">
+          <Text className="mt-0.5 text-2xl font-black text-slate-100">
             {formatRupiah(balance)}
           </Text>
         </Card>
-        <Card className="flex-1 p-4">
+        <Card className="flex-1 p-4 min-w-[90px]">
           <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider">
             Lowongan Aktif
           </Text>
           <Text className="mt-0.5 text-2xl font-black text-slate-100">3</Text>
         </Card>
-        <Card className="flex-1 p-4">
+        <Card className="flex-1 p-4 min-w-[90px]">
           <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider">
             Pelamar Baru
           </Text>
           <Text className="mt-0.5 text-2xl font-black text-slate-100">12</Text>
         </Card>
-        <Card className="flex-1 p-4">
+        <Card className="flex-1 p-4 min-w-[90px]">
           <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider">
             Perlu Verifikasi
           </Text>
-          <Text className="mt-0.5 text-2xl font-black text-slate-100">{pendingProofCount}</Text>
+          <Text className="mt-0.5 text-2xl font-black text-slate-100">
+            {pendingProofCount}
+          </Text>
         </Card>
       </View>
 
