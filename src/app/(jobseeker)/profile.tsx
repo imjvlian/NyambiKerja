@@ -47,6 +47,7 @@ export default function ProfileScreen() {
   const portfolios = useAppStore((s) => s.portfolios);
   const skills = useAppStore((s) => s.skills);
   const ratings = useAppStore((s) => s.ratings);
+  const logout = useAppStore((s) => s.logout);
 
   const initial = (user?.name ?? 'P').charAt(0).toUpperCase();
 
@@ -98,21 +99,18 @@ export default function ProfileScreen() {
     );
   };
 
-  const handleDeleteAccount = () => {
+  const handleLogout = () => {
     Alert.alert(
-      'Hapus Akun',
-      'Apakah Anda yakin ingin menghapus akun ini? Tindakan ini tidak dapat dibatalkan.',
+      'Keluar',
+      'Apakah Anda yakin ingin keluar dari akun ini?',
       [
         { text: 'Batal', style: 'cancel' },
         {
-          text: 'Hapus',
+          text: 'Keluar',
           style: 'destructive',
           onPress: () => {
-            Alert.alert(
-              'Backend diperlukan',
-              'Fitur hapus akun memerlukan dukungan backend. Silakan hubungi administrator.',
-              [{ text: 'OK' }],
-            );
+            logout();
+            router.replace('/(auth)' as any);
           },
         },
       ],
@@ -450,7 +448,7 @@ export default function ProfileScreen() {
         title="Keluar"
         variant="outline"
         className="mt-8 w-full border-red-500 text-red-500 dark:text-red-400"
-        onPress={handleDeleteAccount}
+        onPress={handleLogout}
       />
     </ScrollView>
   );
