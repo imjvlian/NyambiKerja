@@ -14,8 +14,6 @@ export default function EmployerHome() {
   const balance = useAppStore((s) => s.balance);
   const readNotificationIds = useAppStore((s) => s.readNotificationIds);
   const unreadCount = EMPLOYER_NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
-  const gigClaims = useAppStore((s) => s.gigClaims);
-  const pendingProofCount = Object.values(gigClaims).filter((c) => c.status === 'submitted').length;
 
   return (
     <ScrollView className="flex-1 bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">
@@ -31,35 +29,61 @@ export default function EmployerHome() {
         <NotificationBell count={unreadCount} onPress={() => router.push('/(employer)/notifications')} />
       </View>
 
-      <View className="mt-4 flex-row flex-wrap gap-3">
-        <Card className="flex-1 p-4 min-w-[90px]">
-          <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-            Saldo
-          </Text>
-          <Text className="mt-0.5 text-2xl font-black text-slate-100">
-            {formatRupiah(balance)}
-          </Text>
+      {/* ============ SALDO (full width di atas) ============ */}
+      <Pressable onPress={() => router.push('/(employer)/company-profile')} className="mb-6 w-full">
+        <Card className="flex-row items-center justify-between p-5">
+          <View className="flex-row items-center gap-3">
+            <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20">
+              <Ionicons name="wallet-outline" size={24} color="#D4FF00" />
+            </View>
+            <View className="flex-1 min-w-0">
+              <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                Saldo Perusahaan
+              </Text>
+              <Text className="mt-0.5 text-2xl font-black text-slate-100 text-nowrap">
+                {formatRupiah(balance)}
+              </Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
         </Card>
-        <Card className="flex-1 p-4 min-w-[90px]">
-          <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-            Lowongan Aktif
-          </Text>
-          <Text className="mt-0.5 text-2xl font-black text-slate-100">3</Text>
-        </Card>
-        <Card className="flex-1 p-4 min-w-[90px]">
-          <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-            Pelamar Baru
-          </Text>
-          <Text className="mt-0.5 text-2xl font-black text-slate-100">12</Text>
-        </Card>
-        <Card className="flex-1 p-4 min-w-[90px]">
-          <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-            Perlu Verifikasi
-          </Text>
-          <Text className="mt-0.5 text-2xl font-black text-slate-100">
-            {pendingProofCount}
-          </Text>
-        </Card>
+      </Pressable>
+
+      {/* ============ 3 KARTU STAT ============ */}
+      <View className="mb-6 flex-row gap-3">
+        <Pressable className="flex-1">
+          <Card className="items-center p-4">
+            <View className="h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 mb-2">
+              <Ionicons name="briefcase-outline" size={24} color="#D4FF00" />
+            </View>
+            <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
+              Lowongan Aktif
+            </Text>
+            <Text className="mt-1 text-xl font-black text-slate-100">3</Text>
+          </Card>
+        </Pressable>
+        <Pressable className="flex-1">
+          <Card className="items-center p-4">
+            <View className="h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 border border-amber-500/20 mb-2">
+              <Ionicons name="people-outline" size={24} color="#D4FF00" />
+            </View>
+            <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
+              Pelamar Baru
+            </Text>
+            <Text className="mt-1 text-xl font-black text-slate-100">12</Text>
+          </Card>
+        </Pressable>
+        <Pressable className="flex-1">
+          <Card className="items-center p-4">
+            <View className="h-12 w-12 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20 mb-2">
+              <Ionicons name="checkmark-circle-outline" size={24} color="#D4FF00" />
+            </View>
+            <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
+              Tugas Selesai
+            </Text>
+            <Text className="mt-1 text-xl font-black text-slate-100">45</Text>
+          </Card>
+        </Pressable>
       </View>
 
       <View className="mt-6 gap-3">
