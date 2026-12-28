@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { AppState } from 'react-native';
-import { JOBS } from '@/data/mock';
+import { useJobs } from './useEmployer';
 import { useUserSearches } from '@/store/useSearchStore';
 import { searchJobs } from '@/utils/searchJobs';
 import { sendLocalNotification } from '@/utils/notifications';
@@ -9,6 +9,7 @@ const alertType = 'saved-search-match';
 
 /** Check the local catalog on mount and on return to the app. */
 export function useJobAlerts() {
+  const jobs = useJobs();
   const { ready, ownerKey, saved, markSeen } = useUserSearches();
 
   useEffect(() => {
@@ -17,7 +18,7 @@ export function useJobAlerts() {
       const newIds = new Set<string>();
       for (const entry of saved) {
         if (!entry.alerts) continue;
-        const matches = searchJobs(JOBS, entry.query, entry.category, entry.filters, {
+        const matches = searchJobs(jobs, entry.query, entry.category, entry.filters, {
           location: entry.location,
           sort: 'newest',
         });
@@ -28,7 +29,7 @@ export function useJobAlerts() {
         markSeen(entry.id, unseen.map((job) => job.id)).forEach((id) => newIds.add(id));
       }
       if (!newIds.size) return;
-      const first = JOBS.find((job) => newIds.has(job.id));
+      const first = jobs.find((job) => newIds.has(job.id));
       if (!first) return;
       void sendLocalNotification(
         newIds.size === 1 ? 'Lowongan baru untuk Anda' : `${newIds.size} lowongan baru untuk Anda`,
@@ -42,13 +43,14 @@ export function useJobAlerts() {
       if (state === 'active') check();
     });
     return () => subscription.remove();
-  }, [ready, ownerKey, saved, markSeen]);
+  }, [jobs, ready, ownerKey, saved, markSeen]);
 }
 
 export function useJobAlertItems() {
+  const jobs = useJobs();
   const { ownerKey, alertJobIds } = useUserSearches();
   return useMemo(() => alertJobIds.flatMap((jobId) => {
-    const job = JOBS.find((item) => item.id === jobId);
+    const job = jobs.find((item) => item.id === jobId);
     return job ? [{ id: `job-alert:${ownerKey}:${jobId}`, job }] : [];
-  }), [ownerKey, alertJobIds]);
+  }), [jobs, ownerKey, alertJobIds]);
 }

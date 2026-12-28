@@ -1,3 +1,4 @@
+import { useJobs } from '@/hooks/useEmployer';
 import { ChatLink } from '@/components/ChatLink';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
@@ -10,12 +11,13 @@ import BackButton from '@/components/BackButton';
 import { Input } from '@/components/ui/Input';
 import { ReportModal } from '@/components/ui/ReportModal';
 import { StarRating } from '@/components/ui/StarRating';
-import { JOB_TYPE_LABELS, JOBS } from '@/data/mock';
+import { JOB_TYPE_LABELS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 import { letterTemplate, updateLetter } from '@/utils/recruitment';
 
 export default function JobDetailScreen() {
+  const jobs = useJobs();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const user = useAppStore(s => s.user);
@@ -33,7 +35,7 @@ export default function JobDetailScreen() {
   const [coverLetter, setCoverLetter] = useState('');
   const [preview, setPreview] = useState(false);
   const updateProfile = useAppStore(s => s.updateProfile);
-  const job = JOBS.find((j) => j.id === id);
+  const job = jobs.find((j) => j.id === id);
 
   if (!job) {
     return (

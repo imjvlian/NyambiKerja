@@ -1,89 +1,155 @@
-import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Alert, Keyboard, ScrollView, Text, View } from 'react-native';
+import { FilterChoices } from '@/components/FilterChoices';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { JOB_TYPE_LABELS } from '@/data/mock';
-import type { JobType } from '@/types';
+import { useEmployer } from '@/hooks/useEmployer';
+import { EDUCATION_LEVELS, EXPERIENCE_LEVELS, WORK_MODES, type Job } from '@/types';
+import { formatRupiah } from '@/utils/format';
+import { jobCategories, jobDraft, jobTypes, payUnits, prepareJob, type JobDraft } from '@/utils/jobEditor';
+import { salaryUnits } from '@/utils/searchJobs';
 
-const JOB_TYPES: JobType[] = ['full_time', 'part_time', 'freelance', 'contract'];
-const CATEGORIES = ['Teknologi', 'Desain', 'Tulisan', 'Administrasi', 'Pemasaran', 'Lainnya'];
+const heading = 'text-base font-black text-slate-900 dark:text-white';
+const body = 'leading-5 text-slate-600 dark:text-slate-300';
 
 export default function PostJobScreen() {
-  const router = useRouter();
-  const [title, setTitle] = useState('');
-  const [company, setCompany] = useState('');
-  const [location, setLocation] = useState('');
-  const [salary, setSalary] = useState('');
-  const [jobType, setJobType] = useState<JobType>('full_time');
-  const [category, setCategory] = useState('Teknologi');
-  const [description, setDescription] = useState('');
-  const [deadline, setDeadline] = useState('');
+  const { editId } = useLocalSearchParams<{ editId?: string }>();
+  const { jobs, draft, companyName, publishJob, saveDraft } = useEmployer();
+  const previous = jobs.find(job => !job.sample && job.id === editId);
+  if (editId && !previous) {
+    return (
+      <View className="flex-1 gap-4 bg-slate-50 p-5 dark:bg-slate-950">
+        <ScreenHeading title="Lowongan tidak ditemukan" />
+        <Button title="Buat lowongan" onPress={() => router.setParams({ editId: '' })} />
+      </View>
+    );
+  }
+  return <Editor key={editId || 'new'} previous={previous} companyName={companyName}
+    draft={draft} publishJob={publishJob} saveDraft={saveDraft} />;
+}
 
-  const onSubmit = () => {
-    Alert.alert('Lowongan Diterbitkan', `"${title || 'Lowongan baru'}" telah diterbitkan dan tampil dalam pencarian pencari kerja.`, [
-      { text: 'Lihat pelamar', onPress: () => router.push('/(employer)/applicants') },
-      { text: 'Tutup', style: 'cancel' },
-    ]);
-  };
+type Props = Pick<ReturnType<typeof useEmployer>, 'draft' | 'companyName' | 'publishJob' | 'saveDraft'> & { previous?: Job };
+
+function Editor({ previous, draft, companyName, publishJob, saveDraft }: Props) {
+  const [form, setForm] = useState(() => previous ? jobDraft(companyName, previous) : draft ?? jobDraft(companyName));
+  const [preview, setPreview] = useState<Job>();
+  const submitted = useRef(false);
+
+  function update(changes: Partial<JobDraft>) {
+    setForm(current => ({ ...current, ...changes }));
+  }
+
+  function review() {
+    submitted.current = false;
+    Keyboard.dismiss();
+    const result = prepareJob(form, previous);
+    if ('error' in result) return Alert.alert('Periksa lowongan', result.error);
+    setPreview(result.job);
+  }
+
+  function publish() {
+    if (submitted.current) return;
+    const result = prepareJob(form, previous);
+    if ('error' in result) {
+      setPreview(undefined);
+      return Alert.alert('Periksa lowongan', result.error);
+    }
+    submitted.current = true;
+    if (!publishJob(result.job)) {
+      submitted.current = false;
+      return Alert.alert('Lowongan belum tersimpan', 'Periksa data lowongan dan coba lagi.');
+    }
+    if (previous) router.setParams({ editId: '' });
+    else setForm(jobDraft(companyName));
+    setPreview(undefined);
+    router.replace('/(employer)/jobs');
+  }
+
+  if (preview) {
+    return (
+      <ScrollView key="preview" className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-3 px-5 pb-12 pt-6">
+        <Text className="text-2xl font-black text-slate-900 dark:text-white">Pratinjau lowongan</Text>
+        <Card className="gap-2">
+          <Text className="text-xl font-black text-slate-900 dark:text-white">{preview.title}</Text>
+          <Text className={body}>{preview.company} · {preview.location}</Text>
+          <Text className="font-bold text-lime-800 dark:text-primary">{formatRupiah(preview.salary)}/{salaryUnits[preview.salaryType]}</Text>
+          <Text className={body}>{preview.category} · {JOB_TYPE_LABELS[preview.jobType]} · {preview.workMode}</Text>
+          <Text className={body}>{preview.minimumEducation} · {preview.experience}</Text>
+          <Text className={body}>Batas lamaran {preview.deadline}</Text>
+          <Text className={heading}>Deskripsi</Text>
+          <Text className={body}>{preview.description}</Text>
+          {!!preview.requirements.length && <Text className={heading}>Kualifikasi</Text>}
+          {preview.requirements.map(item => <Text key={'r-' + item} className={body}>• {item}</Text>)}
+          {!!preview.benefits.length && <Text className={heading}>Fasilitas</Text>}
+          {preview.benefits.map(item => <Text key={'b-' + item} className={body}>• {item}</Text>)}
+        </Card>
+        <Text className={body}>Simulasi lokal. Hanya lowongan aktif yang tampil di pencarian perangkat ini.</Text>
+        <Button title={previous ? 'Simpan perubahan' : 'Terbitkan lowongan'} onPress={publish} />
+        <Button title="Kembali ke formulir" variant="outline" onPress={() => setPreview(undefined)} />
+      </ScrollView>
+    );
+  }
 
   return (
-    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
-      <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
-        <Text className="text-2xl font-black text-slate-900 dark:text-white">Buat lowongan baru</Text>
-        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Lengkapi detail lowongan. Lowongan akan langsung tampil di aplikasi pencari kerja.</Text>
-
-        <View className="mt-5 gap-4">
-          <Input label="Judul lowongan" value={title} onChangeText={setTitle} placeholder="Contoh: Mobile App Developer" />
-          <Input label="Nama perusahaan" value={company} onChangeText={setCompany} placeholder="PT Contoh Sejahtera" />
-          <Input label="Lokasi" value={location} onChangeText={setLocation} placeholder="Jakarta / Remote" />
-          <Input label="Gaji per bulan (Rp)" value={salary} onChangeText={setSalary} placeholder="8000000" keyboardType="numeric" />
-
-          <View>
-            <Text className="mb-2 text-sm font-semibold text-slate-600 dark:text-slate-300">Jenis pekerjaan</Text>
-            <View className="flex-row flex-wrap gap-2">
-              {JOB_TYPES.map((t) => {
-                const active = jobType === t;
-                return (
-                  <Pressable
-                    key={t}
-                    onPress={() => setJobType(t)}
-                    className={`rounded-full px-3.5 py-2 ${active ? 'bg-primary' : 'bg-slate-100 dark:bg-slate-800'}`}>
-                    <Text className={`text-sm font-bold ${active ? 'text-slate-950' : 'text-slate-600 dark:text-slate-200'}`}>
-                      {JOB_TYPE_LABELS[t]}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-
-          <View>
-            <Text className="mb-2 text-sm font-semibold text-slate-600 dark:text-slate-300">Kategori</Text>
-            <View className="flex-row flex-wrap gap-2">
-              {CATEGORIES.map((c) => {
-                const active = category === c;
-                return (
-                  <Pressable
-                    key={c}
-                    onPress={() => setCategory(c)}
-                    className={`rounded-full px-3.5 py-2 ${active ? 'bg-primary' : 'bg-slate-100 dark:bg-slate-800'}`}>
-                    <Text className={`text-sm font-bold ${active ? 'text-slate-950' : 'text-slate-600 dark:text-slate-200'}`}>{c}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-
-          <Input label="Deskripsi pekerjaan" value={description} onChangeText={setDescription} placeholder="Jelaskan tugas dan tanggung jawab..." multiline numberOfLines={4} />
-          <Input label="Deadline (YYYY-MM-DD)" value={deadline} onChangeText={setDeadline} placeholder="2027-01-31" />
+    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+      className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-4 px-5 pb-12 pt-6">
+      {previous ? <ScreenHeading title="Edit lowongan" /> : (
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <Text className="text-2xl font-black text-slate-900 dark:text-white">Buat lowongan</Text>
+          <Button title="Kelola" variant="outline" onPress={() => router.push('/(employer)/jobs')} />
         </View>
-
-        <Button title="Posting lowongan" onPress={onSubmit} className="mt-6" />
-        <Pressable onPress={() => router.push('/(employer)/post-gig')} className="mt-3 items-center py-2">
-          <Text className="font-bold text-primary-700 dark:text-primary">Atau buat pekerjaan sampingan cepat</Text>
-        </Pressable>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      )}
+      {!previous && (
+        <View className="gap-2">
+          <Text className={body}>{draft ? 'Draf tersimpan di akun ini. Simpan lagi setelah mengedit.' : 'Simpan draf untuk melanjutkan nanti di perangkat ini.'}</Text>
+          <View className="flex-row flex-wrap gap-2">
+            <Button title="Simpan draf" variant="outline" onPress={() => {
+              if (!saveDraft(form)) return Alert.alert('Draf gagal disimpan');
+              Alert.alert('Draf tersimpan');
+            }} />
+            {!!draft && <Button title="Hapus draf" variant="outline" onPress={() => Alert.alert('Hapus draf?', 'Formulir akan dikosongkan.', [
+              { text: 'Batal', style: 'cancel' },
+              { text: 'Hapus', style: 'destructive', onPress: () => { saveDraft(undefined); setForm(jobDraft(companyName)); } },
+            ])} />}
+          </View>
+        </View>
+      )}
+      <Card className="gap-3">
+        <Text className={heading}>Posisi dan perusahaan</Text>
+        <Input label="Judul lowongan" value={form.title} onChangeText={title => update({ title })} placeholder="Desainer grafis" />
+        <Input label="Perusahaan" value={form.company} onChangeText={company => update({ company })} />
+        <Input label="Lokasi" value={form.location} onChangeText={location => update({ location })} placeholder="Bandung" />
+        <Input label="Batas lamaran" value={form.deadline} onChangeText={deadline => update({ deadline })} placeholder="YYYY-MM-DD" />
+      </Card>
+      <Card>
+        <Input label="Gaji (Rp)" value={form.salary} onChangeText={salary => update({ salary })} keyboardType="number-pad" placeholder="5000000" />
+        <FilterChoices title="Gaji per" options={payUnits} labels={salaryUnits} single value={[form.salaryType]}
+          onChange={([salaryType]) => salaryType && update({ salaryType })} />
+        <FilterChoices title="Kategori" options={jobCategories} single value={[form.category]}
+          onChange={([category]) => category && update({ category })} />
+        <FilterChoices<Job['jobType']> title="Jenis pekerjaan" options={jobTypes} labels={JOB_TYPE_LABELS} single value={[form.jobType]}
+          onChange={([jobType]) => jobType && update({ jobType })} />
+        <FilterChoices title="Sistem kerja" options={WORK_MODES} single value={[form.workMode]}
+          onChange={([workMode]) => workMode && update({ workMode })} />
+        <FilterChoices title="Pendidikan minimum" options={EDUCATION_LEVELS} single value={[form.minimumEducation]}
+          onChange={([minimumEducation]) => minimumEducation && update({ minimumEducation })} />
+        <FilterChoices title="Pengalaman" options={EXPERIENCE_LEVELS} single value={[form.experience]}
+          onChange={([experience]) => experience && update({ experience })} />
+      </Card>
+      <Card className="gap-3">
+        <Input label="Deskripsi" multiline value={form.description} onChangeText={description => update({ description })} placeholder="Tugas dan tanggung jawab" />
+        <Input label="Kualifikasi (opsional)" multiline value={form.requirements} onChangeText={requirements => update({ requirements })} placeholder="Satu syarat per baris" />
+        <Input label="Fasilitas (opsional)" multiline value={form.benefits} onChangeText={benefits => update({ benefits })} placeholder="Satu fasilitas per baris" />
+      </Card>
+      <Button title="Pratinjau lowongan" onPress={review} />
+      {previous && <Button title="Batal edit" variant="outline" onPress={() => {
+        router.setParams({ editId: '' });
+        router.replace('/(employer)/jobs');
+      }} />}
+    </ScrollView>
   );
 }

@@ -1,3 +1,4 @@
+import { ownsJob } from '@/utils/catalog';
 import { useMemo } from 'react';
 import { EMPLOYER_NOTIFICATIONS, NOTIFICATIONS } from '@/data/mock';
 import { useChats } from '@/hooks/useChats';
@@ -13,7 +14,11 @@ export function useNotices() {
   const user = useAppStore(s => s.user);
   const transactions = useAppStore(s => s.transactions);
   const projects = useAppStore(s => s.projects);
-  const submissions = useAppStore(s => s.submissions);
+  const records = useAppStore(s => s.submissions);
+  const catalog = useAppStore(s => s.catalog);
+  const owner = useAppStore(s => s.walletOwner);
+  const submissions = useMemo(() => employer ? records.filter(item => ownsJob(catalog, owner, item.jobId)) : records,
+    [employer, records, catalog, owner]);
   const applicantKey = useAppStore(s => s.applicantKey);
   const readIds = useAppStore(s => s.readNotificationIds);
   const markNotificationsRead = useAppStore(s => s.markNotificationsRead);

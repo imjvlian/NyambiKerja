@@ -1,3 +1,5 @@
+import { emptyCatalog, ownsJob, publicJobs, type Catalog } from '@/utils/catalog';
+import { JOBS } from '@/data/mock';
 import { requestWithdrawal, resolveWithdrawal } from '@/utils/withdrawals';
 import { validTopUp } from '@/utils/walletInput';
 import { emptyWallet, migrateWallet, recordEntry, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
@@ -30,6 +32,7 @@ import { cancelInterview, scheduleInterview, sendLocalNotification } from '@/uti
 export type ThemeMode = 'light' | 'dark';
 
 interface AppState extends WalletSession {
+  catalog: Catalog;
   user: AppUser | null;
   theme: ThemeMode;
   appliedJobIds: string[];
@@ -89,6 +92,7 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       user: null,
       theme: 'light',
+      catalog: emptyCatalog(),
       ...emptyWallet(),
       wallets: {},
       walletOwner: '',
@@ -216,6 +220,8 @@ export const useAppStore = create<AppState>()(
       applyJob: async (job, letter, attach) => {
         const { user, skills, appliedJobIds, applicantKey } = get();
         const jobId = job.id;
+        const available = () => publicJobs(get().catalog, JOBS, Date.now()).includes(job);
+        if (!available()) return 'Lowongan sudah berubah atau ditutup.';
         const error = applicationError(user, job, appliedJobIds.includes(jobId));
         if (error || !user) return error ?? 'Silakan masuk kembali.';
         const submittedAt = Date.now();
@@ -232,7 +238,7 @@ export const useAppStore = create<AppState>()(
             return 'CV tidak dapat disalin. Ganti CV atau lanjutkan tanpa lampiran.';
           }
         }
-        if (get().user !== user || get().appliedJobIds.includes(jobId)) {
+        if (!available() || get().user !== user || get().appliedJobIds.includes(jobId)) {
           if (file?.exists) file.delete();
           return 'Profil atau lamaran telah berubah.';
         }
@@ -271,6 +277,7 @@ export const useAppStore = create<AppState>()(
         const { user, submissions, applicantKey } = get();
         const item = submissions.find(x => x.id === id);
         if (!user || !item || (user.role === 'job_seeker' && item.owner !== applicantKey)) return false;
+        if (user.role === 'employer' && !ownsJob(get().catalog, get().walletOwner, item.jobId)) return false;
         const updated = advance(item, action, user.role, Date.now());
         if (updated === item) return false;
         if (item.reminderId) void cancelInterview(item.reminderId).catch(() => console.warn('Pengingat lama belum dibatalkan.'));

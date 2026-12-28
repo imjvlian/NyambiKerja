@@ -1,3 +1,4 @@
+import { useJobs } from '@/hooks/useEmployer';
 import { useNotices } from '@/hooks/useNotices';
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,7 +9,7 @@ import { AdTaskCard } from '@/components/AdTaskCard';
 import { GigCard } from '@/components/GigCard';
 import { JobCard } from '@/components/JobCard';
 import { NotificationBell } from '@/components/ui/NotificationBell';
-import { AD_TASKS, GIGS, JOBS } from '@/data/mock';
+import { AD_TASKS, GIGS } from '@/data/mock';
 import { useAppStore, useGpsLocation } from '@/store/useAppStore';
 import { matchPercent } from '@/utils/searchJobs';
 import { prioritizePreferences } from '@/utils/jobPreferences';
@@ -18,6 +19,7 @@ import { isBoostEffective, jobDistanceKm } from '@/utils/location';
 const CITY_OPTIONS = ['Jakarta', 'Bandung', 'Surabaya', 'Semarang', 'Yogyakarta', 'Medan', 'Makassar', 'Denpasar'];
 
 export default function JobseekerHome() {
+  const jobs = useJobs();
   const router = useRouter();
   const user = useAppStore((s) => s.user);
   const balance = useAppStore((s) => s.balance);
@@ -38,16 +40,16 @@ export default function JobseekerHome() {
     () =>
       new Set(
         boostedEntries
-          .filter((e) => isBoostEffective(e.reach, JOBS.find((j) => j.id === e.jobId)?.location ?? '', userLocation))
+          .filter((e) => isBoostEffective(e.reach, jobs.find((j) => j.id === e.jobId)?.location ?? '', userLocation))
           .map((e) => e.jobId),
       ),
-    [boostedEntries, userLocation],
+    [boostedEntries, userLocation, jobs],
   );
   const { unreadCount } = useNotices();
   const [locationOptionsVisible, setLocationOptionsVisible] = useState(false);
 
   const recommendations = useMemo(() => {
-    const items = JOBS.map((job) => ({
+    const items = jobs.map((job) => ({
       job,
       percent: matchPercent(job, skills),
       distance: jobDistanceKm(job.location, userLocation),
@@ -59,7 +61,7 @@ export default function JobseekerHome() {
     });
     const otherSorted = items.filter((i) => i.job.location.split('(')[0].trim().toLowerCase() !== userLocation.trim().toLowerCase()).sort((a, b) => b.percent - a.percent || Number(boostedForMe.has(b.job.id)) - Number(boostedForMe.has(a.job.id)));
     return prioritizePreferences([...localSorted, ...otherSorted], user?.jobPreferences).slice(0, 3);
-  }, [skills, boostedForMe, userLocation, user?.jobPreferences]);
+  }, [jobs, skills, boostedForMe, userLocation, user?.jobPreferences]);
 
   const premiumGigs = useMemo(() => [...GIGS].sort((a, b) => b.reward - a.reward).slice(0, 3), []);
 
@@ -200,7 +202,7 @@ export default function JobseekerHome() {
         </Pressable>
       </View>
       <View>
-        {[...JOBS]
+        {[...jobs]
           .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
           .slice(0, 3)
           .map((job) => (

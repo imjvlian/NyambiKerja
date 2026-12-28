@@ -1,3 +1,4 @@
+import { useJobs } from '@/hooks/useEmployer';
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -8,13 +9,13 @@ import { JobFilterSheet } from '@/components/JobFilterSheet';
 import { SearchLibrary, sortLabels } from '@/components/SearchLibrary';
 import { useUserSearches, type SearchInput } from '@/store/useSearchStore';
 import { emptyFilters, searchJobs, matchPercent, type JobSort } from '@/utils/searchJobs';
-import { JOBS } from '@/data/mock';
 import { useAppStore, useGpsLocation } from '@/store/useAppStore';
 import { isBoostEffective, jobDistanceKm } from '@/utils/location';
 
-const categories = ['Semua', ...new Set(JOBS.map((job) => job.category))];
 
 export default function SearchScreen() {
+  const jobs = useJobs();
+  const categories = ['Semua', ...new Set(jobs.map(job => job.category))];
   const router = useRouter();
   const boostedEntries = useAppStore((s) => s.boostedEntries);
   const userLocation = useAppStore((s) => s.location);
@@ -29,9 +30,9 @@ export default function SearchScreen() {
   const unsaveJob = useAppStore((s) => s.unsaveJob);
   const boostedForMe = useMemo(() => new Set(
     boostedEntries
-      .filter((e) => isBoostEffective(e.reach, JOBS.find((j) => j.id === e.jobId)?.location ?? '', userLocation))
+      .filter((e) => isBoostEffective(e.reach, jobs.find((j) => j.id === e.jobId)?.location ?? '', userLocation))
       .map((e) => e.jobId),
-  ), [boostedEntries, userLocation]);
+  ), [boostedEntries, userLocation, jobs]);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Semua');
   const [locationOptionsVisible, setLocationOptionsVisible] = useState(false);
@@ -39,14 +40,14 @@ export default function SearchScreen() {
   const ranked = useMemo(() => {
     const city = userLocation.trim().toLowerCase();
     const local = (location: string) => location.split('(')[0].trim().toLowerCase() === city;
-    return [...JOBS].sort((a, b) => {
+    return [...jobs].sort((a, b) => {
       const nearby = local(a.location);
       const byCity = Number(local(b.location)) - Number(nearby);
       if (byCity) return byCity;
       const byDistance = nearby ? jobDistanceKm(a.location, city) - jobDistanceKm(b.location, city) : 0;
       return byDistance || Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id));
     });
-  }, [boostedForMe, userLocation]);
+  }, [boostedForMe, userLocation, jobs]);
   const skills = useAppStore((s) => s.skills);
   const setLocation = useAppStore((s) => s.setLocation);
   const { ready, remember } = useUserSearches();

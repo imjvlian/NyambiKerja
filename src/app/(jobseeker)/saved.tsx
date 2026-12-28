@@ -1,17 +1,18 @@
+import { useJobs } from '@/hooks/useEmployer';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { JobCard } from '@/components/JobCard';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
-import { JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function SavedJobsScreen() {
+  const jobs = useJobs();
   const router = useRouter();
   const savedJobIds = useAppStore((s) => s.savedJobIds);
   const unsaveJob = useAppStore((s) => s.unsaveJob);
 
-  const savedJobs = JOBS.filter((j) => savedJobIds.includes(j.id));
+  const savedJobs = jobs.filter((j) => savedJobIds.includes(j.id));
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">

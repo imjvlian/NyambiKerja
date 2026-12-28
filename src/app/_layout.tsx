@@ -1,6 +1,7 @@
 import '../../global.css';
 import { useEffect, useRef } from 'react';
 import { useNotificationRoute } from '@/hooks/useNotificationRoute';
+import { useCatalogClock } from '@/hooks/useEmployer';
 import { useChatReplies } from '@/hooks/useChats';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -15,6 +16,7 @@ import {
 } from '@/utils/notifications';
 
 export default function RootLayout() {
+  useCatalogClock();
   useChatReplies();
   useNotificationRoute();
   const user = useAppStore((s) => s.user);

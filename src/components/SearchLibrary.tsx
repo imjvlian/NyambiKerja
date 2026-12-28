@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/Input';
 import { SwitchToggle } from '@/components/ui/SwitchToggle';
 import { searchKey, searchName, useUserSearches, type SearchInput } from '@/store/useSearchStore';
 import { searchJobs, type JobSort } from '@/utils/searchJobs';
-import { JOBS, JOB_TYPE_LABELS } from '@/data/mock';
+import { useJobs } from '@/hooks/useEmployer';
+import { JOB_TYPE_LABELS } from '@/data/mock';
 import { formatRupiah } from '@/utils/format';
 
 export const sortLabels: Record<JobSort, string> = {
@@ -25,8 +26,8 @@ function describe(input: SearchInput) {
   ].filter(Boolean).join(' · ');
 }
 
-function matchingIds(input: SearchInput) {
-  return searchJobs(JOBS, input.query, input.category, input.filters, { location: input.location })
+function matchingIds(input: SearchInput, jobs: ReturnType<typeof useJobs>) {
+  return searchJobs(jobs, input.query, input.category, input.filters, { location: input.location })
     .map((job) => job.id);
 }
 
@@ -38,12 +39,13 @@ interface Props {
 
 export function SearchLibrary({ current, onLoad, onClose }: Props) {
   const store = useUserSearches();
+  const jobs = useJobs();
   const existing = store.saved.find((entry) => searchKey(entry) === searchKey(current));
   const [name, setName] = useState(existing?.name ?? searchName(current));
   const [alerts, setAlerts] = useState(existing?.alerts ?? false);
 
   function save() {
-    store.save(current, name.trim() || searchName(current), alerts, matchingIds(current));
+    store.save(current, name.trim() || searchName(current), alerts, matchingIds(current, jobs));
     store.remember(current);
     onClose();
   }
@@ -82,7 +84,7 @@ export function SearchLibrary({ current, onLoad, onClose }: Props) {
                 </Pressable>
                 <SwitchToggle accessibilityLabel={`Notifikasi ${entry.name}`} value={entry.alerts}
                   onValueChange={(enabled) => {
-                    store.setAlerts(entry.id, enabled, matchingIds(entry));
+                    store.setAlerts(entry.id, enabled, matchingIds(entry, jobs));
                     if (entry.id === existing?.id) setAlerts(enabled);
                   }} />
                 <Pressable accessibilityRole="button" accessibilityLabel={`Hapus ${entry.name}`}

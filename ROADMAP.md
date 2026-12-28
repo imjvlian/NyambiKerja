@@ -69,8 +69,14 @@ Pesan dan draf tersimpan per akun pada perangkat. Balasan otomatis hanya simulas
 
 Dompet hanya simulasi pada satu perangkat. Isi saldo langsung menambah saldo tersedia. Penarikan minimal Rp10.000 memakai empat digit contoh. Saldo ditahan saat pengajuan dan dikembalikan jika ditolak. Admin melihat antrean dari transaksi lokal. Verifikasi bukti tugas lokal memindahkan imbalan dari dompet pemberi kerja ke pekerja. Pembayaran proyek freelance dan boost belum terhubung ke dompet.
 
+## 07 — Fitur pemberi kerja (simulasi lokal)
+
+- [x] 07.1 Buat, simpan draf, edit dan kelola lowongan, pencarian dan pelamar per lowongan
+- [ ] 07.2 Terbitkan dan kelola tugas, kuota, klaim dan verifikasi bukti
+- [ ] 07.3 Boost dari saldo simulasi, jangkauan dan masa berlaku
+- [ ] 07.4 Beranda, statistik dan profil perusahaan yang dapat diedit
+
 ## Tahap berikutnya yang perlu diaudit
 
-- [ ] 07 Fitur employer
 - [ ] 08 Backend dan keamanan
 - [ ] 09 Persiapan rilis

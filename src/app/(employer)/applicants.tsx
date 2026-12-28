@@ -1,10 +1,11 @@
+import { useEmployer } from '@/hooks/useEmployer';
 import { withReviews } from '@/utils/projectReviews';
 import { useState } from 'react';
 import { SubmissionCard } from '@/components/SubmissionCard';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -52,7 +53,10 @@ export default function ApplicantsScreen() {
   const projects = useAppStore(s => s.projects);
   const router = useRouter();
   const statuses = useAppStore((s) => s.applications);
-  const submissions = useAppStore(s => s.submissions);
+  const { jobId } = useLocalSearchParams<{ jobId?: string }>();
+  const { jobs, submissions: all } = useEmployer();
+  const submissions = all.filter(item => !jobId || item.jobId === jobId);
+  const samples = INITIAL.filter(item => !jobId || item.jobId === jobId);
   const updateApplicationStatus = useAppStore((s) => s.updateApplicationStatus);
   const ratings = useAppStore((s) => s.ratings);
   const addRating = useAppStore((s) => s.addRating);
@@ -73,11 +77,18 @@ export default function ApplicantsScreen() {
       </Text>
 
       <Button title="Proyek freelance" variant="outline" className="mt-4" onPress={() => router.push('/projects')} />
+      {!!jobId && (
+        <Pressable accessibilityRole="button" className="mt-3 min-h-11 flex-row items-center gap-2 rounded-xl bg-slate-200 px-3 dark:bg-slate-800"
+          onPress={() => router.setParams({ jobId: '' })}>
+          <Text className="flex-1 font-bold text-slate-900 dark:text-white">{jobs.find(job => job.id === jobId)?.title ?? 'Lowongan'}</Text>
+          <Text className="font-semibold text-lime-800 dark:text-primary">Lihat semua</Text>
+        </Pressable>
+      )}
       <View className="mt-6 gap-3">
         <Text className="font-bold text-slate-900 dark:text-slate-100">Lamaran perangkat ini ({submissions.length})</Text>
         {submissions.map(item => <SubmissionCard key={item.id} item={item} />)}
-        <Text className="mt-3 font-bold text-slate-600 dark:text-slate-400">Contoh pelamar</Text>
-        {INITIAL.map((a) => {
+        {!!samples.length && <Text className="mt-3 font-bold text-slate-600 dark:text-slate-400">Contoh pelamar</Text>}
+        {samples.map((a) => {
           const applicationKey = `${a.jobId}:${a.id}`;
           const status = statuses[applicationKey] ?? a.initialStatus;
           const myRating = ratings.find((r) => r.targetKind === 'worker' && r.targetKey === a.name)?.stars;
