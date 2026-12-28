@@ -1,3 +1,5 @@
+import { PrivateProof } from '@/components/PrivateProof';
+import { TaskSync } from '@/components/TaskSync';
 import { useEmployer } from '@/hooks/useEmployer';
 import { Alert, Image, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,8 +33,8 @@ export default function EmployerProofsScreen() {
       approved ? 'Saldo simulasi Anda akan berkurang ' + formatRupiah(reward) + ' dan masuk ke dompet pekerja.'
         : 'Pekerja tidak menerima imbalan untuk bukti ini.', [
         { text: 'Batal', style: 'cancel' },
-        { text: approved ? 'Setujui' : 'Tolak', onPress: () => {
-          if (!completeGig(worker, id, approved)) Alert.alert('Belum dapat diproses', 'Periksa saldo dan status bukti.');
+        { text: approved ? 'Setujui' : 'Tolak', onPress: async () => {
+          if (!await completeGig(worker, id, approved)) Alert.alert('Belum dapat diproses', 'Periksa saldo dan status bukti.');
         } },
       ]);
   }
@@ -45,6 +47,7 @@ export default function EmployerProofsScreen() {
         Periksa bukti pengerjaan. Jika disetujui, imbalan akan masuk ke saldo pekerja.
       </Text>
 
+      <TaskSync />
       {submitted.length === 0 ? (
         <View className="mt-10 items-center gap-3 px-6">
           <Ionicons name="receipt-outline" size={48} color="#D4FF00" />
@@ -65,7 +68,7 @@ export default function EmployerProofsScreen() {
               </View>
 
               <View className="mt-3">
-                {isImageUri(claim.proofUrl) ? (
+                {claim.proofId ? <PrivateProof key={claim.proofId} id={claim.proofId} /> : isImageUri(claim.proofUrl) ? (
                   <Image source={{ uri: claim.proofUrl }} className="h-48 w-full rounded-xl" resizeMode="cover" />
                 ) : (
                   <View className="h-24 items-center justify-center rounded-xl bg-slate-100 px-4 dark:bg-slate-700">

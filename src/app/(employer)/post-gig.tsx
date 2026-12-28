@@ -1,3 +1,4 @@
+import { TaskSync } from '@/components/TaskSync';
 import { useCallback, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -40,7 +41,7 @@ export default function PostGigScreen() {
   const error = gigError(gig, balance);
   const update = (patch: Partial<GigDraft>) => setDraft(previous => ({ ...previous, ...patch }));
 
-  function submit() {
+  async function submit() {
     setChecked(true);
     if (error) return;
     if (mode === 'edit') {
@@ -50,7 +51,7 @@ export default function PostGigScreen() {
     }
     if (published.current) return;
     published.current = true;
-    if (!publishGig(gig)) {
+    if (!await publishGig(gig)) {
       published.current = false;
       Alert.alert('Tugas belum terbit', 'Periksa saldo dan data perusahaan, lalu coba lagi.');
       return;
@@ -63,6 +64,7 @@ export default function PostGigScreen() {
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView key={mode} keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-12 pt-6">
+        <TaskSync />
         <ScreenHeading title={mode === 'preview' ? 'Pratinjau tugas' : 'Tugas sampingan'} />
         {mode !== 'preview' && (
           <View className="flex-row flex-wrap gap-2">
@@ -76,7 +78,7 @@ export default function PostGigScreen() {
             {!gigs.length && (
               <Card className="gap-2">
                 <Text className={heading}>Belum ada tugas</Text>
-                <Text className={detail}>Pilih Buat tugas untuk menerbitkan tugas pertama di perangkat ini.</Text>
+                <Text className={detail}>Pilih Buat tugas untuk menerbitkan tugas pertama Anda.</Text>
               </Card>
             )}
             {gigs.map(item => (
@@ -84,8 +86,8 @@ export default function PostGigScreen() {
                 <View className="min-h-11 flex-row items-center justify-between gap-3">
                   <Text className={detail}>{platforms[item.platform]} · {item.active ? 'Aktif' : 'Nonaktif'}</Text>
                   <SwitchToggle value={item.active} accessibilityLabel={`Aktifkan tugas ${item.title}`}
-                    onValueChange={active => {
-                      if (!toggleGig(item.id, active)) Alert.alert('Status tugas tidak dapat diubah', 'Periksa kuota dan saldo.');
+                    onValueChange={async active => {
+                      if (!await toggleGig(item.id, active)) Alert.alert('Status tugas tidak dapat diubah', 'Periksa kuota dan saldo.');
                     }} />
                 </View>
                 <Text className={heading}>{item.title}</Text>
@@ -154,7 +156,7 @@ export default function PostGigScreen() {
             {checked && !!error && <Text accessibilityLiveRegion="polite" className="font-semibold text-red-700 dark:text-red-300">{error}</Text>}
             {mode === 'preview' && (
               <>
-                <Text className={detail}>Tugas hanya terbit di perangkat ini.</Text>
+                <Text className={detail}>Tugas aktif dapat diambil selama kuota tersedia.</Text>
                 <Button title="Ubah rincian" variant="outline" onPress={() => setMode('edit')} />
               </>
             )}

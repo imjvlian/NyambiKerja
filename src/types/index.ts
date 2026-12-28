@@ -105,6 +105,7 @@ export interface GigClaim {
   reward: number;
   title: string;
   proofUrl?: string;
+  proofId?: string;
 }
 
 export interface AdTask {

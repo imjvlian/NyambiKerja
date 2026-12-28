@@ -73,6 +73,12 @@ Migrasi 20261228232500 mengunci tugas saat klaim dan pengiriman bukti. Kuota men
 
 nyambi-images melayani pratinjau dengan x-action preview, x-purpose proof dan x-image-id. Gambar authenticated hanya dibaca untuk klaim submitted oleh pekerja atau perusahaan yang terkait. Tautan pengiriman tetap di server. Uji SQL di supabase/tests/tasks.sql memakai data sintetis dengan rollback. Uji paralel nyata, pengiriman Cloudinary dan pembersihan bukti tanpa relasi masih diperlukan.
 
+## Aplikasi tugas 08.6b
+
+Akun Supabase memuat task_feed, task_claims dan task_payments. Sisa kuota mengikuti server. Kode tugas di src/lib/tasks.ts dan src/utils/taskSync.ts memisahkan simulasi perangkat serta mencocokkan ID pembayaran. Pratinjau bukti hanya diminta ketika dibuka. Belum diuji dengan aset nyata. Waspadai batas baris API saat volume tugas bertambah. Saldo perangkat untuk operasi lain dapat berbeda dari batas server hingga 08.8.
+
+Untuk pengujian lintas akun perlu identitas uji pekerja dan perusahaan yang berbeda. Tentukan pengiriman OTP dengan pemilik sebelum menghubungkan penyedia baru. [SMTP bawaan Supabase](https://supabase.com/docs/guides/auth/auth-smtp) dibatasi ke email anggota tim. [Resend SMTP](https://resend.com/docs/send-with-supabase-smtp) adalah opsi dengan domain terverifikasi. Gunakan Dashboard untuk kredensial layanan.
+
 ## Peta migrasi dan kriteria penerimaan
 
 | Area dan sumber saat ini | Target dan pemeriksaan |

@@ -1,3 +1,5 @@
+import { taskSnapshot, type Proof } from '@/utils/taskSync';
+import { fetchTasks, writeTask, type TaskOperation } from '@/lib/tasks';
 import { advanceRemote, loadRecruitment, submitRemote } from '@/lib/recruitment';
 import { listing, submission } from '@/utils/recruitmentSync';
 import { readDetails, type ProfilePatch } from '@/utils/profileData';
@@ -44,6 +46,8 @@ interface AppState extends WalletSession {
   projects: Project[];
   saveProject: (next: Project, previous?: Project) => boolean;
   submissions: Submission[];
+  remoteProofs?: Proof[];
+  taskSync?: 'loading' | 'ready' | 'failed';
   recruitmentSync?: 'loading' | 'ready' | 'failed';
   toggleReminder: (id: string) => Promise<boolean>;
   changeSubmission: (id: string, action: RecruitmentAction) => Promise<boolean>;
@@ -80,9 +84,9 @@ interface AppState extends WalletSession {
   updateApplicationStatus: (jobId: string, applicantId: string, newStatus: ApplicationStatus) => void;
   saveJob: (jobId: string) => void;
   unsaveJob: (jobId: string) => void;
-  claimGig: (gigId: string) => boolean;
-  submitGigProof: (gigId: string, proofUrl: string) => boolean;
-  completeGig: (worker: string, gigId: string, approved: boolean) => boolean;
+  claimGig: (gigId: string) => Promise<boolean>;
+  submitGigProof: (gigId: string, proofUrl: string) => Promise<boolean>;
+  completeGig: (worker: string, gigId: string, approved: boolean) => Promise<boolean>;
   watchAd: (adId: string, points: number, title: string) => void;
   topUpBalance: (amount: number, method: string, description: string) => boolean;
   reviewWithdrawal: (id: string, approve: boolean, reason?: string) => boolean;
@@ -90,7 +94,7 @@ interface AppState extends WalletSession {
 }
 
 export const useAppStore = create<AppState>()(
-  persist(
+  persist<AppState>(
     (set, get) => ({
       user: null,
       theme: 'light',
@@ -320,10 +324,11 @@ export const useAppStore = create<AppState>()(
       unsaveJob: (jobId) =>
         set((s) => ({ savedJobIds: s.savedJobIds.filter((id) => id !== jobId) })),
 
-      claimGig: (gigId) => {
+      claimGig: async (gigId) => {
         const state = get();
         if (state.user?.role !== 'job_seeker' || state.claimedGigIds.includes(gigId)) return false;
         const now = Date.now();
+        if (state.user.authId) return changeTask('claim_task', { target: gigId });
         const gig = tasks(state.catalog, GIGS, state.wallets, state, now).find(item => item.id === gigId);
         if (!gig?.active || !gig.remainingQuota) return false;
         const claim: GigClaim = {
@@ -337,9 +342,10 @@ export const useAppStore = create<AppState>()(
         return true;
       },
 
-      submitGigProof: (gigId, proofUrl) => {
+      submitGigProof: async (gigId, proofUrl) => {
         const claim = get().gigClaims[gigId];
         if (get().user?.role !== 'job_seeker' || !proofUrl.trim() || claim?.status !== 'claimed' || claim.deadlineAt <= Date.now()) return false;
+        if (get().user?.authId) return changeTask('submit_proof', { target: gigId }, proofUrl);
         set((s) => ({
           gigClaims: {
             ...s.gigClaims,
@@ -353,10 +359,11 @@ export const useAppStore = create<AppState>()(
         return true;
       },
 
-      completeGig: (worker, gigId, approved) => {
+      completeGig: async (worker, gigId, approved) => {
         const state = get();
         if (state.user?.role !== 'employer') return false;
         if (!ownsGig(state.catalog, state.walletOwner, gigId)) return false;
+        if (state.user.authId) return changeTask('review_proof', { target: gigId, claimant: worker, approved });
         const updates = settleGig(state, worker, gigId, approved);
         if (!updates) return false;
         set(updates);
@@ -429,17 +436,50 @@ export async function openAccount(profile: AppUser, details: ProfilePatch) {
   const user = { ...remote.profile, letterDrafts: cache?.user?.letterDrafts };
   const state = { ...initial, theme: useAppStore.getState().theme, ...cache };
   const wallet = switchWallet(state, user);
-  const catalog = { ...state.catalog, listings: [], hidden: [], companies: { ...state.catalog.companies } };
+  const catalog = { ...state.catalog, tasks: [], listings: [], hidden: [], companies: { ...state.catalog.companies } };
   if (remote.company) catalog.companies[wallet.walletOwner] = remote.company;
   else delete catalog.companies[wallet.walletOwner];
   useAppStore.persist.setOptions({ name });
   useAppStore.setState({
     ...state, user, ...wallet, catalog, applicantKey: profile.authId,
+    taskSync: 'loading', remoteProofs: [], gigClaims: {}, claimedGigIds: [],
     recruitmentSync: 'loading', appliedJobIds: [],
     submissions: (state.submissions ?? []).filter(item => item.owner === profile.authId && !!item.reminderId),
     skills: remote.skills, location: remote.location ?? state.location, portfolios: remote.portfolios,
     gpsLoading: false, lastActiveTabName: null,
   }, true);
+}
+
+let taskRevision = 0;
+export async function refreshTasks() {
+  const account = useAppStore.getState().user?.authId;
+  if (!account) return;
+  const request = ++taskRevision;
+  try {
+    const data = await fetchTasks(account);
+    const state = useAppStore.getState();
+    if (account !== state.user?.authId || request !== taskRevision) return;
+    const { tasks, proofs, ...snapshot } = taskSnapshot(data, account, state.walletOwner, state.balance, state.transactions);
+    useAppStore.setState({ ...snapshot, catalog: { ...state.catalog, tasks }, remoteProofs: proofs, taskSync: 'ready' });
+  } catch {
+    if (request === taskRevision && account === useAppStore.getState().user?.authId) useAppStore.setState({ taskSync: 'failed' });
+  }
+}
+
+const inFlight = new Set<string>();
+export async function changeTask(operation: TaskOperation, params: Record<string, unknown>, uri?: string): Promise<boolean> {
+  const account = useAppStore.getState().user?.authId;
+  if (!account || inFlight.has(account)) return false;
+  inFlight.add(account);
+  try {
+    await writeTask(account, operation, params, uri);
+    return account === useAppStore.getState().user?.authId;
+  } catch {
+    return false;
+  } finally {
+    if (account === useAppStore.getState().user?.authId) await refreshTasks();
+    inFlight.delete(account);
+  }
 }
 
 let revision = 0;

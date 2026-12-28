@@ -30,6 +30,8 @@ export default function GigDetailScreen() {
   const addReport = useAppStore((s) => s.addReport);
   const [ratingVisible, setRatingVisible] = useState(false);
   const [reportVisible, setReportVisible] = useState(false);
+  const [sending, setSending] = useState(false);
+  const connected = useAppStore(s => !!s.user?.authId);
   const [proofUri, setProofUri] = useState<string | null>(null);
   const [proofName, setProofName] = useState<string | null>(null);
   const gig = useGigs().find((g) => g.id === id);
@@ -52,7 +54,7 @@ export default function GigDetailScreen() {
       }
     }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images'],
       allowsEditing: false,
       quality: 0.8,
     });
@@ -207,13 +209,17 @@ export default function GigDetailScreen() {
                 )}
               </Pressable>
 
+              {connected && <Text className="mt-3 text-sm text-slate-600 dark:text-slate-300">Bukti privat untuk verifikasi perusahaan. JPG, PNG atau WebP hingga 5 MB.</Text>}
               <Button
-                title="Kirim Bukti & Tunggu Verifikasi"
-                disabled={!proofUri}
+                title={sending ? 'Mengirim…' : 'Kirim Bukti & Tunggu Verifikasi'}
+                disabled={!proofUri || sending}
                 className="mt-6"
-                onPress={() => {
-                  if (!proofUri) return;
-                  if (!submitGigProof(gig.id, proofUri)) return Alert.alert('Bukti gagal dikirim', 'Periksa status tugas dan batas waktu.');
+                onPress={async () => {
+                  if (!proofUri || sending) return;
+                  setSending(true);
+                  const sent = await submitGigProof(gig.id, proofUri);
+                  setSending(false);
+                  if (!sent) return Alert.alert('Bukti gagal dikirim', 'Periksa status tugas dan batas waktu.');
                   Alert.alert('Bukti Terkirim', 'Pemberi tugas akan memverifikasi bukti Anda segera.');
                 }}
               />
@@ -222,8 +228,8 @@ export default function GigDetailScreen() {
             <Button
               title="Ambil Tugas"
               className="mt-6"
-              onPress={() => {
-                if (!claimGig(gig.id)) return Alert.alert('Tugas tidak tersedia', 'Periksa status dan sisa kuota.');
+              onPress={async () => {
+                if (!await claimGig(gig.id)) return Alert.alert('Tugas tidak tersedia', 'Periksa status dan sisa kuota.');
                 Alert.alert(
                   'Tugas Diambil',
                   `Anda memiliki ${timeLimitMinutes} menit untuk menyelesaikan tugas dan mengunggah bukti.`

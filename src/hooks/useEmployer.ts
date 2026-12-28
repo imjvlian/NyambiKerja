@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { AppState } from 'react-native';
 import { useEffect, useMemo } from 'react';
 import { GIGS, JOBS } from '@/data/mock';
-import { refreshRecruitment, useAppStore } from '@/store/useAppStore';
+import { changeTask, refreshTasks, refreshRecruitment, useAppStore } from '@/store/useAppStore';
 import type { Gig, Job } from '@/types';
 import type { JobDraft } from '@/utils/jobEditor';
 import { expired, ownsJob, publicJobs, publish, toggleListing, type Catalog } from '@/utils/catalog';
@@ -17,7 +17,10 @@ export function useCatalogClock() {
   useEffect(() => {
     const refresh = () => {
       useCatalogTime.setState(Date.now());
-      if (account && AppState.currentState !== 'background') void refreshRecruitment();
+      if (account && AppState.currentState !== 'background') {
+        void refreshRecruitment();
+        void refreshTasks();
+      }
     };
     refresh();
     const timer = setInterval(refresh, 60000);
@@ -40,11 +43,14 @@ export function useJobs() {
 }
 
 function useTasks() {
+  const connected = useAppStore(s => !!s.user?.authId);
   const catalog = useAppStore(s => s.catalog);
   const wallets = useAppStore(s => s.wallets);
   const gigClaims = useAppStore(s => s.gigClaims);
   const now = useCatalogTime();
-  return useMemo(() => tasks(catalog, GIGS, wallets, { gigClaims }, now), [catalog, wallets, gigClaims, now]);
+  return useMemo(() => connected
+    ? (catalog.tasks ?? []).map(row => ({ ...row.gig, active: row.active }))
+    : tasks(catalog, GIGS, wallets, { gigClaims }, now), [connected, catalog, wallets, gigClaims, now]);
 }
 
 export function useGigs() {
@@ -60,7 +66,8 @@ export function useEmployer() {
   const now = useCatalogTime();
   const wallets = useAppStore(s => s.wallets);
   const company = catalog.companies?.[owner];
-  const proofs = pendingProofs(catalog, owner, wallets);
+  const remoteProofs = useAppStore(s => s.remoteProofs);
+  const proofs = user?.authId ? remoteProofs ?? [] : pendingProofs(catalog, owner, wallets);
   const gigs = useTasks().filter(g => !g.id.startsWith('gig-') && ownsGig(catalog, owner, g.id));
   const boosts = useBoosts();
   const records = useAppStore(s => s.submissions);
@@ -96,8 +103,9 @@ export function useEmployer() {
 
   return {
     gigs, proofs, proofCount: proofs.filter(p => !p.gigId.startsWith('gig-')).length,
-    publishGig: (gig: Gig) => update(current => publishTask(current, owner, gig, useAppStore.getState().balance, Date.now())),
-    toggleGig: (id: string, active: boolean) => update(current => {
+    publishGig: (gig: Gig) => user?.authId ? changeTask('post_task', { input: gig }) : update(current => publishTask(current, owner, gig, useAppStore.getState().balance, Date.now())),
+    toggleGig: (id: string, active: boolean) => user?.authId
+      ? changeTask('toggle_task', { target: id, enabled: active }) : update(current => {
       const gig = gigs.find(item => item.id === id);
       if (!gig || !ownsGig(current, owner, id) || (active && (!gig.remainingQuota ||
         gig.remainingQuota * gig.reward > useAppStore.getState().balance))) return;
