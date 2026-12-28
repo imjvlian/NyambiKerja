@@ -22,20 +22,22 @@ function isImageUri(value: string | undefined): boolean {
 }
 
 export default function EmployerProofsScreen() {
-  const gigClaims = useAppStore((s) => s.gigClaims);
-  const completeGig = useAppStore((s) => s.completeGig);
+  const wallets = useAppStore(s => s.wallets);
+  const completeGig = useAppStore(s => s.completeGig);
+  const submitted = Object.entries(wallets).flatMap(([worker, wallet]) =>
+    Object.entries(wallet.gigClaims).filter(([, claim]) => claim.status === 'submitted')
+      .map(([gigId, claim]) => ({ worker, gigId, claim })));
 
-  const submitted = Object.entries(gigClaims).filter(([, claim]) => claim.status === 'submitted');
-
-  const handleApprove = (gigId: string) => {
-    completeGig(gigId, true);
-    Alert.alert('Bukti Disetujui', 'Imbalan tugas telah dicairkan ke pekerja.');
-  };
-
-  const handleReject = (gigId: string) => {
-    completeGig(gigId, false);
-    Alert.alert('Bukti Ditolak', 'Pekerja telah diberitahu bahwa bukti tugas ditolak.');
-  };
+  function review(worker: string, id: string, approved: boolean, reward: number) {
+    Alert.alert(approved ? 'Setujui dan bayar?' : 'Tolak bukti?',
+      approved ? 'Saldo simulasi Anda akan berkurang ' + formatRupiah(reward) + ' dan masuk ke dompet pekerja.'
+        : 'Pekerja tidak menerima imbalan untuk bukti ini.', [
+        { text: 'Batal', style: 'cancel' },
+        { text: approved ? 'Setujui' : 'Tolak', onPress: () => {
+          if (!completeGig(worker, id, approved)) Alert.alert('Belum dapat diproses', 'Periksa saldo dan status bukti.');
+        } },
+      ]);
+  }
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -54,8 +56,8 @@ export default function EmployerProofsScreen() {
         </View>
       ) : (
         <View className="mt-5 gap-3">
-          {submitted.map(([gigId, claim]) => (
-            <Card key={gigId}>
+          {submitted.map(({ worker, gigId, claim }) => (
+            <Card key={worker + ':' + gigId}>
               <View className="flex-row items-start justify-between gap-3">
                 <View className="flex-1">
                   <Text className="font-bold text-slate-900 dark:text-white">{claim.title}</Text>
@@ -86,8 +88,8 @@ export default function EmployerProofsScreen() {
               ) : null}
 
               <View className="mt-4 flex-row gap-3">
-                <Button title="Setujui" className="flex-1" onPress={() => handleApprove(gigId)} />
-                <Button title="Tolak" variant="danger" className="flex-1" onPress={() => handleReject(gigId)} />
+                <Button title="Setujui" className="flex-1" onPress={() => review(worker, gigId, true, claim.reward)} />
+                <Button title="Tolak" variant="danger" className="flex-1" onPress={() => review(worker, gigId, false, claim.reward)} />
               </View>
             </Card>
           ))}

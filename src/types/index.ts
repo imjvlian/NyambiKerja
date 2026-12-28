@@ -121,6 +121,13 @@ export interface WalletTransaction {
   description: string;
   date: string;
   kind: 'credit' | 'debit';
+  createdAt?: number;
+  status?: 'pending' | 'approved' | 'rejected';
+  balanceAfter?: number;
+  method?: string;
+  target?: string;
+  reviewedAt?: number;
+  reason?: string;
 }
 
 export type BoostReach = 'national' | 'nearby' | 'city';

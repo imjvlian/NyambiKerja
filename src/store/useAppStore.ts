@@ -1,3 +1,4 @@
+import { emptyWallet, migrateWallet, recordEntry, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
 import { bindNotificationAccount } from '@/store/notificationSettings';
 import type { Thread } from '@/utils/chats';
 import { canAdd, ownerKey, type Project } from '@/utils/projects';
@@ -21,16 +22,14 @@ import type {
   Job,
   PortfolioItem,
   ReportStatus,
-  WalletTransaction,
 } from '@/types';
 import { cancelInterview, scheduleInterview, sendLocalNotification } from '@/utils/notifications';
 
 export type ThemeMode = 'light' | 'dark';
 
-interface AppState {
+interface AppState extends WalletSession {
   user: AppUser | null;
   theme: ThemeMode;
-  balance: number;
   appliedJobIds: string[];
   projects: Project[];
   saveProject: (next: Project, previous?: Project) => boolean;
@@ -38,12 +37,8 @@ interface AppState {
   toggleReminder: (id: string) => Promise<boolean>;
   changeSubmission: (id: string, action: RecruitmentAction) => boolean;
   applicantKey?: string;
-  claimedGigIds: string[];
-  gigClaims: Record<string, GigClaim>;
   applications: Record<string, ApplicationStatus>;
   savedJobIds: string[];
-  watchedAdIds: string[];
-  transactions: WalletTransaction[];
   skills: string[];
   portfolios: PortfolioItem[];
   readNotificationIds: string[];
@@ -78,7 +73,7 @@ interface AppState {
   unsaveJob: (jobId: string) => void;
   claimGig: (gigId: string, reward: number, title: string, timeLimitMinutes?: number) => void;
   submitGigProof: (gigId: string, proofUrl: string) => void;
-  completeGig: (gigId: string, approved: boolean) => void;
+  completeGig: (worker: string, gigId: string, approved: boolean) => boolean;
   watchAd: (adId: string, points: number, title: string) => void;
   topUpBalance: (amount: number, method: string, description: string) => boolean;
   withdrawBalance: (amount: number, targetAccount: string, description: string) => boolean;
@@ -86,34 +81,14 @@ interface AppState {
   removePortfolio: (id: string) => void;
 }
 
-function seedFor(user: AppUser): Pick<AppState, 'balance' | 'transactions'> {
-  if (user.role === 'admin') {
-    return { balance: 0, transactions: [] };
-  }
-  if (user.role === 'employer') {
-    return {
-      balance: 12500000,
-      transactions: [
-        { id: 'seed-e1', amount: 5000000, description: 'Pengisian saldo perusahaan', date: '25 Des 2026', kind: 'credit' },
-        { id: 'seed-e2', amount: 200000, description: 'Bayar pekerjaan sampingan (batch)', date: '24 Des 2026', kind: 'debit' },
-      ],
-    };
-  }
-  return {
-    balance: 65000,
-    transactions: [
-      { id: 'seed-s1', amount: 50000, description: 'Gaji Mobile App Developer', date: '20 Des 2026', kind: 'credit' },
-      { id: 'seed-s2', amount: 15000, description: 'Pekerjaan sampingan: mengikuti Instagram', date: '19 Des 2026', kind: 'credit' },
-    ],
-  };
-}
-
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       user: null,
       theme: 'light',
-      balance: 0,
+      ...emptyWallet(),
+      wallets: {},
+      walletOwner: '',
       appliedJobIds: [],
       projects: [],
       saveProject: (next, previous) => {
@@ -132,12 +107,8 @@ export const useAppStore = create<AppState>()(
         return true;
       },
       submissions: [],
-      claimedGigIds: [],
-      gigClaims: {},
       applications: {},
       savedJobIds: [],
-      watchedAdIds: [],
-      transactions: [],
       skills: ['React Native', 'TypeScript', 'Figma'],
       portfolios: [],
       readNotificationIds: [],
@@ -163,8 +134,6 @@ export const useAppStore = create<AppState>()(
       ],
 
       login: (user) => {
-        const previous = get().user;
-        const sameRole = previous?.role === user.role;
         const key = user.email.trim().toLowerCase();
         set({
           user,
@@ -173,7 +142,7 @@ export const useAppStore = create<AppState>()(
             appliedJobIds: get().applicantKey === key ? get().appliedJobIds
               : get().submissions.filter(x => x.owner === key).map(x => x.jobId),
           } : {}),
-          ...(sameRole ? {} : seedFor(user)),
+          ...switchWallet(get(), user),
         });
       },
 
@@ -183,7 +152,7 @@ export const useAppStore = create<AppState>()(
         } catch {
           console.warn('Salinan CV tidak dapat dibersihkan saat keluar.');
         }
-        set({ user: null });
+        set({ user: null, ...switchWallet(get(), null) });
       },
 
       updateProfile: (partial) =>
@@ -330,7 +299,7 @@ export const useAppStore = create<AppState>()(
 
       claimGig: (gigId, reward, title, timeLimitMinutes = 60) =>
         set((s) => {
-          if (s.claimedGigIds.includes(gigId)) return s;
+          if (s.user?.role !== 'job_seeker' || s.claimedGigIds.includes(gigId)) return s;
           const now = Date.now();
           const newClaim: GigClaim = {
             status: 'claimed',
@@ -363,90 +332,44 @@ export const useAppStore = create<AppState>()(
         });
       },
 
-      completeGig: (gigId, approved) => {
-        const claim = get().gigClaims[gigId];
-        if (!claim || (claim.status !== 'submitted' && claim.status !== 'claimed')) return;
-        set((s) => {
-          const current = s.gigClaims[gigId];
-          if (!current || (current.status !== 'submitted' && current.status !== 'claimed')) return s;
-          const next: GigClaim = { ...current, status: approved ? 'verified' : 'rejected' };
-          const updates: Partial<AppState> = {
-            gigClaims: { ...s.gigClaims, [gigId]: next },
-          };
-          if (approved) {
-            updates.balance = s.balance + current.reward;
-            updates.transactions = [
-              { id: `tx-${Date.now()}`, amount: current.reward, description: `Pekerjaan sampingan: ${current.title}`, date: 'Hari ini', kind: 'credit' as const },
-              ...s.transactions,
-            ];
-          }
-          return updates;
-        });
+      completeGig: (worker, gigId, approved) => {
+        const state = get();
+        if (state.user?.role !== 'employer') return false;
+        const updates = settleGig(state, worker, gigId, approved);
+        if (!updates) return false;
+        set(updates);
         void sendLocalNotification(
-          approved ? 'Imbalan tugas masuk saldo' : 'Bukti tugas ditolak',
-          approved
-            ? 'Imbalan tugas sudah masuk ke saldo kamu.'
-            : 'Bukti tugasmu ditolak. Silakan periksa kembali tugasnya.',
+          approved ? 'Bukti tugas disetujui' : 'Bukti tugas ditolak',
+          approved ? 'Pembayaran simulasi tercatat di dompet.' : 'Tidak ada perubahan saldo.',
           { type: approved ? 'gig_approved' : 'gig_rejected', gigId },
         );
-      },
-
-      watchAd: (adId, points, title) =>
-        set((s) => {
-          if (s.watchedAdIds.includes(adId)) return s;
-          return {
-            watchedAdIds: [...s.watchedAdIds, adId],
-            balance: s.balance + points,
-            transactions: [
-              { id: `tx-${Date.now()}`, amount: points, description: `Task iklan: ${title}`, date: 'Hari ini', kind: 'credit' as const },
-              ...s.transactions,
-            ],
-          };
-        }),
-
-      topUpBalance: (amount, method, description) => {
-        if (!amount || amount <= 0) return false;
-        set((s) => ({
-          balance: s.balance + amount,
-          transactions: [
-            {
-              id: `tx-${Date.now()}`,
-              amount,
-              description: method ? `${description} via ${method}` : description,
-              date: 'Hari ini',
-              kind: 'credit' as const,
-            },
-            ...s.transactions,
-          ],
-        }));
-        void sendLocalNotification('Top-up saldo berhasil', 'Saldo kamu berhasil ditambah.', {
-          type: 'wallet_top_up',
-          amount,
-        });
         return true;
       },
 
-      withdrawBalance: (amount, targetAccount, description) => {
-        const current = get();
-        if (!amount || amount <= 0) return false;
-        if (amount > current.balance) return false;
-        set((s) => ({
-          balance: s.balance - amount,
-          transactions: [
-            {
-              id: `tx-${Date.now()}`,
-              amount,
-              description: `${description} ke ${targetAccount}`,
-              date: 'Hari ini',
-              kind: 'debit' as const,
-            },
-            ...s.transactions,
-          ],
-        }));
-        void sendLocalNotification('Penarikan saldo berhasil', 'Penarikan saldo kamu berhasil diproses.', {
-          type: 'wallet_withdraw',
-          amount,
-        });
+      watchAd: (adId, points, title) => {
+        const state = get();
+        if (state.user?.role !== 'job_seeker') return;
+        const updates = rewardAd(state, adId, points, title);
+        if (updates) set(updates);
+      },
+
+      topUpBalance: (amount, method) => {
+        const state = get();
+        if (!state.walletOwner || !method.trim()) return false;
+        const updates = recordEntry(state, { amount, kind: 'credit', method, description: 'Isi saldo' });
+        if (!updates) return false;
+        set(updates);
+        void sendLocalNotification('Isi saldo simulasi', 'Saldo dompet bertambah.', { type: 'wallet_top_up' });
+        return true;
+      },
+
+      withdrawBalance: (amount, targetAccount) => {
+        const state = get();
+        if (!state.walletOwner || !targetAccount.trim()) return false;
+        const updates = recordEntry(state, { amount, kind: 'debit', description: 'Tarik saldo' });
+        if (!updates) return false;
+        set(updates);
+        void sendLocalNotification('Penarikan simulasi', 'Saldo dompet berkurang.', { type: 'wallet_withdraw' });
         return true;
       },
 
@@ -468,6 +391,11 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'nyambi-kerja-store',
+      version: 1,
+      migrate: (saved, version) => {
+        const state = saved as AppState;
+        return version === 0 ? { ...state, ...migrateWallet(state) } : state;
+      },
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),

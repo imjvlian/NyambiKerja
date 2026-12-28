@@ -6,9 +6,10 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–04 dan 05.1–05.4 selesai dalam simulasi lokal. Terakhir pengaturan notifikasi instan per akun dan kategori, izin manual, dan navigasi sesuai peran.
-- Typecheck, lint, 71 tes dan smoke Android lulus. Chat, lowongan, pusat notifikasi dan pengaturan diperiksa pada HP pencari kerja. Izin Expo Go diblokir sehingga penerimaan dan navigasi lewat notifikasi sistem belum diuji langsung. Akun employer dan iOS belum diuji di perangkat. Status baca contoh lama yang global tidak diwariskan.
-- **Berikutnya 06 — audit dompet dan transaksi.** Baca ROADMAP.md dan periksa Git sebelum meneruskan.
+- Tahap 01–05 dan 06.1 selesai dalam simulasi lokal. Terakhir dompet terpisah per akun, migrasi saldo aktif dan pembayaran tugas dari pemberi kerja kepada pekerja.
+- Typecheck, lint, 75 tes dan smoke Android lulus. Dompet lama tampil di HP. Simulasi pindah akun dan pembayaran diuji otomatis. Data lama tanpa pengguna aktif tidak dialihkan ke akun baru.
+- **Berikutnya 06.2 — tampilan dompet, ringkasan dan riwayat.** Baca ROADMAP.md dan periksa Git sebelum meneruskan.
+- Dompet simulasi memakai `src/utils/wallet.ts` dan `src/store/useAppStore.ts`. Saldo aktif tersimpan di level atas dan diarsipkan per peran serta email login saat keluar. Jangan menguji transaksi pada akun pengguna.
 - Chat kedua peran menggunakan `src/hooks/useChats.ts`, `src/utils/chats.ts` dan `src/store/useAppStore.ts`. Jangan kirim pesan atau ubah data pengguna untuk menguji. Gunakan data terisolasi.
 - Proyek freelance tersedia dari Pelamar dan Sampingan. Tombol Simulasikan pihak lain hanya mengganti peran dalam proyek lokal. Lihat `tests/projectFlow.test.mjs` untuk alur dari paket hingga ulasan.
 

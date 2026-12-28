@@ -60,9 +60,15 @@ Proyek tersedia dari Pelamar dan Sampingan. Negosiasi serta persetujuan kedua pi
 
 Pesan dan draf tersimpan per akun pada perangkat. Balasan otomatis hanya simulasi. Chat yang sudah dibaca tidak muncul lagi di pusat notifikasi. Status proyek dan lamaran menampilkan pembaruan terakhir. Preferensi instan mengatur pemberitahuan perangkat tanpa menyembunyikan riwayat di aplikasi. Pengingat wawancara diatur terpisah. Email dan pengiriman antarpengguna belum tersedia.
 
+## 06 — Dompet dan transaksi (simulasi lokal)
+
+- [x] 06.1 Saldo dan riwayat per akun, imbalan iklan dan pembayaran tugas terverifikasi
+- [ ] 06.2 Dompet kedua peran, ringkasan, filter ringkas dan detail transaksi
+- [ ] 06.3 Isi dan tarik saldo, validasi, tujuan tersamarkan dan konfirmasi
+- [ ] 06.4 Antrean admin, persetujuan penarikan, penolakan dan pengembalian saldo
+
 ## Tahap berikutnya yang perlu diaudit
 
-- [ ] 06 Dompet dan transaksi
 - [ ] 07 Fitur employer
 - [ ] 08 Backend dan keamanan
 - [ ] 09 Persiapan rilis
