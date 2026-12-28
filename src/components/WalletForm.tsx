@@ -33,6 +33,8 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
   const [review, setReview] = useState(false);
   const [failed, setFailed] = useState(false);
   const submitted = useRef(false);
+  const operation = useRef('');
+  const [busy, setBusy] = useState(false);
 
   const nominal = parseWalletAmount(amount);
   const target = maskedDestination(method, digits);
@@ -46,13 +48,15 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
     : withdraw && nominal > balance ? 'Saldo tersedia tidak mencukupi.'
     : !withdraw && !valid ? 'Nominal terlalu besar.' : '';
 
-  function submit() {
+  async function submit() {
     if (submitted.current || !review || !valid) return;
     submitted.current = true;
+    setBusy(true);
     const state = useAppStore.getState();
-    const ok = user && state.user === user && balance === state.balance && (withdraw
-      ? state.withdrawBalance(nominal, target, 'Penarikan saldo')
-      : state.topUpBalance(nominal, method, 'Isi saldo'));
+    const ok = user && state.user === user && balance === state.balance && await (withdraw
+      ? state.withdrawBalance(nominal, target, 'Penarikan saldo', operation.current)
+      : state.topUpBalance(nominal, method, 'Isi saldo', operation.current));
+    setBusy(false);
     if (!ok) {
       setFailed(true);
       submitted.current = false;
@@ -79,7 +83,7 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
                 <Ionicons name="close" size={24} color="#94a3b8" />
               </Pressable>
             </View>
-            <Text className={hint}>Simulasi lokal. Tidak ada uang yang berpindah.</Text>
+            <Text className={hint}>Simulasi. Tidak ada uang yang berpindah.</Text>
             <View className="gap-1 rounded-2xl bg-slate-950 p-4">
               <Text className="text-sm font-semibold text-slate-300">{review ? title : 'Saldo tersedia'}</Text>
               <Text className="text-2xl font-black text-primary" numberOfLines={1} adjustsFontSizeToFit>
@@ -90,14 +94,14 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
               <>
                 <Text className={label}>{withdraw ? 'Tujuan' : 'Metode pembayaran'}</Text>
                 <Text className={hint}>{withdraw ? target : method}</Text>
-                {withdraw && <Text className={hint}>Saldo ditahan sampai admin meninjau pengajuan di perangkat ini. Jika ditolak, saldo dikembalikan.</Text>}
+                {withdraw && <Text className={hint}>Saldo ditahan sampai admin meninjau pengajuan. Jika ditolak, saldo dikembalikan.</Text>}
                 <Text className={label}>Saldo tersedia setelah konfirmasi</Text>
                 <Text className={hint}>{valid ? formatRupiah(nextBalance) : 'Periksa kembali nominal transaksi.'}</Text>
                 {failed && <Text accessibilityRole="alert" className="text-red-700 dark:text-red-300">
-                  Transaksi belum tercatat. Periksa saldo dan coba lagi.
+                  Transaksi belum terkonfirmasi. Periksa riwayat sebelum mencoba lagi.
                 </Text>}
-                <Button title={withdraw ? 'Konfirmasi penarikan' : 'Konfirmasi isi saldo'} disabled={!valid} onPress={submit} />
-                <Button title="Ubah rincian" variant="outline" onPress={() => setReview(false)} />
+                <Button title={withdraw ? 'Konfirmasi penarikan' : 'Konfirmasi isi saldo'} disabled={!valid || busy} onPress={submit} />
+                <Button title="Ubah rincian" disabled={busy} variant="outline" onPress={() => setReview(false)} />
               </>
             ) : (
               <>
@@ -140,6 +144,7 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
                 <Button title="Tinjau transaksi" disabled={!valid} onPress={() => {
                   Keyboard.dismiss();
                   setFailed(false);
+                  operation.current = Date.now() + '-' + Math.random().toString(36).slice(2);
                   setReview(true);
                 }} />
               </>

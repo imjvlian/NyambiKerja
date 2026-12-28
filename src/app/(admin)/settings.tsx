@@ -27,7 +27,7 @@ export default function AdminSettingsScreen() {
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <Text className="text-2xl font-black text-slate-900 dark:text-white">Pengaturan Aplikasi</Text>
         <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-          Kontrol pemilik atas komisi, harga boost, akses pendaftaran, dan pengumuman.
+          Tema berlaku di perangkat ini. Pengaturan lain hanya untuk pratinjau dan belum mengubah server.
         </Text>
 
         <View className="mt-5 gap-3">
@@ -108,7 +108,7 @@ export default function AdminSettingsScreen() {
           />
         </Card>
 
-        <Button title="Simpan Pengaturan" className="mt-6" onPress={() => Alert.alert('Pengaturan Tersimpan', 'Perubahan pengaturan aplikasi telah disimpan.')} />
+        <Button title="Pratinjau pengaturan" className="mt-6" onPress={() => Alert.alert('Pratinjau', 'Nilai simulasi hanya berlaku selama layar ini terbuka.')} />
         <Button title="Keluar Akun" variant="danger" className="mt-3" onPress={logout} />
       </ScrollView>
     </KeyboardAvoidingView>

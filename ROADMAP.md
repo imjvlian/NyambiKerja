@@ -94,9 +94,9 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] 08.6b Integrasi aplikasi untuk tugas dan verifikasi bukti
 - [x] 08.6c Proyek freelance lintas akun
 - [x] 08.7 Chat, notifikasi dan sinkronisasi
-- [ ] 08.8 Dompet simulasi, boost, moderasi dan otorisasi admin
-- [x] Brevo terhubung ke Supabase menurut pemilik dan host SMTP terdeteksi di dev. Supabase menerima satu permintaan OTP uji
-- [ ] 08.9 Uji email dan OTP sungguhan, integrasi lintas akun dan perangkat, isolasi data dan pemulihan
+- [x] 08.8 Dompet simulasi, boost, moderasi dan otorisasi admin
+- [x] 08.9a Pengiriman OTP nyata melalui Brevo dan penerimaan enam digit dikonfirmasi pemilik
+- [ ] 08.9b Verifikasi kode di aplikasi, integrasi lintas akun dan perangkat, isolasi data serta pemulihan
 
 ## Tahap berikutnya yang perlu diaudit
 

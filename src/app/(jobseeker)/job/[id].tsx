@@ -228,9 +228,13 @@ export default function JobDetailScreen() {
         visible={reportVisible}
         targetTitle={`lowongan "${job.title}" di ${job.company}`}
         onClose={() => setReportVisible(false)}
-        onSubmit={(reason, description) => {
-          addReport({ targetKind: 'job', targetId: job.id, targetTitle: `${job.title} — ${job.company}`, reason, description });
+        onSubmit={async (reason, description) => {
+          if (!await addReport({ targetKind: 'job', targetId: job.id, targetTitle: `${job.title} — ${job.company}`, reason, description })) {
+            Alert.alert('Laporan belum dikirim', 'Periksa koneksi dan pastikan tidak ada laporan yang sama menunggu tinjauan.');
+            return false;
+          }
           Alert.alert('Laporan Terkirim', 'Terima kasih atas laporan Anda. Tim moderasi akan meninjau lowongan ini.');
+          return true;
         }}
       />
     </ScrollView>

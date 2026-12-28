@@ -1,3 +1,5 @@
+import { ledgerSnapshot, type LedgerRow } from '@/utils/simLedger';
+import type { Withdrawal } from '@/utils/withdrawals';
 import { accountProject, type ProjectPost } from '@/utils/projectSync';
 import { taskSnapshot, type Proof } from '@/utils/taskSync';
 import { fetchTasks, writeTask, type TaskOperation } from '@/lib/tasks';
@@ -45,6 +47,8 @@ interface AppState extends WalletSession {
   theme: ThemeMode;
   appliedJobIds: string[];
   projects: Project[];
+  withdrawalRequests?: Withdrawal[];
+  walletSync?: 'loading' | 'failed' | 'ready';
   projectPosts?: ProjectPost[];
   projectSync?: 'loading' | 'ready' | 'failed';
   saveProject: (next: Project, previous?: Project) => boolean;
@@ -69,6 +73,8 @@ interface AppState extends WalletSession {
   boostedEntries: BoostEntry[];
   ratings: AppRating[];
   reports: ContentReport[];
+  dashboard?: { accounts: number; boosts: number; items: ModerationItem[] };
+  moderationFailed?: boolean;
   logout: () => void;
   updateProfile: (partial: Partial<Omit<AppUser, 'role' | 'authId'>>) => void;
   markNotificationsRead: (ids: string[]) => void;
@@ -78,9 +84,9 @@ interface AppState extends WalletSession {
   gpsLoading: boolean;
   setGpsLocation: (lat: number, lng: number, city: string) => void;
   requestLocationPermission: () => Promise<boolean>;
-  boostJob: (jobId: string, reach: BoostReach, packageId: string) => boolean;
+  boostJob: (jobId: string, reach: BoostReach, packageId: string) => Promise<boolean>;
   addRating: (rating: Omit<AppRating, 'id' | 'date'>) => void;
-  addReport: (report: Omit<ContentReport, 'id' | 'date' | 'status'>) => void;
+  addReport: (report: Omit<ContentReport, 'id' | 'date' | 'status'>) => Promise<boolean>;
   updateReportStatus: (id: string, status: ReportStatus) => void;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
@@ -91,10 +97,10 @@ interface AppState extends WalletSession {
   claimGig: (gigId: string) => Promise<boolean>;
   submitGigProof: (gigId: string, proofUrl: string) => Promise<boolean>;
   completeGig: (worker: string, gigId: string, approved: boolean) => Promise<boolean>;
-  watchAd: (adId: string, points: number, title: string) => void;
-  topUpBalance: (amount: number, method: string, description: string) => boolean;
-  reviewWithdrawal: (id: string, approve: boolean, reason?: string) => boolean;
-  withdrawBalance: (amount: number, targetAccount: string, description: string) => boolean;
+  watchAd: (adId: string, points: number, title: string) => Promise<boolean>;
+  topUpBalance: (amount: number, method: string, description: string, token?: string) => Promise<boolean>;
+  reviewWithdrawal: (id: string, approve: boolean, reason?: string) => Promise<boolean>;
+  withdrawBalance: (amount: number, targetAccount: string, description: string, token?: string) => Promise<boolean>;
 }
 
 export const useAppStore = create<AppState>()(
@@ -190,7 +196,8 @@ export const useAppStore = create<AppState>()(
         return !!current.granted;
       },
 
-      boostJob: (jobId, reach, packageId) => {
+      boostJob: async (jobId, reach, packageId) => {
+        if (get().user?.authId) return changeWallet({ kind: 'boost', job: jobId, plan: packageId, reach });
         const next = buyBoost(get(), jobId, reach, packageId, Date.now());
         if (!next) return false;
         set(next);
@@ -205,13 +212,28 @@ export const useAppStore = create<AppState>()(
           ],
         })),
 
-      addReport: (report) =>
+      addReport: async report => {
+        const account = get().user?.authId;
+        if (account) {
+          try {
+            const client = await clientFor(account);
+            const { error } = await client.rpc('report_content', {
+              category: report.targetKind, subject: report.targetId, reason_text: report.reason, details: report.description,
+            });
+            if (error) return false;
+            await refreshModeration();
+            return true;
+          } catch { return false; }
+        }
         set((s) => ({
           reports: [{ ...report, id: `report-${Date.now()}`, date: 'Hari ini', status: 'pending' as ReportStatus }, ...s.reports],
-        })),
+        }));
+        return true;
+      },
 
-      updateReportStatus: (id, status) =>
-        set((s) => ({ reports: s.reports.map((r) => (r.id === id ? { ...r, status } : r)) })),
+      updateReportStatus: (id, status) => {
+        if (!get().user?.authId) set((s) => ({ reports: s.reports.map((r) => (r.id === id ? { ...r, status } : r)) }));
+      },
 
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),
@@ -379,14 +401,17 @@ export const useAppStore = create<AppState>()(
         return true;
       },
 
-      watchAd: (adId, points, title) => {
+      watchAd: async (adId, points, title) => {
         const state = get();
-        if (state.user?.role !== 'job_seeker') return;
+        if (state.user?.role !== 'job_seeker') return false;
+        if (state.user.authId) return changeWallet({ kind: 'ad', ad: adId });
         const updates = rewardAd(state, adId, points, title);
         if (updates) set(updates);
+        return !!updates;
       },
 
-      topUpBalance: (amount, method) => {
+      topUpBalance: async (amount, method, _description, token) => {
+        if (get().user?.authId) return changeWallet({ kind: 'topup', amount, method }, token);
         const state = get();
         if (!state.walletOwner || !validTopUp(amount, method, state.balance)) return false;
         const updates = recordEntry(state, { amount, kind: 'credit', method, description: 'Isi saldo' });
@@ -396,7 +421,8 @@ export const useAppStore = create<AppState>()(
         return true;
       },
 
-      withdrawBalance: (amount, targetAccount) => {
+      withdrawBalance: async (amount, targetAccount, _description, token) => {
+        if (get().user?.authId) return changeWallet({ kind: 'withdraw', amount, target: targetAccount }, token);
         const state = get();
         if (!state.walletOwner) return false;
         const updates = requestWithdrawal(state, amount, targetAccount);
@@ -406,7 +432,8 @@ export const useAppStore = create<AppState>()(
         return true;
       },
 
-      reviewWithdrawal: (id, approve, reason) => {
+      reviewWithdrawal: async (id, approve, reason) => {
+        if (get().user?.authId) return changeWallet({ target: id, approve, reason_text: reason ?? null });
         const state = get();
         if (state.user?.role !== 'admin') return false;
         const wallets = resolveWithdrawal(state.wallets, id, approve, reason);
@@ -446,6 +473,8 @@ export async function openAccount(profile: AppUser, details: ProfilePatch) {
   useAppStore.persist.setOptions({ name });
   useAppStore.setState({
     ...state, user, ...wallet, catalog, applicantKey: profile.authId,
+    reports: [], dashboard: undefined, moderationFailed: false,
+    walletSync: 'loading', balance: 0, transactions: [], boostedEntries: [], watchedAdIds: [], withdrawalRequests: [],
     chatSync: 'loading',
     inboxes: { [wallet.walletOwner]: (state.inboxes[wallet.walletOwner] ?? []).filter(t => /^[a-f0-9-]{36}$/.test(t.id)) },
     projectSync: 'loading', projects: [], projectPosts: [],
@@ -455,6 +484,91 @@ export async function openAccount(profile: AppUser, details: ProfilePatch) {
     skills: remote.skills, location: remote.location ?? state.location, portfolios: remote.portfolios,
     gpsLoading: false, lastActiveTabName: null,
   }, true);
+}
+
+export interface ModerationItem {
+  id: string; title: string; company: string; blocked: boolean; active: boolean; kind: 'job' | 'gig';
+}
+
+let moderationRevision = 0;
+export async function refreshModeration() {
+  const user = useAppStore.getState().user;
+  const account = user?.authId;
+  if (!account) return;
+  const request = ++moderationRevision;
+  try {
+    const client = await clientFor(account);
+    const { data, error } = await client.from('content_reports').select('*').order('created', { ascending: false });
+    if (error) throw error;
+    const stats = user.role === 'admin' ? await client.rpc('moderation_dashboard') : undefined;
+    if (stats?.error) throw stats.error;
+    if (request !== moderationRevision || account !== useAppStore.getState().user?.authId) return;
+    useAppStore.setState({ moderationFailed: false, dashboard: stats?.data, reports: data.map(row => ({
+      id: row.id, targetKind: row.kind, targetId: row.target, targetTitle: row.title, reason: row.reason,
+      description: row.description, status: row.status, date: new Date(row.created).toLocaleDateString('id-ID'),
+    })) });
+  } catch {
+    if (request === moderationRevision && account === useAppStore.getState().user?.authId) useAppStore.setState({ moderationFailed: true });
+  }
+}
+
+export async function moderate(kind: string, target: string, block: boolean, report?: string) {
+  const user = useAppStore.getState().user;
+  if (!user?.authId || user.role !== 'admin') return false;
+  try {
+    const client = await clientFor(user.authId);
+    const { error } = await client.rpc('moderate_content', { category: kind, subject: target,
+      block_content: block, report_id: report ?? null });
+    return !error;
+  } catch {
+    return false;
+  } finally {
+    await Promise.all([refreshModeration(),refreshRecruitment(),refreshTasks()]);
+  }
+}
+
+let walletRevision = 0;
+export async function refreshWallet() {
+  const account = useAppStore.getState().user?.authId;
+  if (!account) return;
+  const request = ++walletRevision;
+  try {
+    const client = await clientFor(account);
+    const entries: LedgerRow[] = [];
+    for (;;) {
+      const { data, error } = await client.from('sim_entries').select('*').order('created').order('id')
+        .range(entries.length, entries.length + 199);
+      if (error) throw error;
+      entries.push(...data);
+      if (data.length < 200) break;
+    }
+    const { data, error } = await client.from('job_boosts').select('*');
+    if (error) throw error;
+    const state = useAppStore.getState();
+    if (request !== walletRevision || account !== state.user?.authId) return;
+    useAppStore.setState({
+      ...ledgerSnapshot(entries, account, state.user.role === 'admin'), walletSync: 'ready',
+      boostedEntries: data.map(row => ({ jobId: row.job_id, reach: row.reach, expiresAt: Date.parse(row.expires) })),
+    });
+  } catch {
+    if (request === walletRevision && account === useAppStore.getState().user?.authId) useAppStore.setState({ walletSync: 'failed' });
+  }
+}
+
+async function changeWallet(action: Record<string, unknown>, token = Date.now() + '-' + Math.random().toString(36).slice(2)): Promise<boolean> {
+  const account = useAppStore.getState().user?.authId;
+  if (!account) return false;
+  try {
+    const client = await clientFor(account);
+    const { error } = action.kind ? await client.rpc('simulate_wallet', { token, action })
+      : await client.rpc('resolve_sim_withdrawal', action);
+    if (error) throw error;
+    return useAppStore.getState().user?.authId === account;
+  } catch {
+    return false;
+  } finally {
+    if (useAppStore.getState().user?.authId === account) await refreshWallet();
+  }
 }
 
 let projectRevision = 0;

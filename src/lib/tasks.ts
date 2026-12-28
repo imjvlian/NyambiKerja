@@ -3,13 +3,12 @@ import type { TaskData } from '@/utils/taskSync';
 
 export async function fetchTasks(account: string): Promise<TaskData> {
   const client = await clientFor(account);
-  const [tasks, claims, payments] = await Promise.all([
+  const [tasks, claims] = await Promise.all([
     client.rpc('task_feed'),
     client.from('task_claims').select('*').order('started', { ascending: false }),
-    client.from('task_payments').select('*').order('paid_at', { ascending: false }),
   ]);
-  if (tasks.error || claims.error || payments.error) throw Error('Task refresh failed');
-  return { tasks: tasks.data, claims: claims.data, payments: payments.data };
+  if (tasks.error || claims.error) throw Error('Task refresh failed');
+  return { tasks: tasks.data, claims: claims.data, payments: [] };
 }
 
 export type TaskOperation = 'post_task' | 'toggle_task' | 'claim_task' | 'submit_proof' | 'review_proof';

@@ -15,10 +15,11 @@ interface Props {
   visible: boolean;
   targetTitle: string;
   onClose: () => void;
-  onSubmit: (reason: string, description: string) => void;
+  onSubmit: (reason: string, description: string) => Promise<boolean>;
 }
 
 export function ReportModal({ visible, targetTitle, onClose, onSubmit }: Props) {
+  const [busy, setBusy] = useState(false);
   const [reason, setReason] = useState(REASONS[0]);
   const [description, setDescription] = useState('');
 
@@ -69,9 +70,12 @@ export function ReportModal({ visible, targetTitle, onClose, onSubmit }: Props) 
               title="Kirim Laporan"
               variant="danger"
               className="flex-1"
-              onPress={() => {
-                onSubmit(reason, description.trim());
-                close();
+              disabled={busy}
+              onPress={async () => {
+                setBusy(true);
+                try {
+                  if (await onSubmit(reason, description.trim())) close();
+                } finally { setBusy(false); }
               }}
             />
           </View>

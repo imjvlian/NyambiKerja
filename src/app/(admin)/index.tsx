@@ -47,9 +47,14 @@ function MenuCard({
 
 export default function AdminHome() {
   const router = useRouter();
-  const pending = useAppStore(s => withdrawalQueue(s.wallets).filter(item => item.status === 'pending').length);
+  const pending = useAppStore(s => (s.withdrawalRequests ?? withdrawalQueue(s.wallets)).filter(item => item.status === 'pending').length);
   const user = useAppStore((s) => s.user);
   const theme = useAppStore((s) => s.theme);
+  const dashboard = useAppStore(s => s.dashboard);
+  const stats = !user?.authId ? STATS : STATS.map((item,index) => ({ ...item, value: [
+    dashboard?.accounts.toString(), dashboard?.items.filter(row => row.kind === 'job' && row.active).length.toString(),
+    String(pending), dashboard ? formatRupiah(dashboard.boosts) : undefined,
+  ][index] ?? '—' }));
   const boostedEntries = useBoosts();
   const boostedJobs = useJobs().filter((j) => boostedEntries.some((e) => e.jobId === j.id));
 
@@ -61,7 +66,7 @@ export default function AdminHome() {
       </Text>
 
       <View className="mt-5 flex-row flex-wrap gap-3">
-        {STATS.map((s) => (
+        {stats.map((s) => (
           <Card key={s.label} className="w-[48%] flex-1 items-center py-5">
             <View className="mb-2 h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
               <Ionicons name={s.icon} size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
@@ -74,9 +79,9 @@ export default function AdminHome() {
 
       <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Kontrol Operasional</Text>
       <View className="gap-3">
-        <MenuCard icon="shield-checkmark-outline" title="Moderasi Konten" hint="Aktifkan atau nonaktifkan lowongan dan tangani laporan" onPress={() => router.push('/(admin)/moderation')} />
+        <MenuCard icon="shield-checkmark-outline" title="Moderasi Konten" hint="Tinjau laporan serta blokir lowongan atau tugas" onPress={() => router.push('/(admin)/moderation')} />
         <MenuCard icon="cash-outline" title="Persetujuan Penarikan" hint="Setujui atau tolak pengajuan penarikan saldo" onPress={() => router.push('/(admin)/withdrawals')} />
-        <MenuCard icon="settings-outline" title="Pengaturan Aplikasi" hint="Komisi, harga boost, pendaftaran, dan pengumuman" onPress={() => router.push('/(admin)/settings')} />
+        <MenuCard icon="settings-outline" title="Pengaturan Aplikasi" hint="Simulasi pengaturan lokal" onPress={() => router.push('/(admin)/settings')} />
       </View>
 
       <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Lowongan Ter-Boost</Text>

@@ -37,8 +37,8 @@ function WithdrawalCard({ item }: { item: Withdrawal }) {
         {
           text: approve ? 'Setujui' : 'Tolak',
           style: approve ? 'default' : 'destructive',
-          onPress: () => {
-            if (!review(item.id, approve, approve ? undefined : reason)) {
+          onPress: async () => {
+            if (!await review(item.id, approve, approve ? undefined : reason)) {
               Alert.alert('Pengajuan tidak dapat diproses', 'Periksa kembali status pengajuan.');
             }
           },
@@ -94,7 +94,8 @@ function WithdrawalCard({ item }: { item: Withdrawal }) {
 
 export default function WithdrawalsScreen() {
   const wallets = useAppStore(s => s.wallets);
-  const withdrawals = withdrawalQueue(wallets);
+  const remote = useAppStore(s => s.user?.authId ? s.withdrawalRequests : undefined);
+  const withdrawals = remote ?? withdrawalQueue(wallets);
   return <WithdrawalList withdrawals={withdrawals} />;
 }
 
@@ -118,7 +119,7 @@ function WithdrawalList({ withdrawals }: { withdrawals: Withdrawal[] }) {
             <Text className="text-2xl font-black tabular-nums text-primary">
               {formatRupiah(pending.reduce((sum, item) => sum + item.amount, 0))}
             </Text>
-            <Text className="mt-1 text-sm text-slate-300">Simulasi di perangkat ini. Tidak ada transfer dana.</Text>
+            <Text className="mt-1 text-sm text-slate-300">Simulasi penarikan. Tidak ada transfer dana.</Text>
           </View>
           <View className="flex-row gap-2">
             {filters.map(label => (

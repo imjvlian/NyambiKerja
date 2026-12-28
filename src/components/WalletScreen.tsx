@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
-import { useAppStore } from '@/store/useAppStore';
+import { refreshWallet, useAppStore } from '@/store/useAppStore';
 import type { WalletTransaction } from '@/types';
 import { formatRupiah } from '@/utils/format';
 import { walletFilters, walletHistory, walletLabels, walletTotals, type WalletFilter } from '@/utils/walletHistory';
@@ -75,6 +75,7 @@ function TransactionRow({ item, hidden }: { item: WalletTransaction; hidden: boo
 
 export default function WalletScreen() {
   const employer = useAppStore(s => s.user?.role === 'employer');
+  const sync = useAppStore(s => s.user?.authId && s.walletSync);
   const balance = useAppStore(s => s.balance);
   const transactions = useAppStore(s => s.transactions);
   const [modal, setModal] = useState<'topup' | 'withdraw'>();
@@ -97,6 +98,8 @@ export default function WalletScreen() {
         ListHeaderComponent={(
           <View>
             <ScreenHeading title={employer ? 'Dompet perusahaan' : 'Dompet saya'} />
+            {sync === 'failed' && <Pressable accessibilityRole="button" onPress={() => void refreshWallet()}
+              className="min-h-11 justify-center"><Text className="font-bold text-lime-800 dark:text-primary">Saldo belum diperbarui. Ketuk untuk coba lagi.</Text></Pressable>}
             <View className="mt-2 rounded-3xl border border-slate-800 bg-slate-900 p-4">
               <View className="flex-row items-center justify-between">
                 <Text className="font-semibold text-slate-300">Saldo tersedia</Text>
@@ -104,7 +107,7 @@ export default function WalletScreen() {
               </View>
               <View className="mb-3 mt-1 flex-row items-center gap-2">
                 <Text numberOfLines={1} adjustsFontSizeToFit className="flex-1 text-3xl font-black tabular-nums text-white">
-                  {money(balance)}
+                  {sync === 'loading' ? 'Memuat…' : money(balance)}
                 </Text>
                 <Pressable accessibilityRole="button" accessibilityLabel={hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
                   onPress={() => setHidden(!hidden)} className="h-11 w-11 items-center justify-center rounded-full bg-slate-800">
@@ -130,11 +133,11 @@ export default function WalletScreen() {
               )}
             </View>
             <View className="mt-3 flex-row gap-3">
-              <Button title="Isi saldo" className="flex-1" onPress={() => setModal('topup')} />
-              <Button title="Tarik saldo" variant="outline" className="flex-1" onPress={() => setModal('withdraw')} />
+              <Button title="Isi saldo" disabled={!!sync && sync !== 'ready'} className="flex-1" onPress={() => setModal('topup')} />
+              <Button title="Tarik saldo" disabled={!!sync && sync !== 'ready'} variant="outline" className="flex-1" onPress={() => setModal('withdraw')} />
             </View>
             <Text className="mt-2 text-center text-xs text-slate-600 dark:text-slate-400">
-              Transaksi lokal tanpa perpindahan uang nyata.
+              Transaksi simulasi tanpa perpindahan uang nyata.
             </Text>
             {employer && (
               <Button title="Verifikasi bukti tugas" variant="outline" className="mt-3"

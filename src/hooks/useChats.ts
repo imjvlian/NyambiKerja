@@ -5,7 +5,7 @@ import { getSupabase } from '@/lib/supabase';
 import { sendLocalNotification } from '@/utils/notifications';
 import { useCallback, useEffect } from 'react';
 import { CONVERSATIONS, EMPLOYER_CONVERSATIONS } from '@/data/mock';
-import { refreshProjects, refreshRecruitment, refreshTasks, useAppStore } from '@/store/useAppStore';
+import { refreshModeration, refreshWallet, refreshProjects, refreshRecruitment, refreshTasks, useAppStore } from '@/store/useAppStore';
 import { initialThreads, startThread, type Topic, updateInbox, type ChatAction, type Thread } from '@/utils/chats';
 import { ownerKey } from '@/utils/projects';
 
@@ -66,10 +66,13 @@ export function useChatReplies() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions' }, () => void refreshRecruitment())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'freelance_projects' }, () => void refreshProjects())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'task_claims' }, () => void refreshTasks())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sim_entries' }, () => void refreshWallet())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'job_boosts' }, () => void refreshWallet())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'content_reports' }, () => void refreshModeration())
       .subscribe(status => {
         if (status === 'SUBSCRIBED') {
           reload();
-          void refreshProjects(); void refreshRecruitment(); void refreshTasks();
+          void refreshProjects(); void refreshRecruitment(); void refreshTasks(); void refreshWallet();
         }
       });
     void refreshInbox();

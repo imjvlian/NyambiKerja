@@ -276,9 +276,13 @@ export default function GigDetailScreen() {
         visible={reportVisible}
         targetTitle={`tugas "${gig.title}"`}
         onClose={() => setReportVisible(false)}
-        onSubmit={(reason, description) => {
-          addReport({ targetKind: 'gig', targetId: gig.id, targetTitle: gig.title, reason, description });
+        onSubmit={async (reason, description) => {
+          if (!await addReport({ targetKind: 'gig', targetId: gig.id, targetTitle: gig.title, reason, description })) {
+            Alert.alert('Laporan belum dikirim', 'Periksa koneksi dan pastikan tidak ada laporan yang sama menunggu tinjauan.');
+            return false;
+          }
           Alert.alert('Laporan Terkirim', 'Terima kasih atas laporan Anda. Tim moderasi akan meninjau tugas ini.');
+          return true;
         }}
       />
     </ScrollView>

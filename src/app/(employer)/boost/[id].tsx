@@ -46,8 +46,8 @@ export default function BoostScreen() {
       'Durasi tetap berjalan jika lowongan dijeda.',
     ].join('\n'), [
       { text: 'Batal', style: 'cancel' },
-      { text: 'Aktifkan', onPress: () => {
-        if (!boostJob(job.id, area, selected.id)) {
+      { text: 'Aktifkan', onPress: async () => {
+        if (!await boostJob(job.id, area, selected.id)) {
           Alert.alert('Boost gagal', 'Periksa saldo, status lowongan dan sisa waktu sebelum batas lamaran.');
         }
       } },

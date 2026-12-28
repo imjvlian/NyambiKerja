@@ -15,23 +15,21 @@ export function AdTaskCard({ ad }: { ad: AdTask }) {
 
   useEffect(() => {
     if (!watching) return;
+    let elapsed = 0;
     const timer = setInterval(() => {
-      setProgress((p) => {
-        const next = p + 20;
-        if (next >= 100) {
-          clearInterval(timer);
-          watchAd(ad.id, ad.points, ad.title);
-          Alert.alert('Berhasil', `Imbalan dinamis sebesar ${ad.points} poin telah masuk ke saldo Anda.`);
-          setWatching(false);
-          return 0;
-        }
-        return next;
+      elapsed += 20;
+      setProgress(elapsed);
+      if (elapsed < 100) return;
+      clearInterval(timer);
+      void watchAd(ad.id, ad.points, ad.title).then(ok => {
+        if (ok) Alert.alert('Berhasil', `Imbalan simulasi sebesar ${ad.points} poin tercatat.`);
+        else Alert.alert('Imbalan belum terkonfirmasi', 'Periksa koneksi dan riwayat saldo.');
+        setWatching(false);
+        setProgress(0);
       });
     }, 600);
     return () => clearInterval(timer);
-    // watchAd adalah aksi store zustand yang stabil.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watching]);
+  }, [watching, watchAd, ad.id, ad.points, ad.title]);
 
   return (
     <Card>

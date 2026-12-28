@@ -2,7 +2,7 @@
 
 ## Keputusan dan status integrasi
 
-Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Sesi demo lama yang aktif dipertahankan sampai pengguna keluar. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan rekrutmen memakai Supabase. Transaksi masih memakai simulasi perangkat. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
+Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Sesi demo lama yang aktif dipertahankan sampai pengguna keluar. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan rekrutmen memakai Supabase. Transaksi akun terhubung memakai saldo simulasi di Supabase. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
 ## Koneksi 08.2
 
@@ -27,7 +27,7 @@ Proyek dev memakai konfirmasi email. Panjang OTP email sudah diubah dari 8 menja
 | Confirm signup | Konfirmasi akun Nyambi Kerja | [confirmation.html](supabase/templates/confirmation.html) |
 | Reset password | Atur ulang kata sandi Nyambi Kerja | [recovery.html](supabase/templates/recovery.html) |
 
-Salin HTML mentah setiap file ke Body, pertahankan `{{ .Token }}` dan simpan masing-masing. Jangan membagikan kode email. Pemilik mengonfirmasi domain dan integrasi Brevo. Pratinjau konfigurasi Supabase dev memperlihatkan host SMTP Brevo. Satu permintaan OTP tanpa kata sandi untuk akun uji pencari kerja diterima Supabase dengan izin pemilik. Akun belum terverifikasi saat pengecekan. Izin tersebut sudah digunakan.
+Salin HTML mentah setiap file ke Body, pertahankan `{{ .Token }}` dan simpan masing-masing. Jangan membagikan kode email. Pemilik mengonfirmasi domain dan integrasi Brevo. Pratinjau konfigurasi Supabase dev memperlihatkan host SMTP Brevo. Satu permintaan OTP tanpa kata sandi untuk akun uji pencari kerja diterima Supabase dengan izin pemilik. Pemilik menerima email berisi tepat enam digit. Akun belum terverifikasi saat pengecekan. Izin tersebut sudah digunakan.
 
 Panduan [templat proyek terkelola](https://supabase.com/docs/guides/auth/auth-email-templates), [konfigurasi lokal](https://supabase.com/docs/guides/local-development/customizing-email-templates) dan [batas SMTP bawaan](https://supabase.com/docs/guides/auth/auth-smtp).
 
@@ -69,13 +69,13 @@ Jalankan supabase/tests/recruitment.sql dalam transaksi rollback. Empat identita
 
 ## Backend tugas 08.6a
 
-Migrasi 20261228232500 mengunci tugas saat klaim dan pengiriman bukti. Kuota menghitung klaim yang masih berlaku, bukti terkirim dan keputusan terverifikasi. Hanya perusahaan pemilik dapat menyetujui. task_payments mencatat pembayaran simulasi sekali per klaim. Batas sementara per perusahaan mengikuti saldo awal simulasi Rp12.500.000. Satukan pengisian, penarikan dan pengeluaran lain dalam ledger pada 08.8. Jangan gunakan untuk uang nyata.
+Migrasi 20261228232500 mengunci tugas saat klaim dan pengiriman bukti. Kuota menghitung klaim yang masih berlaku, bukti terkirim dan keputusan terverifikasi. Hanya perusahaan pemilik dapat menyetujui. task_payments mencatat pembayaran simulasi sekali per klaim. Saldo tersedia mengikuti sim_entries sejak 08.8. Jangan gunakan untuk uang nyata.
 
 nyambi-images melayani pratinjau dengan x-action preview, x-purpose proof dan x-image-id. Gambar authenticated hanya dibaca untuk klaim submitted oleh pekerja atau perusahaan yang terkait. Tautan pengiriman tetap di server. Uji SQL di supabase/tests/tasks.sql memakai data sintetis dengan rollback. Uji paralel nyata, pengiriman Cloudinary dan pembersihan bukti tanpa relasi masih diperlukan.
 
 ## Aplikasi tugas 08.6b
 
-Akun Supabase memuat task_feed, task_claims dan task_payments. Sisa kuota mengikuti server. Kode tugas di src/lib/tasks.ts dan src/utils/taskSync.ts memisahkan simulasi perangkat serta mencocokkan ID pembayaran. Pratinjau bukti hanya diminta ketika dibuka. Belum diuji dengan aset nyata. Waspadai batas baris API saat volume tugas bertambah. Saldo perangkat untuk operasi lain dapat berbeda dari batas server hingga 08.8.
+Akun Supabase memuat task_feed dan task_claims. Sisa kuota mengikuti server. Kode tugas di src/lib/tasks.ts dan src/utils/taskSync.ts memisahkan simulasi perangkat serta mencocokkan ID pembayaran. Pratinjau bukti hanya diminta ketika dibuka. Belum diuji dengan aset nyata. Waspadai batas baris API saat volume tugas bertambah. Imbalan tugas masuk ke sim_entries melalui trigger saat pembayaran disetujui.
 
 Untuk pengujian lintas akun perlu identitas uji pekerja dan perusahaan yang berbeda. SMTP Brevo dikelola lewat Dashboard. Jangan menyimpan kredensial SMTP di aplikasi atau repositori.
 
@@ -90,6 +90,19 @@ Tes rollback supabase/tests/freelance.sql meliputi tiga identitas. Verifikasi pe
 Migrasi 20261229000000 menambahkan percakapan per lowongan dan pasangan akun atau per proyek. send_chat mengurutkan pesan dan mencegah duplikasi per ID operasi. read_chat membatasi tanda baca ke nomor pesan yang sudah ada. RLS membatasi data percakapan ke kedua peserta dan notice_reads ke pemilik. Supabase Realtime memberi sinyal perubahan percakapan, lamaran, proyek, klaim dan status baca. Aplikasi memuat ulang saat tersambung dan setiap menit selama aktif. Draf tetap lokal. Pembaruan berfungsi dalam aplikasi, pengiriman push saat aplikasi ditutup belum diuji. Saat jumlah pesan tumbuh, ganti pemuatan ulang riwayat penuh dengan sinkronisasi bertahap.
 
 Tes transaksi supabase/tests/conversations.sql memakai tiga pengguna sintetis dan rollback. Uji perangkat kedua dan sambung ulang jaringan masih diperlukan.
+
+## Dompet, boost dan moderasi 08.8
+
+Migrasi 20261229001500 menyatukan saldo simulasi, pembayaran tugas, iklan, pengisian, penarikan, pengembalian dan boost. Saldo awal simulasi mengikuti nominal demo Rp65.000 untuk pekerja dan Rp12.500.000 untuk perusahaan. Server menetapkan harga dan masa boost. Operasi ulang memakai token yang sama, imbalan iklan diberikan sekali per ID. Penarikan hanya menerima tujuan tersamarkan dengan empat digit. Tidak ada uang nyata atau integrasi pembayaran.
+
+Migrasi 20261229002500 membatasi tinjauan laporan dan pemblokiran ke peran admin pada public.profiles. Membuka blokir tetap memerlukan pemilik menerbitkan ulang konten. Tidak ada promosi admin otomatis. Pengaturan tarif dan pengumuman masih pratinjau lokal. Gunakan supabase/tests/sim_wallet.sql dan moderation.sql di dev untuk memeriksa otorisasi dan rollback.
+
+## Pengujian 08.9
+
+- Brevo mengirim email pendaftaran dengan enam digit menurut pemilik. Permintaan dilakukan tanpa kata sandi. Penerimaan kode belum menyelesaikan verifikasi Supabase. Jangan minta OTP atau kata sandi di chat.
+- Siapkan dua akun uji berbeda melalui aplikasi, satu pencari kerja dan satu perusahaan. Pemilik memasukkan kode langsung di aplikasi. Hindari akun pribadi. Setelah keluar dari demo, masuk kembali membutuhkan akun Supabase.
+- Gunakan gambar dan dokumen sintetis untuk menguji unggahan, akses privat, sinkronisasi chat, sambung ulang, notifikasi dan pergantian akun. Jangan mengirim lamaran sungguhan atau melakukan transaksi nyata.
+- Uji admin dengan akun khusus yang disetujui pemilik. Jangan mengubah peran akun aktif tanpa instruksi eksplisit.
 
 ## Peta migrasi dan kriteria penerimaan
 
