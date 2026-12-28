@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { ProfileHistory } from '@/components/ProfileHistory';
 import { ProfileCertificates } from '@/components/ProfileCertificates';
 import { ProfileResume } from '@/components/ProfileResume';
+import { WorkAvailability } from '@/components/WorkAvailability';
 import { JOB_TYPE_LABELS } from '@/data/mock';
 import { readSkills } from '@/utils/skills';
 import { formatRupiah } from '@/utils/format';
@@ -101,8 +102,9 @@ export default function ProfileScreen() {
         </View>
       </View>
 
+      <WorkAvailability />
       <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
-        onPress={() => setExpanded(!expanded)} className="mt-4 py-1">
+        onPress={() => setExpanded(!expanded)} className="mt-1 py-1">
         <View className="flex-row items-center justify-between">
           <Text className="font-semibold text-slate-800 dark:text-slate-100">Kelengkapan profil</Text>
           <Text className="font-black text-lime-800 dark:text-primary">{percent}%</Text>

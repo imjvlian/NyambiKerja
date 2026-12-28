@@ -2,6 +2,13 @@ import type { Skill } from '../utils/skills';
 
 export type UserRole = 'job_seeker' | 'employer' | 'admin';
 
+export const availabilityLabels = {
+  ready: 'Siap bekerja',
+  open: 'Terbuka untuk tawaran',
+  unavailable: 'Tidak tersedia',
+} as const;
+export type Availability = keyof typeof availabilityLabels;
+
 export interface Resume {
   name: string;
   size: number;
@@ -29,6 +36,7 @@ export interface AppUser {
   resume?: Resume;
   skillRatings?: Skill[];
   jobPreferences?: JobPreferences;
+  availability?: Availability;
   experience?: { jabatan: string; perusahaan: string; tahun: string; selesai?: string; aktif?: boolean }[];
   education?: { sekolah: string; jurusan: string; lulus: string; mulai?: string; aktif?: boolean }[];
 }
