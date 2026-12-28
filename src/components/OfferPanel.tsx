@@ -25,8 +25,8 @@ export function OfferPanel({ item, employer }: { item: Submission; employer: boo
     if (error) return Alert.alert('Periksa penawaran', error);
     Alert.alert('Kirim penawaran?', item.name + ' · ' + formatRupiah(draft.salary) + '/bulan · ' + draft.startDate, [
       { text: 'Batal', style: 'cancel' },
-      { text: 'Kirim', onPress: () => {
-        if (!change(item.id, { type: 'offered', offer: draft })) Alert.alert('Penawaran belum terkirim. Periksa status lamaran.');
+      { text: 'Kirim', onPress: async () => {
+        if (!await change(item.id, { type: 'offered', offer: draft })) Alert.alert('Penawaran belum terkirim. Periksa status lamaran.');
       } },
     ]);
   }
@@ -35,8 +35,8 @@ export function OfferPanel({ item, employer }: { item: Submission; employer: boo
     const accept = type === 'hired';
     Alert.alert(accept ? 'Terima penawaran?' : 'Tolak penawaran?', item.title + ' · ' + item.company + '\nKeputusan ini akan mengakhiri proses seleksi.', [
       { text: 'Batal', style: 'cancel' },
-      { text: accept ? 'Terima' : 'Tolak', style: accept ? 'default' : 'destructive', onPress: () => {
-        if (!change(item.id, { type })) Alert.alert('Status lamaran sudah berubah.');
+      { text: accept ? 'Terima' : 'Tolak', style: accept ? 'default' : 'destructive', onPress: async () => {
+        if (!await change(item.id, { type })) Alert.alert('Status lamaran sudah berubah.');
       } },
     ]);
   }

@@ -1,3 +1,4 @@
+import { previewApplication } from '@/lib/recruitment';
 import { ChatLink } from '@/components/ChatLink';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
@@ -16,8 +17,10 @@ export function SubmissionCard({ item }: { item: Submission }) {
   const change = useAppStore(s => s.changeSubmission);
   const stage = stageOf(item);
   const redacted = employer && stage === 'withdrawn';
-  function toggle() {
-    if (employer && !expanded && stage === 'submitted') change(item.id, { type: 'viewed' });
+  async function toggle() {
+    if (employer && !expanded && stage === 'submitted' && !await change(item.id, { type: 'viewed' })) {
+      return Alert.alert('Lamaran belum dapat dibuka. Periksa koneksi dan coba lagi.');
+    }
     setExpanded(!expanded);
   }
   return (
@@ -55,7 +58,11 @@ export function SubmissionCard({ item }: { item: Submission }) {
           {!!item.letter && <Text className="text-sm leading-5 text-slate-700 dark:text-slate-200">{item.letter}</Text>}
           {!!item.attachment && <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
             onPress={async () => {
-              try { await new File(Paths.document, item.id + '.pdf').preview(); }
+              try {
+                const account = useAppStore.getState().user?.authId;
+                if (account) await previewApplication(account, item);
+                else await new File(Paths.document, item.id + '.pdf').preview();
+              }
               catch { Alert.alert('Lampiran tidak dapat dibuka.'); }
             }}>
             <Text className="font-bold text-lime-800 dark:text-primary">Buka {item.attachment}</Text>
@@ -71,8 +78,8 @@ export function SubmissionCard({ item }: { item: Submission }) {
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
               onPress={() => Alert.alert('Tarik lamaran?', 'Lamaran akan masuk ke Selesai. Anda tidak bisa melamar ulang untuk posisi ini.', [
                 { text: 'Batal', style: 'cancel' },
-                { text: 'Tarik lamaran', style: 'destructive', onPress: () => {
-                  if (!change(item.id, { type: 'withdrawn' })) Alert.alert('Status sudah berubah.');
+                { text: 'Tarik lamaran', style: 'destructive', onPress: async () => {
+                  if (!await change(item.id, { type: 'withdrawn' })) Alert.alert('Status sudah berubah.');
                 } },
               ])}>
               <Text className="font-semibold text-red-600 dark:text-red-400">Tarik lamaran</Text>
@@ -81,7 +88,7 @@ export function SubmissionCard({ item }: { item: Submission }) {
           {employer && !isClosed(item) && !item.offer && stage !== 'submitted' && (
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
               onPress={() => Alert.alert('Tolak lamaran?', item.name, [
-                { text: 'Batal' }, { text: 'Tolak', style: 'destructive', onPress: () => { change(item.id, { type: 'rejected' }); } },
+                { text: 'Batal' }, { text: 'Tolak', style: 'destructive', onPress: async () => { if (!await change(item.id, { type: 'rejected' })) Alert.alert('Status belum berubah.'); } },
               ])}>
               <Text className="font-semibold text-red-600 dark:text-red-400">Tolak lamaran</Text>
             </Pressable>

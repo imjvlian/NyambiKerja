@@ -18,8 +18,8 @@ export function InterviewPanel({ item, employer }: { item: Submission; employer:
   const meeting = item.interview;
   if (stage === 'submitted' || (!employer && !meeting)) return null;
 
-  function send(action: RecruitmentAction) {
-    if (!change(item.id, action)) return Alert.alert('Periksa kembali status dan jadwal wawancara.');
+  async function send(action: RecruitmentAction) {
+    if (!await change(item.id, action)) return Alert.alert('Periksa kembali status dan jadwal wawancara.');
     setEditing(false);
   }
   function invite() {

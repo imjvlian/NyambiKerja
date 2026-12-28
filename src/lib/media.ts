@@ -8,7 +8,7 @@ import type { Resume } from '@/types';
 
 type Purpose = 'logo' | 'avatar' | 'portfolio' | 'proof';
 
-async function clientFor(owner: string) {
+export async function clientFor(owner: string) {
   const client = getSupabase();
   const { data, error } = await client.auth.getSession();
   if (error || !owner || data.session?.user.id !== owner) throw Error('Session changed');

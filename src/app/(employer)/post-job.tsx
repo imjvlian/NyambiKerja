@@ -54,7 +54,7 @@ function Editor({ previous, draft, companyName, publishJob, saveDraft }: Props) 
     setPreview(result.job);
   }
 
-  function publish() {
+  async function publish() {
     if (submitted.current) return;
     const result = prepareJob(form, previous);
     if ('error' in result) {
@@ -62,7 +62,7 @@ function Editor({ previous, draft, companyName, publishJob, saveDraft }: Props) 
       return Alert.alert('Periksa lowongan', result.error);
     }
     submitted.current = true;
-    if (!publishJob(result.job)) {
+    if (!await publishJob(result.job)) {
       submitted.current = false;
       return Alert.alert('Lowongan belum tersimpan', 'Periksa data lowongan dan coba lagi.');
     }
@@ -90,7 +90,7 @@ function Editor({ previous, draft, companyName, publishJob, saveDraft }: Props) 
           {!!preview.benefits.length && <Text className={heading}>Fasilitas</Text>}
           {preview.benefits.map(item => <Text key={'b-' + item} className={body}>• {item}</Text>)}
         </Card>
-        <Text className={body}>Simulasi lokal. Hanya lowongan aktif yang tampil di pencarian perangkat ini.</Text>
+        <Text className={body}>Hanya lowongan aktif yang tampil di pencarian hingga batas lamaran.</Text>
         <Button title={previous ? 'Simpan perubahan' : 'Terbitkan lowongan'} onPress={publish} />
         <Button title="Kembali ke formulir" variant="outline" onPress={() => setPreview(undefined)} />
       </ScrollView>

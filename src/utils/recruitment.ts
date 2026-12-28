@@ -65,6 +65,7 @@ export interface Submission {
   letter: string;
   submittedAt: number;
   attachment?: string;
+  cvPath?: string;
 }
 
 export function timeline(item: Submission): StageEvent[] {

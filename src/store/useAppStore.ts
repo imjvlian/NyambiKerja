@@ -1,3 +1,5 @@
+import { advanceRemote, loadRecruitment, submitRemote } from '@/lib/recruitment';
+import { listing, submission } from '@/utils/recruitmentSync';
 import { readDetails, type ProfilePatch } from '@/utils/profileData';
 import { ensureResume } from '@/lib/media';
 import { buyBoost, type BoostEntry } from '@/utils/boost';
@@ -42,8 +44,9 @@ interface AppState extends WalletSession {
   projects: Project[];
   saveProject: (next: Project, previous?: Project) => boolean;
   submissions: Submission[];
+  recruitmentSync?: 'loading' | 'ready' | 'failed';
   toggleReminder: (id: string) => Promise<boolean>;
-  changeSubmission: (id: string, action: RecruitmentAction) => boolean;
+  changeSubmission: (id: string, action: RecruitmentAction) => Promise<boolean>;
   applicantKey?: string;
   applications: Record<string, ApplicationStatus>;
   savedJobIds: string[];
@@ -208,10 +211,23 @@ export const useAppStore = create<AppState>()(
       applyJob: async (job, letter, attach) => {
         const { user, skills, appliedJobIds, applicantKey } = get();
         const jobId = job.id;
-        const available = () => publicJobs(get().catalog, JOBS, Date.now()).includes(job);
+        const available = () => publicJobs(get().catalog, user?.authId ? [] : JOBS, Date.now()).some(item => item.id === job.id);
         if (!available()) return 'Lowongan sudah berubah atau ditutup.';
         const error = applicationError(user, job, appliedJobIds.includes(jobId));
         if (error || !user) return error ?? 'Silakan masuk kembali.';
+        if (user.authId) {
+          if (attach && !user.resume) return 'CV belum tersedia.';
+          try {
+            const record = await submitRemote(user.authId, jobId, letter, attach ? user.resume : undefined);
+            if (get().user?.authId !== user.authId) return 'Sesi berubah.';
+            set(s => ({ appliedJobIds: [...new Set([...s.appliedJobIds, jobId])],
+              submissions: [record, ...s.submissions.filter(x => x.id !== record.id)] }));
+            return;
+          } catch {
+            void refreshRecruitment();
+            return 'Pengiriman belum terkonfirmasi. Periksa riwayat lamaran dan koneksi Anda.';
+          }
+        }
         const submittedAt = Date.now();
         const id = 'app-' + submittedAt + '-' + Math.random().toString(36).slice(2);
         const owner = applicantKey ?? user.email.trim().toLowerCase();
@@ -261,15 +277,24 @@ export const useAppStore = create<AppState>()(
         return true;
       },
 
-      changeSubmission: (id, action) => {
+      changeSubmission: async (id, action) => {
         const { user, submissions, applicantKey } = get();
         const item = submissions.find(x => x.id === id);
         if (!user || !item || (user.role === 'job_seeker' && item.owner !== applicantKey)) return false;
         if (user.role === 'employer' && !ownsJob(get().catalog, get().walletOwner, item.jobId)) return false;
-        const updated = advance(item, action, user.role, Date.now());
+        let updated = advance(item, action, user.role, Date.now());
         if (updated === item) return false;
+        if (user.authId) {
+          try {
+            updated = await advanceRemote(user.authId, item, action);
+            if (get().user?.authId !== user.authId) return false;
+          } catch {
+            void refreshRecruitment();
+            return false;
+          }
+        }
         if (item.reminderId) void cancelInterview(item.reminderId).catch(() => console.warn('Pengingat lama belum dibatalkan.'));
-        set({ submissions: submissions.map(x => x.id === id ? updated : x) });
+        set(s => ({ submissions: s.submissions.map(x => x.id === id ? updated : x) }));
         void sendLocalNotification('Perubahan lamaran', 'Lihat status terbaru di daftar lamaran.', {
           type: 'application_status_updated',
         });
@@ -404,15 +429,50 @@ export async function openAccount(profile: AppUser, details: ProfilePatch) {
   const user = { ...remote.profile, letterDrafts: cache?.user?.letterDrafts };
   const state = { ...initial, theme: useAppStore.getState().theme, ...cache };
   const wallet = switchWallet(state, user);
-  const catalog = { ...state.catalog, companies: { ...state.catalog.companies } };
+  const catalog = { ...state.catalog, listings: [], hidden: [], companies: { ...state.catalog.companies } };
   if (remote.company) catalog.companies[wallet.walletOwner] = remote.company;
   else delete catalog.companies[wallet.walletOwner];
   useAppStore.persist.setOptions({ name });
   useAppStore.setState({
     ...state, user, ...wallet, catalog, applicantKey: profile.authId,
+    recruitmentSync: 'loading', appliedJobIds: [],
+    submissions: (state.submissions ?? []).filter(item => item.owner === profile.authId && !!item.reminderId),
     skills: remote.skills, location: remote.location ?? state.location, portfolios: remote.portfolios,
     gpsLoading: false, lastActiveTabName: null,
   }, true);
+}
+
+let revision = 0;
+export async function refreshRecruitment() {
+  const start = useAppStore.getState();
+  const account = start.user?.authId;
+  if (!account) return;
+  const request = ++revision;
+  try {
+    const [jobs, rows] = await loadRecruitment(account);
+    const state = useAppStore.getState();
+    if (state.user?.authId !== account || request !== revision) return;
+    if (start.catalog.listings !== state.catalog.listings || start.submissions !== state.submissions) {
+      void refreshRecruitment();
+      return;
+    }
+    const previous = new Map(state.submissions.map(item => [item.id, item]));
+    const submissions = rows.map(row => submission(row, previous.get(row.id)));
+    const reminders = new Set(submissions.map(item => item.reminderId));
+    for (const item of previous.values()) {
+      if (item.reminderId && !reminders.has(item.reminderId)) void cancelInterview(item.reminderId).catch(() => undefined);
+    }
+    useAppStore.setState({
+      recruitmentSync: 'ready', submissions,
+      appliedJobIds: submissions.filter(item => item.owner === account).map(item => item.jobId),
+      catalog: { ...state.catalog, listings: jobs.map(row => listing(row, account, state.walletOwner)),
+        hidden: jobs.filter(row => !row.active).map(row => row.id) },
+    });
+  } catch {
+    if (request === revision && useAppStore.getState().user?.authId === account) {
+      useAppStore.setState({ recruitmentSync: 'failed' });
+    }
+  }
 }
 
 bindNotificationAccount(() => useAppStore.getState().user);

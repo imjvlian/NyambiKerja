@@ -1,3 +1,4 @@
+import { RecruitmentSync } from '@/components/RecruitmentSync';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -34,6 +35,7 @@ export default function ApplicationsScreen() {
   return (
     <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <ScreenHeading title="Lamaran saya" />
+      <RecruitmentSync />
       <View className="mt-2 gap-2">
         <Input placeholder="Cari posisi atau perusahaan" value={query} onChangeText={setQuery} />
         <View className="flex-row rounded-xl bg-slate-100 p-1 dark:bg-slate-900">
@@ -55,7 +57,7 @@ export default function ApplicationsScreen() {
             <Text className="text-center font-bold text-slate-900 dark:text-white">
               {query.trim() ? 'Lamaran tidak ditemukan' : tab === 'Jadwal' ? 'Belum ada wawancara mendatang' : tab === 'Semua' ? 'Belum ada lamaran' : 'Belum ada lamaran ' + tab.toLowerCase()}
             </Text>
-            <Text className="text-center text-sm text-slate-600 dark:text-slate-300">Riwayat dan status seleksi tersimpan di perangkat ini.</Text>
+            <Text className="text-center text-sm text-slate-600 dark:text-slate-300">Status seleksi akan muncul setelah Anda melamar.</Text>
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
               onPress={() => query ? setQuery('') : router.push('/(jobseeker)/lowongan')}>
               <Text className="font-bold text-lime-800 dark:text-primary">{query ? 'Hapus pencarian' : 'Cari lowongan'}</Text>

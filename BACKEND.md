@@ -2,7 +2,7 @@
 
 ## Keputusan dan status integrasi
 
-Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Sesi demo lama yang aktif dipertahankan sampai pengguna keluar. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan transaksi masih memakai data perangkat. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
+Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Sesi demo lama yang aktif dipertahankan sampai pengguna keluar. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan rekrutmen memakai Supabase. Transaksi masih memakai simulasi perangkat. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
 ## Koneksi 08.2
 
@@ -58,6 +58,14 @@ Fungsi nyambi-images di nyambi-kerja-dev memeriksa token pengguna melalui /auth/
 Akun terhubung memuat profil saat sesi dibuka. useProfileSave menunggu konfirmasi save_profile_fields sebelum mengubah cache. Email mengikuti akun Auth. Avatar, logo dan karya gambar diunggah melalui nyambi-images. CV dan karya PDF memakai bucket documents dengan batas 5 MB dan tautan baca 60 detik. Salinan CV di perangkat dipisahkan berdasarkan akun dan waktu penyimpanan. Mode demo tetap lokal.
 
 Uji lanjutan dengan akun khusus perlu mencakup penggantian logo, unggah dan hapus karya, unduhan CV di perangkat kedua serta pemeriksaan sisa berkas jika koneksi putus antara unggahan dan penyimpanan profil.
+
+## Lowongan dan rekrutmen 08.5
+
+Migrasi 20261228231000 dan 20261228231500 diterapkan di dev. jobs dan submissions menggunakan RLS. Publikasi, visibilitas, pengiriman dan tahapan seleksi memakai RPC. Batas hari server menggunakan WIB. Pencarian dan filter berjalan di perangkat atas publikasi yang dapat dibaca akun. Perbarui saat akun aktif, kembali dari latar belakang dan tiap menit. Draf, favorit dan pengingat tetap lokal.
+
+CV yang dipilih disalin ke bucket privat applications untuk lamaran terkait. Tautan pratinjau berlaku 60 detik. Menarik lamaran menghentikan akses baru perusahaan ke data dan PDF. Salinan yang sudah diunduh tidak dapat ditarik kembali. Rencanakan pembersihan salinan tanpa relasi jika pengiriman terputus.
+
+Jalankan supabase/tests/recruitment.sql dalam transaksi rollback. Empat identitas sintetis menguji isolasi, penutupan, duplikasi, revisi status, wawancara, tawaran dan penarikan. Uji Storage dan perpindahan antarperangkat melalui akun uji terpisah masih diperlukan.
 
 ## Peta migrasi dan kriteria penerimaan
 

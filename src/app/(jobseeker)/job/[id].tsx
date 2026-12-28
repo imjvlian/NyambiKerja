@@ -160,7 +160,7 @@ export default function JobDetailScreen() {
                   </Text>
                 </Pressable>
               </View>
-              <Text className="text-xs leading-5 text-slate-600 dark:text-slate-300">Simulasi lokal. Data di atas dan lampiran tersimpan setelah keluar dan bisa dilihat akun pemberi kerja di perangkat ini.</Text>
+              <Text className="text-xs leading-5 text-slate-600 dark:text-slate-300">{user?.authId ? 'Perusahaan pemilik lowongan dapat melihat data di atas dan salinan CV yang Anda lampirkan. Mengganti CV di profil tidak mengubah salinan ini.' : 'Simulasi lokal. Data di atas dan lampiran tersimpan setelah keluar dan bisa dilihat akun pemberi kerja di perangkat ini.'}</Text>
               <View className="flex-row gap-3">
                 <Button title="Batal" variant="outline" disabled={sending} onPress={() => setApplyModalVisible(false)} />
                 <Button title={sending ? 'Memproses…' : 'Kirim lamaran'} disabled={sending} className="flex-1" onPress={async () => {

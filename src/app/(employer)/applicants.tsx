@@ -1,3 +1,4 @@
+import { RecruitmentSync } from '@/components/RecruitmentSync';
 import { useEmployer } from '@/hooks/useEmployer';
 import { withReviews } from '@/utils/projectReviews';
 import { useState } from 'react';
@@ -56,7 +57,8 @@ export default function ApplicantsScreen() {
   const { jobId } = useLocalSearchParams<{ jobId?: string }>();
   const { jobs, submissions: all } = useEmployer();
   const submissions = all.filter(item => !jobId || item.jobId === jobId);
-  const samples = INITIAL.filter(item => !jobId || item.jobId === jobId);
+  const connected = useAppStore(s => !!s.user?.authId);
+  const samples = connected ? [] : INITIAL.filter(item => !jobId || item.jobId === jobId);
   const updateApplicationStatus = useAppStore((s) => s.updateApplicationStatus);
   const ratings = useAppStore((s) => s.ratings);
   const addRating = useAppStore((s) => s.addRating);
@@ -75,6 +77,7 @@ export default function ApplicantsScreen() {
       <Text className="mt-2 text-sm text-slate-600 dark:text-slate-400">
         Tinjau lamaran masuk dan perbarui status seleksi.
       </Text>
+      <RecruitmentSync />
 
       <Button title="Proyek freelance" variant="outline" className="mt-4" onPress={() => router.push('/projects')} />
       {!!jobId && (
@@ -85,7 +88,7 @@ export default function ApplicantsScreen() {
         </Pressable>
       )}
       <View className="mt-6 gap-3">
-        <Text className="font-bold text-slate-900 dark:text-slate-100">Lamaran perangkat ini ({submissions.length})</Text>
+        <Text className="font-bold text-slate-900 dark:text-slate-100">{connected ? 'Lamaran masuk' : 'Lamaran perangkat ini'} ({submissions.length})</Text>
         {submissions.map(item => <SubmissionCard key={item.id} item={item} />)}
         {!!samples.length && <Text className="mt-3 font-bold text-slate-600 dark:text-slate-400">Contoh pelamar</Text>}
         {samples.map((a) => {

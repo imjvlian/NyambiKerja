@@ -1,9 +1,11 @@
+import { mergeListing } from '@/utils/recruitmentSync';
+import { saveListing } from '@/lib/recruitment';
 import { ownsGig, pendingProofs, publishTask, tasks } from '@/utils/tasks';
 import { create } from 'zustand';
 import { AppState } from 'react-native';
 import { useEffect, useMemo } from 'react';
 import { GIGS, JOBS } from '@/data/mock';
-import { useAppStore } from '@/store/useAppStore';
+import { refreshRecruitment, useAppStore } from '@/store/useAppStore';
 import type { Gig, Job } from '@/types';
 import type { JobDraft } from '@/utils/jobEditor';
 import { expired, ownsJob, publicJobs, publish, toggleListing, type Catalog } from '@/utils/catalog';
@@ -11,13 +13,17 @@ import { expired, ownsJob, publicJobs, publish, toggleListing, type Catalog } fr
 export const useCatalogTime = create<number>(() => Date.now());
 
 export function useCatalogClock() {
+  const account = useAppStore(s => s.user?.authId);
   useEffect(() => {
-    const refresh = () => useCatalogTime.setState(Date.now());
+    const refresh = () => {
+      useCatalogTime.setState(Date.now());
+      if (account && AppState.currentState !== 'background') void refreshRecruitment();
+    };
     refresh();
     const timer = setInterval(refresh, 60000);
     const listener = AppState.addEventListener('change', refresh);
     return () => { clearInterval(timer); listener.remove(); };
-  }, []);
+  }, [account]);
 }
 
 export function useBoosts() {
@@ -27,9 +33,10 @@ export function useBoosts() {
 }
 
 export function useJobs() {
+  const connected = useAppStore(s => !!s.user?.authId);
   const catalog = useAppStore(s => s.catalog);
   const now = useCatalogTime();
-  return useMemo(() => publicJobs(catalog, JOBS, now), [catalog, now]);
+  return useMemo(() => publicJobs(catalog, connected ? [] : JOBS, now), [catalog, connected, now]);
 }
 
 function useTasks() {
@@ -59,7 +66,7 @@ export function useEmployer() {
   const records = useAppStore(s => s.submissions);
   const submissions = records.filter(record => ownsJob(catalog, owner, record.jobId));
   const mine = catalog.listings.filter(row => row.owner === owner).map(row => row.job);
-  const jobs = [...mine, ...JOBS].map(job => ({
+  const jobs = [...mine, ...(user?.authId ? [] : JOBS)].map(job => ({
     ...job, active: !catalog.hidden.includes(job.id), expired: expired(job, now),
     sample: job.id.startsWith('job-'), boosted: boosts.some(entry => entry.jobId === job.id),
     applicantCount: submissions.filter(item => item.jobId === job.id).length,
@@ -74,6 +81,19 @@ export function useEmployer() {
     return true;
   }
 
+  async function save(job: Job, active?: boolean) {
+    const account = user?.authId;
+    if (!account) return update(current => active === undefined
+      ? publish(current, owner, job, Date.now()) : toggleListing(current, owner, job, active, Date.now()));
+    try {
+      const row = await saveListing(account, job, active);
+      return update(current => mergeListing(current, row, account, owner, !job.id));
+    } catch {
+      void refreshRecruitment();
+      return false;
+    }
+  }
+
   return {
     gigs, proofs, proofCount: proofs.filter(p => !p.gigId.startsWith('gig-')).length,
     publishGig: (gig: Gig) => update(current => publishTask(current, owner, gig, useAppStore.getState().balance, Date.now())),
@@ -85,10 +105,10 @@ export function useEmployer() {
     }),
     jobs, submissions, company, companyName: company?.name ?? user?.name ?? '', draft: catalog.drafts[owner],
     saveDraft: (draft?: JobDraft) => update(current => ({ ...current, drafts: { ...current.drafts, [owner]: draft } })),
-    publishJob: (job: Job) => update(current => publish(current, owner, job, Date.now())),
+    publishJob: (job: Job) => save(job),
     toggleJob: (id: string, active: boolean) => {
       const job = jobs.find(item => item.id === id);
-      return !!job && update(current => toggleListing(current, owner, job, active, Date.now()));
+      return !!job && save(job, active);
     },
   };
 }

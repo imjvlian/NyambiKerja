@@ -1,3 +1,4 @@
+import { RecruitmentSync } from '@/components/RecruitmentSync';
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
@@ -20,6 +21,7 @@ export default function EmployerJobsScreen() {
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-3 px-5 pb-10 pt-6">
       <Text className="text-2xl font-black text-slate-900 dark:text-white">Lowongan saya</Text>
+      <RecruitmentSync />
       <Button title={draft ? 'Lanjutkan draf' : 'Buat lowongan baru'}
         onPress={() => router.push({ pathname: '/(employer)/post-job', params: { editId: '' } })} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
@@ -56,8 +58,8 @@ export default function EmployerJobsScreen() {
                     <View className="min-h-11 flex-row items-center justify-between gap-3">
                       <Text className={'flex-1 ' + body}>Tampilkan di pencarian</Text>
                       <SwitchToggle value={job.active} accessibilityLabel={'Tampilkan ' + job.title + ' di pencarian'}
-                        onValueChange={active => {
-                          if (!toggleJob(job.id, active)) Alert.alert('Status belum berubah', 'Periksa kembali batas lamaran.');
+                        onValueChange={async active => {
+                          if (!await toggleJob(job.id, active)) Alert.alert('Status belum berubah', 'Periksa kembali batas lamaran.');
                         }} />
                     </View>
                   )}

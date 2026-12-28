@@ -1,3 +1,4 @@
+import { RecruitmentSync } from '@/components/RecruitmentSync';
 import { useBoosts, useJobs } from '@/hooks/useEmployer';
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -114,6 +115,7 @@ export default function SearchScreen() {
       )}
       <LocationPicker visible={locationOptionsVisible} onClose={() => setLocationOptionsVisible(false)} />
 
+      <RecruitmentSync />
       <View className="mt-4 flex-row items-center rounded-2xl border border-slate-200 bg-slate-50 pl-4 pr-1 dark:border-slate-700 dark:bg-slate-900">
         <Ionicons name="search" size={21} color="#64748B" />
         <TextInput
