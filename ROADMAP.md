@@ -84,7 +84,7 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 
 - [x] 08.1 Audit data dan alur lokal, pilihan Supabase terkelola dan Cloudinary dan [rencana migrasi](BACKEND.md)
 - [x] 08.2a SDK Supabase dan verifikasi koneksi publik Auth
-- [ ] 08.2b Akses pengelolaan proyek dev, migrasi awal profil dan aturan akses
+- [x] 08.2b Akses pengelolaan proyek dev, migrasi awal profil dan aturan akses
 - [ ] 08.3 Auth, pendaftaran, pemulihan, sesi dan peran
 - [ ] 08.4 Profil, perusahaan, preferensi, Cloudinary untuk semua gambar dan Storage privat untuk dokumen
 - [ ] 08.5 Lowongan, pencarian, lamaran dan rekrutmen

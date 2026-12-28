@@ -2,13 +2,21 @@
 
 ## Keputusan dan status integrasi
 
-Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Aplikasi saat ini tetap memakai simulasi lokal. Klien @supabase/supabase-js tersedia lewat getSupabase() di src/lib/supabase.ts. Inisialisasi ditunda sampai fitur terhubung memanggilnya. Sesi hanya ada di memori dan penyegaran otomatis dimatikan hingga 08.3 menyiapkan penyimpanan sesi dan siklus hidup aplikasi. Belum ada migrasi atau pemindahan data pengguna.
+Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Aplikasi saat ini tetap memakai simulasi lokal. Klien @supabase/supabase-js tersedia lewat getSupabase() di src/lib/supabase.ts. Inisialisasi ditunda sampai fitur terhubung memanggilnya. Sesi hanya ada di memori dan penyegaran otomatis dimatikan hingga 08.3 menyiapkan penyimpanan sesi dan siklus hidup aplikasi. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
 ## Koneksi 08.2
 
 Salin .env.example ke .env.local bila menyiapkan lingkungan baru. Buka Connect di [Dashboard](https://supabase.com/dashboard) dan isi kedua nilai publik. Muat ulang Metro setelah mengganti lingkungan. Verifikasi pengaturan publik Auth tanpa membuat akun. URL dan publishable key cukup untuk klien. Migrasi memerlukan akses pengelolaan tersendiri melalui plugin, CLI terautentikasi atau SQL Editor. Jangan kirim password database, token akses, service_role atau sb_secret ke chat, aplikasi, atau Git.
 
 Sebelum migrasi, jalankan `npx supabase projects list` dan cocokkan referensi proyek dengan subdomain URL di .env.local. Jika tidak cocok, gunakan [login CLI](https://supabase.com/docs/reference/cli/supabase-login) dengan akun yang memiliki akses ke proyek dev, atau hubungkan plugin ke organisasi yang sesuai. Jangan menerapkan migrasi ke proyek lain. Periksa skema dan riwayat migrasi tujuan sebelum membuat tabel profil dan menguji kebijakan akses.
+
+## Profil privat 08.2b
+
+Migrasi `supabase/migrations/20261228215400_create_profiles.sql` membuat public.profiles dengan ID Auth sebagai kunci utama. Trigger setelah pendaftaran membaca display_name dan role dari metadata awal. Hanya employer yang menghasilkan peran pemberi kerja. Semua nilai lain menghasilkan job_seeker. Penetapan admin memerlukan proses tepercaya. Ambil peran dari profiles setelah sesi terverifikasi.
+
+RLS membatasi pembacaan dan pembaruan ke pemilik. Pengguna hanya mendapat izin memperbarui display_name. Profil publik untuk pencarian perlu dipisahkan dari tabel ini. Penghapusan akun Auth ikut menghapus profil.
+
+Uji SQL di lingkungan pengembangan dengan `npx supabase db query --remote=<ref> --file supabase/tests/profiles.sql` setelah mencocokkan ref. Skrip membuat dua identitas sintetis dalam transaksi, memeriksa izin, lalu melakukan rollback. Periksa jumlah akun dan profil sebelum dan sesudah. Panduan [profil pengguna](https://supabase.com/docs/guides/auth/managing-user-data) dan [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
 ## Gambar di Cloudinary
 
