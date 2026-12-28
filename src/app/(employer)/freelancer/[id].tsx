@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 import { FreelancerIdentity } from '@/components/FreelancerCard';
+import { ServicePackages } from '@/components/ServicePackages';
 import { Card } from '@/components/ui/Card';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { FREELANCERS } from '@/data/mock';
@@ -27,15 +28,7 @@ export default function FreelancerDetailScreen() {
               ))}
             </View>
           </Card>
-          <Text className="mt-2 text-lg font-black text-slate-900 dark:text-white">Layanan</Text>
-          {person.services.map(service => (
-            <Card key={service.title}>
-              <Text className="text-base font-bold text-slate-900 dark:text-white">{service.title}</Text>
-              <Text className="mt-1 leading-5 text-slate-600 dark:text-slate-300">{service.desc}</Text>
-              <Text className="mt-3 font-bold text-lime-800 dark:text-primary">{service.price}</Text>
-            </Card>
-          ))}
-          {!person.services.length && <Text className="text-slate-600 dark:text-slate-300">Belum ada layanan.</Text>}
+          <ServicePackages key={person.id} person={person} />
           <Text className="mt-2 text-lg font-black text-slate-900 dark:text-white">Portofolio</Text>
           {person.portfolios.map(item => (
             <Card key={item.id}>

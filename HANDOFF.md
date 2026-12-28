@@ -6,9 +6,9 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–03 dan 04.1 selesai dalam simulasi lokal. Tab Pelamar memiliki akses pencarian freelancer dengan filter kota dan rating. Kartu menampilkan tarif layanan yang sesuai. Profil menampilkan layanan dan portofolio.
-- Typecheck, lint, 42 tes dan smoke Android lulus. Pencarian, filter, hasil kosong, reset dan detail diperiksa di HP melalui rute sementara yang sudah dihapus. Navigasi penuh dari akun employer dan tema terang belum diuji di HP.
-- **Berikutnya 04.2 — paket layanan.** Audit data layanan di `src/data/mock.ts`, tipe dan profil freelancer. Pertahankan kecocokan layanan dan harga di `src/utils/searchFreelancers.ts`. Bedakan satuan harga sebelum membandingkan paket. Pengajuan penawaran masuk 04.3.
+- Tahap 01–03 dan 04.1–04.2 selesai dalam simulasi lokal. Terakhir enam paket layanan, harga asli serta durasi, batas revisi dan hasil contoh.
+- Typecheck, lint, 45 tes dan smoke Android lulus. Pilihan paket di profil diuji di HP via rute sementara. Lint memiliki 4 peringatan.
+- **Berikutnya 04.3 — Pengajuan penawaran.** Lihat checklist ROADMAP.md dan periksa kondisi Git sebelum memulai.
 - Referensi awal ada di `src/app/(employer)/applicants.tsx`, `src/app/(employer)/freelancers.tsx`, `src/app/(employer)/freelancer/[id].tsx`, `src/app/(employer)/post-gig.tsx`, `src/app/(jobseeker)/gigs.tsx`, dan `src/app/(jobseeker)/gig/[id].tsx`. Di PowerShell gunakan `Get-Content -LiteralPath` untuk nama file dengan kurung siku.
 - Checklist utama dan urutan tahap ada di [ROADMAP.md](ROADMAP.md). Daftar pekerjaan Tahap 04 masih perlu divalidasi lewat audit.
 

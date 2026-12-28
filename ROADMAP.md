@@ -37,10 +37,10 @@ Salinan CV di aplikasi dihapus saat keluar akun. File asli tetap berada di tempa
 
 Lamaran, salinan CV, dan respons tersimpan di perangkat yang sama. Akun employer di perangkat ini dapat meninjau lamaran lokal di tab Pelamar. Pengingat memerlukan izin notifikasi.
 
-## 04 — Pekerjaan sampingan dan freelance (rencana audit)
+## 04 — Pekerjaan sampingan dan freelance (simulasi lokal)
 
 - [x] 04.1 Pencarian freelancer dengan filter kota, rating minimum, tarif layanan dan profil (data lokal)
-- [ ] 04.2 Paket layanan
+- [x] 04.2 Paket layanan
 - [ ] 04.3 Pengajuan penawaran
 - [ ] 04.4 Negosiasi harga
 - [ ] 04.5 Kontrak pekerjaan
