@@ -1,3 +1,4 @@
+import type { Delivery } from './deliveries';
 import type { AppUser } from '../types/index';
 import type { ServicePackage } from './servicePackages';
 
@@ -19,6 +20,7 @@ export interface Project {
   signatures?: Partial<Record<Side, number>>;
   startedAt?: number;
   dueAt?: number;
+  deliveries?: Delivery[];
   completedSteps?: number[];
   bids?: { by: Side; price: number; at: number }[];
   createdAt: number;

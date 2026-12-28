@@ -45,7 +45,7 @@ Lamaran, salinan CV, dan respons tersimpan di perangkat yang sama. Akun employer
 - [x] 04.4 Negosiasi harga
 - [x] 04.5 Kontrak pekerjaan
 - [x] 04.6 Milestone dan progres pekerjaan
-- [ ] 04.7 Penyerahan hasil pekerjaan
+- [x] 04.7 Penyerahan hasil pekerjaan
 - [ ] 04.8 Revisi dan persetujuan
 - [ ] 04.9 Rating dan ulasan
 
