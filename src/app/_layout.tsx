@@ -108,6 +108,7 @@ export default function RootLayout() {
           <Stack.Screen name="(jobseeker)" />
           <Stack.Screen name="certificate" />
           <Stack.Screen name="job-preferences" />
+          <Stack.Screen name="profile-preview" />
         </Stack.Protected>
 
         <Stack.Protected guard={isEmployer} redirectTo={isAdmin ? '(admin)' : isJobSeeker ? '(jobseeker)' : '(auth)'}>

@@ -16,7 +16,7 @@
 - [x] 02.5 Keahlian dan tingkat penguasaan opsional (Pemula, Menengah, Mahir, Ahli)
 - [x] 02.6 Preferensi bidang, jenis pekerjaan, sistem kerja, dan gaji bulanan untuk rekomendasi Beranda
 - [x] 02.7 Status ketersediaan bekerja dengan opsi sembunyikan
-- [ ] 02.8 Pratinjau profil publik
+- [x] 02.8 Pratinjau profil publik lokal tanpa data kontak, gaji, atau file pribadi
 - [ ] 02.9 Generator CV dari profil
 
 Data profil masih tersimpan secara lokal. Sertifikat bersifat opsional dan tidak memengaruhi skor kelengkapan.

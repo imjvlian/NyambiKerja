@@ -74,7 +74,12 @@ export default function ProfileScreen() {
   return (
     <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <View className="flex-row items-center justify-between">
-        <Text className="text-2xl font-black text-slate-900 dark:text-white">Profil</Text>
+        <Text className="flex-1 text-2xl font-black text-slate-900 dark:text-white">Profil</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Pratinjau profil publik"
+          onPress={() => router.push('/profile-preview')}
+          className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+          <Ionicons name="eye-outline" size={21} color={accent} />
+        </Pressable>
         <Pressable accessibilityRole="button" onPress={() => edit('all')}
           className="min-h-[44px] flex-row items-center gap-2 rounded-full bg-slate-900 px-4 dark:bg-slate-800">
           <Ionicons name="create-outline" size={18} color="#D4FF00" />
