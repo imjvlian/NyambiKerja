@@ -51,9 +51,15 @@ Lamaran, salinan CV, dan respons tersimpan di perangkat yang sama. Akun employer
 
 Proyek tersedia dari Pelamar dan Sampingan. Negosiasi serta persetujuan kedua pihak disimulasikan dari satu akun. Kontrak, tautan hasil, revisi, dan ulasan disimpan di perangkat ini. Belum ada sinkronisasi, unggahan berkas, atau pembayaran nyata.
 
+## 05 — Komunikasi dan notifikasi (simulasi lokal)
+
+- [x] 05.1 Chat kedua peran, pencarian, draf, balasan lokal dan status baca per akun
+- [ ] 05.2 Percakapan dari lamaran, profil freelancer dan proyek
+- [ ] 05.3 Pusat notifikasi, filter, tujuan, status baca dan penghitung kedua peran
+- [ ] 05.4 Preferensi notifikasi per kategori, izin perangkat dan navigasi dari notifikasi lokal
+
 ## Tahap berikutnya yang perlu diaudit
 
-- [ ] 05 Komunikasi dan notifikasi
 - [ ] 06 Dompet dan transaksi
 - [ ] 07 Fitur employer
 - [ ] 08 Backend dan keamanan

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs/types';
-import { CONVERSATIONS } from '@/data/mock';
+import { useChats } from '@/hooks/useChats';
 import { useAppStore } from '@/store/useAppStore';
 
 interface AppTabBarProps extends BottomTabBarProps {
@@ -15,8 +15,8 @@ interface AppTabBarProps extends BottomTabBarProps {
  */
 export function AppTabBar({ state, descriptors, emitter, navigateToTab, insets, visibleNames }: AppTabBarProps) {
   const theme = useAppStore((s) => s.theme);
-  const readChatIds = useAppStore((s) => s.readChatIds);
-  const chatUnreadCount = CONVERSATIONS.filter((c) => c.unread && !readChatIds.includes(c.id)).length;
+  const { threads } = useChats();
+  const chatUnreadCount = threads.filter(item => item.unread).length;
   const lastActiveTabName = useAppStore((s) => s.lastActiveTabName);
   const setLastActiveTabName = useAppStore((s) => s.setLastActiveTabName);
   const isDark = theme === 'dark';
@@ -66,7 +66,7 @@ export function AppTabBar({ state, descriptors, emitter, navigateToTab, insets, 
             key={route.key}
             accessibilityRole="button"
             accessibilityState={{ selected: isActive }}
-            accessibilityLabel={label}
+            accessibilityLabel={route.name === 'chat' && chatUnreadCount ? `Chat, ${chatUnreadCount} belum dibaca` : label}
             onPress={() => {
               const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
               if (!event.defaultPrevented) navigateToTab(route.key);

@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { CONVERSATIONS, EMPLOYER_CONVERSATIONS } from '../src/data/mock.ts';
+import { changeThread, initialThreads, updateInbox } from '../src/utils/chats.ts';
+
+test('Nama lawan bicara dan status baca mengikuti peran tanpa mengubah contoh', () => {
+  const workers = initialThreads(EMPLOYER_CONVERSATIONS);
+  const companies = initialThreads(CONVERSATIONS);
+  assert.equal(workers[0].name, EMPLOYER_CONVERSATIONS[0].worker);
+  assert.equal(companies[0].name, CONVERSATIONS[0].company);
+  assert.equal(updateInbox(workers, companies[0].id, { type: 'read' }, 1), workers);
+  const seen = updateInbox(workers, workers[0].id, { type: 'read' }, 2);
+  assert.equal(seen[0].unread, false);
+  assert.equal(workers[0].unread, true);
+});
+
+test('Draf per percakapan, batas panjang, pesan kosong dan urutan setelah mengirim', () => {
+  const before = initialThreads(CONVERSATIONS);
+  const id = before[2].id;
+  const draft = text => updateInbox(before, id, { type: 'draft', text }, 10);
+  const empty = draft('  ');
+  assert.equal(updateInbox(empty, id, { type: 'send' }, 12), empty);
+  assert.equal(draft('x'.repeat(2100))[2].draft.length, 2000);
+  const sent = updateInbox(draft(' Halo '), id, { type: 'send' }, 15);
+  assert.equal(sent[0].id, id);
+  assert.equal(sent[0].draft, '');
+  assert.equal(sent[0].messages.at(-1).text, 'Halo');
+  assert.equal(sent[1], before[0]);
+});
+
+test('Balasan setelah muat ulang tidak ganda atau menghapus draf baru', () => {
+  const initial = initialThreads(CONVERSATIONS)[0];
+  const sent = changeThread({ ...initial, draft: 'Satu' }, { type: 'send' }, 100);
+  const stored = JSON.parse(JSON.stringify({ ...sent, draft: 'Dua' }));
+  assert.equal(changeThread(stored, { type: 'reply' }, 101), stored);
+  const replied = changeThread(stored, { type: 'reply' }, 1700);
+  assert.equal(replied.messages.at(-1).from, 'them');
+  assert.equal(replied.unread, true);
+  assert.equal(replied.draft, 'Dua');
+  assert.equal(changeThread(replied, { type: 'reply' }, 2000), replied);
+});

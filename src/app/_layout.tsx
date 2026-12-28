@@ -1,5 +1,6 @@
 import '../../global.css';
 import { useEffect, useRef } from 'react';
+import { useChatReplies } from '@/hooks/useChats';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
@@ -13,6 +14,7 @@ import {
 } from '@/utils/notifications';
 
 export default function RootLayout() {
+  useChatReplies();
   const user = useAppStore((s) => s.user);
   const setPushToken = useAppStore((s) => s.setPushToken);
   const theme = useAppStore((s) => s.theme);

@@ -1,3 +1,4 @@
+import type { Thread } from '@/utils/chats';
 import { canAdd, ownerKey, type Project } from '@/utils/projects';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
@@ -45,7 +46,7 @@ interface AppState {
   skills: string[];
   portfolios: PortfolioItem[];
   readNotificationIds: string[];
-  readChatIds: string[];
+  inboxes: Record<string, Thread[]>;
   lastActiveTabName: string | null;
   pushToken: string | null;
   setPushToken: (token: string | null) => void;
@@ -58,7 +59,6 @@ interface AppState {
   updateProfile: (partial: Partial<Omit<AppUser, 'role'>>) => void;
   setSkills: (items: Skill[]) => void;
   markNotificationsRead: (ids: string[]) => void;
-  markChatRead: (id: string) => void;
   setLastActiveTabName: (name: string) => void;
   setLocation: (location: string) => void;
   gpsLocation: { lat: number; lng: number; city: string } | null;
@@ -137,7 +137,7 @@ export const useAppStore = create<AppState>()(
       skills: ['React Native', 'TypeScript', 'Figma'],
       portfolios: [],
       readNotificationIds: [],
-      readChatIds: [],
+      inboxes: {},
       lastActiveTabName: null,
       pushToken: null,
       location: 'Jakarta',
@@ -192,9 +192,6 @@ export const useAppStore = create<AppState>()(
 
       markNotificationsRead: (ids) =>
         set((s) => ({ readNotificationIds: Array.from(new Set([...s.readNotificationIds, ...ids])) })),
-
-      markChatRead: (id) =>
-        set((s) => (s.readChatIds.includes(id) ? s : { readChatIds: [...s.readChatIds, id] })),
 
       setLastActiveTabName: (name) =>
         set((s) => (s.lastActiveTabName === name ? s : { lastActiveTabName: name })),

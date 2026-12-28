@@ -6,11 +6,11 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–03 dan 04.1–04.9 selesai dalam simulasi lokal. Terakhir rating dan ulasan dua arah serta agregasi rating di pencarian dan profil freelancer.
-- Typecheck, lint, 60 tes dan smoke Android lulus. Alur dari paket hingga rating diuji otomatis. Tampilan dan beberapa interaksi diuji di HP dengan data terisolasi. Pengiriman ulasan via layar, tema terang, tautan eksternal dan perpindahan akun belum diverifikasi.
-- **Berikutnya 05 — audit komunikasi dan notifikasi.** Lihat checklist ROADMAP.md dan periksa kondisi Git sebelum memulai.
-- Untuk menguji 04, buka Sampingan → Proyek freelance di akun pencari kerja, atau Pelamar → Cari freelancer → profil → paket di akun pemberi kerja. Di detail proyek, tombol Simulasikan pihak lain mengganti sisi dalam simulasi tanpa mengganti akun. Data proyek terpisah menurut akun dan peran. Ulasan atas profil katalog terlihat di perangkat yang sama.
-- Lihat `src/app/projects.tsx`, `src/components/ProjectPanel.tsx`, `src/utils/projects.ts` dan `tests/projectFlow.test.mjs`. Untuk 05, audit rute chat kedua peran, notifikasi dan penyimpanan lokal sebelum menyusun rincian di [ROADMAP.md](ROADMAP.md).
+- Tahap 01–04 dan 05.1 selesai dalam simulasi lokal. Terakhir ruang chat kedua peran, pencarian, filter belum dibaca, draf dan simulasi balasan per akun.
+- Typecheck, lint, 63 tes dan smoke Android lulus. Daftar dan detail chat contoh diperiksa di HP. Pengiriman dan pemulihan draf diuji otomatis. Status baca contoh lama yang bersifat global tidak dipindahkan ke akun tertentu.
+- **Berikutnya 05.2 — percakapan dari lamaran, freelancer dan proyek.** Baca ROADMAP.md dan periksa Git sebelum meneruskan.
+- Chat kedua peran menggunakan `src/hooks/useChats.ts`, `src/utils/chats.ts` dan `src/store/useAppStore.ts`. Jangan kirim pesan atau ubah data pengguna untuk menguji. Gunakan data terisolasi.
+- Proyek freelance tersedia dari Pelamar dan Sampingan. Tombol Simulasikan pihak lain hanya mengganti peran dalam proyek lokal. Lihat `tests/projectFlow.test.mjs` untuk alur dari paket hingga ulasan.
 
 ## Kondisi aplikasi
 
