@@ -7,8 +7,8 @@ export interface AppUser {
   phone?: string;
   photo?: string;
   noExperience?: boolean;
-  experience?: { jabatan: string; perusahaan: string; tahun: string }[];
-  education?: { sekolah: string; jurusan: string; lulus: string }[];
+  experience?: { jabatan: string; perusahaan: string; tahun: string; selesai?: string; aktif?: boolean }[];
+  education?: { sekolah: string; jurusan: string; lulus: string; mulai?: string; aktif?: boolean }[];
 }
 
 export type JobType = 'full_time' | 'part_time' | 'freelance' | 'contract';

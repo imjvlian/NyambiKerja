@@ -3,6 +3,7 @@ import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
+import { ProfileHistory } from '@/components/ProfileHistory';
 import { formatRupiah } from '@/utils/format';
 import { profileCompletion, type ProfileField } from '@/utils/profileCompletion';
 
@@ -163,6 +164,8 @@ export default function ProfileScreen() {
           ))}
         </View>
       </View>
+
+      <ProfileHistory user={user} onEdit={edit} />
 
       <View className="mt-4 flex-row items-center justify-between">
         <Pressable accessibilityRole="button" onPress={() => router.push('/(jobseeker)/portfolio')}

@@ -8,7 +8,38 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { useAppStore } from '@/store/useAppStore';
+import { validPeriod } from '@/utils/profileHistory';
 import { profileCompletion, profileLabels, type ProfileField } from '@/utils/profileCompletion';
+
+function PeriodFields({ work, start, end, active, onChange }: {
+  work?: boolean;
+  start: string;
+  end: string;
+  active?: boolean;
+  onChange: (start: string, end: string, active: boolean) => void;
+}) {
+  return (
+    <View>
+      <View className="flex-row gap-3">
+        <View className="flex-1">
+          <Input label={work ? 'Tahun mulai' : 'Tahun masuk'} value={start} keyboardType="number-pad"
+            placeholder={work ? 'Contoh 2022' : 'Opsional'} onChangeText={t => onChange(t, end, !!active)} />
+        </View>
+        {!active && <View className="flex-1">
+          <Input label={work ? 'Tahun selesai' : 'Tahun lulus'} value={end} keyboardType="number-pad"
+            placeholder="Opsional" onChangeText={t => onChange(start, t, false)} />
+        </View>}
+      </View>
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: !!active }}
+        onPress={() => onChange(start, end, !active)} className="min-h-[44px] flex-row items-center gap-2">
+        <Ionicons name={active ? 'checkbox' : 'square-outline'} size={22} color={active ? '#65A30D' : '#8492A6'} />
+        <Text className="flex-1 text-slate-700 dark:text-slate-200">
+          {work ? 'Masih bekerja di sini' : 'Masih menempuh pendidikan'}
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
 
 export default function EditProfileScreen() {
   const { field } = useLocalSearchParams<{ field?: string }>();
@@ -70,8 +101,10 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
     const draft = {
       name: name.trim(), email: email.trim(), phone: phone.trim() || undefined,
       photo: photo.trim() || undefined, noExperience,
-      experience: experience.filter((item) => item.jabatan.trim() || item.perusahaan.trim() || item.tahun.trim()),
-      education: education.filter((item) => item.sekolah.trim() || item.jurusan.trim() || item.lulus.trim()),
+      experience: experience.filter(x => x.jabatan.trim() || x.perusahaan.trim() || x.tahun.trim() || x.selesai?.trim() || x.aktif)
+        .map(x => ({ ...x, tahun: x.tahun.trim(), selesai: x.aktif ? '' : x.selesai?.trim() ?? '' })),
+      education: education.filter(x => x.sekolah.trim() || x.jurusan.trim() || x.lulus.trim() || x.mulai?.trim() || x.aktif)
+        .map(x => ({ ...x, mulai: x.mulai?.trim() ?? '', lulus: x.aktif ? '' : x.lulus.trim() })),
     };
     const { fields } = profileCompletion({ ...user, ...draft }, nextSkills);
     const valid = (key: ProfileField) => fields.some((item) => item.key === key && item.complete);
@@ -80,6 +113,10 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
     if (show('phone') && draft.phone && !valid('phone')) return Alert.alert('Nomor HP harus berisi 8 hingga 15 digit.');
     if (show('education') && draft.education.some((item) => !item.sekolah.trim())) {
       return Alert.alert('Isi nama sekolah atau perguruan tinggi.');
+    }
+    if ((show('education') && draft.education.some(x => !validPeriod(x.mulai, x.lulus))) ||
+        (show('experience') && draft.experience.some(x => !validPeriod(x.tahun, x.selesai)))) {
+      return Alert.alert('Periksa tahun riwayat', 'Gunakan empat digit dari 1900 hingga tahun ini. Tahun akhir tidak boleh mendahului tahun mulai.');
     }
     if (show('experience') && draft.experience.some((item) =>
       !item.jabatan.trim() || !item.perusahaan.trim() || !/^\d{4}$/.test(item.tahun.trim()))) {
@@ -165,12 +202,9 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
                 }
                 placeholder="Perusahaan"
               />
-              <Input label="Tahun"
-                value={item.tahun}
-                onChangeText={(t) => setExperience(experience.map((x, i) => (i === index ? { ...x, tahun: t } : x)))}
-                placeholder="Contoh 2025"
-                keyboardType="numeric"
-              />
+              <PeriodFields work start={item.tahun} end={item.selesai ?? ''} active={item.aktif}
+                onChange={(tahun, selesai, aktif) => setExperience(experience.map((x, i) =>
+                  i === index ? { ...x, tahun, selesai, aktif } : x))} />
               <Pressable accessibilityRole="button" onPress={() => removeExperience(index)} className="min-h-[44px] self-end flex-row items-center gap-1">
                 <Ionicons name="trash-outline" size={17} color="#EF4444" />
                 <Text className="font-semibold text-red-700 dark:text-red-400">Hapus</Text>
@@ -200,12 +234,9 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
                 onChangeText={(t) => setEducation(education.map((x, i) => (i === index ? { ...x, jurusan: t } : x)))}
                 placeholder="Jurusan"
               />
-              <Input label="Tahun lulus (opsional)"
-                value={item.lulus}
-                onChangeText={(t) => setEducation(education.map((x, i) => (i === index ? { ...x, lulus: t } : x)))}
-                placeholder="Tahun lulus"
-                keyboardType="numeric"
-              />
+              <PeriodFields start={item.mulai ?? ''} end={item.lulus} active={item.aktif}
+                onChange={(mulai, lulus, aktif) => setEducation(education.map((x, i) =>
+                  i === index ? { ...x, mulai, lulus, aktif } : x))} />
               <Pressable accessibilityRole="button" onPress={() => removeEducation(index)} className="min-h-[44px] self-end flex-row items-center gap-1">
                 <Ionicons name="trash-outline" size={17} color="#EF4444" />
                 <Text className="font-semibold text-red-700 dark:text-red-400">Hapus</Text>
