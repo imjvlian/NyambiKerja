@@ -29,7 +29,11 @@ export function SubmissionCard({ item }: { item: Submission }) {
           <Badge label={stageLabels[stage]} variant={stage === 'rejected' ? 'error' : 'accent'} />
         </View>
         <View className="mt-3 flex-row items-center gap-2">
-          <Text className="flex-1 text-xs text-slate-600 dark:text-slate-400">{new Date(item.submittedAt).toLocaleDateString('id-ID')}</Text>
+          {item.interview && ['invited', 'confirmed'].includes(stage) ?
+          <Text className="flex-1 text-xs font-semibold text-lime-800 dark:text-primary">
+            {new Date(item.interview.at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+          </Text> :
+          <Text className="flex-1 text-xs text-slate-600 dark:text-slate-400">{new Date(item.submittedAt).toLocaleDateString('id-ID')}</Text>}
           <Text className="text-sm font-bold text-lime-800 dark:text-primary">{expanded ? 'Tutup' : 'Rincian'}</Text>
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={15} color="#8492A6" />
         </View>

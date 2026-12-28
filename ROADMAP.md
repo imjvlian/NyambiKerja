@@ -30,7 +30,7 @@ Salinan CV di aplikasi dihapus saat keluar akun. File asli tetap berada di tempa
 - [x] 03.4 Riwayat lamaran
 - [x] 03.5 Penarikan lamaran
 - [x] 03.6 Undangan wawancara
-- [ ] 03.7 Jadwal dan pengingat wawancara
+- [x] 03.7 Jadwal dan pengingat wawancara lokal 30 menit sebelumnya
 - [ ] 03.8 Penawaran kerja
 
 ## Tahap berikutnya yang perlu diaudit

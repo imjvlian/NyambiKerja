@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import * as Location from 'expo-location';
 import { APPLICATION_STATUS_LABELS } from '@/types';
 import { removeResume } from '@/utils/resumeFile';
-import { advance, applicationError, type RecruitmentAction, type Submission } from '@/utils/recruitment';
+import { advance, applicationError, reminderTime, type RecruitmentAction, type Submission } from '@/utils/recruitment';
 import { resumeFile } from '@/utils/resumeFile';
 import { File, Paths } from 'expo-file-system';
 import type { Job } from '@/types';
@@ -21,7 +21,7 @@ import type {
   ReportStatus,
   WalletTransaction,
 } from '@/types';
-import { sendLocalNotification } from '@/utils/notifications';
+import { cancelInterview, scheduleInterview, sendLocalNotification } from '@/utils/notifications';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -31,6 +31,7 @@ interface AppState {
   balance: number;
   appliedJobIds: string[];
   submissions: Submission[];
+  toggleReminder: (id: string) => Promise<boolean>;
   changeSubmission: (id: string, action: RecruitmentAction) => boolean;
   applicantKey?: string;
   claimedGigIds: string[];
@@ -258,12 +259,33 @@ export const useAppStore = create<AppState>()(
         });
       },
 
+      toggleReminder: async id => {
+        const { user, submissions, applicantKey } = get();
+        const item = submissions.find(x => x.id === id);
+        if (!item || user?.role !== 'job_seeker' || item.owner !== applicantKey) return false;
+        const at = reminderTime(item, Date.now());
+        if (!at) return false;
+        let reminderId: string | undefined;
+        if (item.reminderId) await cancelInterview(item.reminderId);
+        else {
+          reminderId = await scheduleInterview(at);
+          if (!reminderId) return false;
+        }
+        if (!get().submissions.includes(item) || get().user !== user) {
+          if (reminderId) await cancelInterview(reminderId);
+          return false;
+        }
+        set(s => ({ submissions: s.submissions.map(x => x === item ? { ...x, reminderId } : x) }));
+        return true;
+      },
+
       changeSubmission: (id, action) => {
         const { user, submissions, applicantKey } = get();
         const item = submissions.find(x => x.id === id);
         if (!user || !item || (user.role === 'job_seeker' && item.owner !== applicantKey)) return false;
         const updated = advance(item, action, user.role, Date.now());
         if (updated === item) return false;
+        if (item.reminderId) void cancelInterview(item.reminderId).catch(() => console.warn('Pengingat lama belum dibatalkan.'));
         set({ submissions: submissions.map(x => x.id === id ? updated : x) });
         return true;
       },

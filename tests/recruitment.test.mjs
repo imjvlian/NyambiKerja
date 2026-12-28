@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { reminderTime, upcomingInterviews } from '../src/utils/recruitment.ts';
 import { parseSchedule, advance, stageOf, timeline, applicationError, letterTemplate, updateLetter, historyFor } from '../src/utils/recruitment.ts';
 
 test('riwayat per pelamar diurutkan dan dicari tanpa mengubah sumber', () => {
@@ -50,6 +51,17 @@ test('lini masa memakai peristiwa aktual tanpa tahapan fiktif', () => {
 const invite = { type: 'invited', interview: { at: 10000000, venue: 'Kantor' } };
 const invited = advance(viewed, invite, 'employer', 30);
 const confirmed = advance(invited, { type: 'confirmed' }, 'job_seeker', 40);
+test('jadwal terdekat, pengingat hanya untuk jadwal terkonfirmasi dan belum lewat', () => {
+  const earlier = { ...confirmed, interview: { at: 9000000 } };
+  assert.deepEqual(upcomingInterviews([invited, earlier, viewed], 0), [earlier, invited]);
+  assert.deepEqual(upcomingInterviews([earlier], 9000000), []);
+  assert.equal(reminderTime(invited, 100), undefined);
+  assert.equal(reminderTime(confirmed, 100), 8200000);
+  assert.equal(reminderTime(confirmed, 8200000), undefined);
+  const marked = { ...confirmed, reminderId: 'a' };
+  assert.equal(advance(marked, invite, 'employer', 90).reminderId, undefined);
+  assert.equal(advance(marked, { type: 'withdrawn' }, 'job_seeker', 90).reminderId, undefined);
+});
 test('jadwal valid, undangan, respons dan penjadwalan ulang', () => {
   assert.ok(Number.isNaN(parseSchedule('31/02/2028', '10:00')));
   assert.ok(Number.isNaN(parseSchedule('21/02/2028', '24:00')));

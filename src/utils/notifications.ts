@@ -5,6 +5,21 @@ import { Platform } from 'react-native';
 
 export const DEFAULT_NOTIFICATION_CHANNEL_ID = 'default';
 
+export async function scheduleInterview(at: number) {
+  await ensureAndroidChannel();
+  const permission = await Notifications.getPermissionsAsync();
+  if (!permission.granted && !(await Notifications.requestPermissionsAsync()).granted) return undefined;
+  if (at <= Date.now()) return undefined;
+  return Notifications.scheduleNotificationAsync({
+    content: { title: 'Jadwal wawancara', body: 'Wawancara dimulai 30 menit lagi. Periksa rincian di Lamaran saya.', sound: true },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at), channelId: DEFAULT_NOTIFICATION_CHANNEL_ID },
+  });
+}
+
+export function cancelInterview(id: string) {
+  return Notifications.cancelScheduledNotificationAsync(id);
+}
+
 async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(DEFAULT_NOTIFICATION_CHANNEL_ID, {

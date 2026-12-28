@@ -40,6 +40,7 @@ export function updateLetter(drafts: Record<string, string> = {}, jobId: string,
 }
 
 export interface Submission {
+  reminderId?: string;
   interview?: Interview;
   events?: StageEvent[];
   id: string;
@@ -67,6 +68,17 @@ export function isClosed(item: Submission) {
   return ['rejected', 'withdrawn', 'declined'].includes(stageOf(item));
 }
 
+export function upcomingInterviews(items: Submission[], now: number) {
+  return items.filter(x => x.interview && x.interview.at > now && ['invited', 'confirmed'].includes(stageOf(x)))
+    .sort((a, b) => a.interview!.at - b.interview!.at);
+}
+
+export function reminderTime(item: Submission, now: number) {
+  if (!item.interview || stageOf(item) !== 'confirmed') return undefined;
+  const time = item.interview.at - 30 * 60000;
+  return time > now ? time : undefined;
+}
+
 export function historyFor(records: Submission[], owner: string | undefined, query = '') {
   const term = query.trim().toLowerCase();
   return records.filter(item => owner && item.owner === owner
@@ -77,7 +89,7 @@ export function historyFor(records: Submission[], owner: string | undefined, que
 export function advance(item: Submission, action: RecruitmentAction, role: UserRole, now: number): Submission {
   const current = stageOf(item);
   if (isClosed(item)) return item;
-  const next = { ...item, events: [...(item.events ?? []), { stage: action.type, at: now }] };
+  const next = { ...item, reminderId: undefined, events: [...(item.events ?? []), { stage: action.type, at: now }] };
   if (role === 'job_seeker') {
     if (action.type === 'withdrawn') return next;
     if (!item.interview) return item;

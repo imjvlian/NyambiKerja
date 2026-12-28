@@ -3,10 +3,13 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAppStore } from '@/store/useAppStore';
-import { parseSchedule, stageOf, type RecruitmentAction, type Submission } from '@/utils/recruitment';
+import { parseSchedule, reminderTime, stageOf, type RecruitmentAction, type Submission } from '@/utils/recruitment';
 
 export function InterviewPanel({ item, employer }: { item: Submission; employer: boolean }) {
   const change = useAppStore(s => s.changeSubmission);
+  const toggleReminder = useAppStore(s => s.toggleReminder);
+  const [busy, setBusy] = useState(false);
+  const [now] = useState(() => Date.now());
   const [editing, setEditing] = useState(false);
   const [day, setDay] = useState('');
   const [time, setTime] = useState('');
@@ -48,6 +51,17 @@ export function InterviewPanel({ item, employer }: { item: Submission; employer:
         </>
       ) : (stage === 'invited' || stage === 'confirmed') && <>
         {stage === 'invited' && <Button title="Konfirmasi hadir" onPress={() => send({ type: 'confirmed' })} />}
+        {stage === 'confirmed' && (reminderTime(item, now) ? (
+          <Button disabled={busy} title={item.reminderId ? 'Batalkan pengingat' : 'Ingatkan 30 menit sebelumnya'}
+            onPress={async () => {
+              setBusy(true);
+              try {
+                if (!await toggleReminder(item.id)) Alert.alert('Periksa jadwal dan izin notifikasi.');
+              } catch {
+                Alert.alert('Pengingat tidak dapat diubah.');
+              } finally { setBusy(false); }
+            }} />
+        ) : <Text className="text-sm text-slate-600 dark:text-slate-300">Waktu pengingat telah lewat.</Text>)}
         <Pressable accessibilityRole="button" className="min-h-[44px] justify-center" onPress={() => send({ type: 'reschedule' })}>
           <Text className="font-semibold text-lime-800 dark:text-primary">Minta jadwal baru</Text>
         </Pressable>
