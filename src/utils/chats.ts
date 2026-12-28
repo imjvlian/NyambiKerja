@@ -51,3 +51,27 @@ export function updateInbox(threads: Thread[], id: string, action: ChatAction, n
   const updated = threads.map(t => t === current ? next : t);
   return updated.sort((a, b) => b.updatedAt - a.updatedAt);
 }
+
+export interface Topic {
+  kind: 'job' | 'applicant' | 'submission' | 'project' | 'freelancer';
+  reference: string;
+  name: string;
+  title: string;
+}
+
+export function startThread(threads: Thread[], topic: Topic, now: number) {
+  const id = topic.kind + '-' + topic.reference;
+  const existing = threads.find(t => t.id === id);
+  if (existing) return { id, threads };
+  // Only reuse sample chats for their matching catalog records.
+  const sample = threads.find(t =>
+    ((topic.kind === 'job' && /^chat-\d+$/.test(t.id)) ||
+      (topic.kind === 'applicant' && /^c\d+$/.test(t.id))) &&
+    t.name === topic.name && t.jobTitle === topic.title);
+  if (sample) return { id: sample.id, threads };
+  const initials = topic.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+  const thread: Thread = {
+    id, initials, name: topic.name, jobTitle: topic.title, messages: [], draft: '', updatedAt: now, unread: false,
+  };
+  return { id, threads: [thread, ...threads] };
+}

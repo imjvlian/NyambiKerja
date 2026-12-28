@@ -1,3 +1,4 @@
+import { ChatLink } from '@/components/ChatLink';
 import { withReviews } from '@/utils/projectReviews';
 import { useAppStore } from '@/store/useAppStore';
 import { PublicReviews } from '@/components/ProjectReviews';
@@ -32,6 +33,7 @@ export default function FreelancerDetailScreen() {
               ))}
             </View>
           </Card>
+          <ChatLink label="Chat freelancer" topic={{ kind: 'freelancer', reference: person.id, name: person.name, title: 'Diskusi layanan' }} />
           <ServicePackages person={person} key={person.id} onOffer={item => router.push({ pathname: '/projects', params: { packageId: item.id } })} />
           <Text className="mt-2 text-lg font-black text-slate-900 dark:text-white">Portofolio</Text>
           {person.portfolios.map(item => (

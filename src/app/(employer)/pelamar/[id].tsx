@@ -1,3 +1,4 @@
+import { ChatLink } from '@/components/ChatLink';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -67,6 +68,9 @@ export default function ApplicantDetailScreen() {
             </Text>
           </View>
           <Badge label={APPLICATION_STATUS_LABELS[status]} variant={STATUS_VARIANTS[status]} />
+        </View>
+        <View className="mt-3">
+          <ChatLink label="Chat pelamar" topic={{ kind: 'applicant', reference: applicant.id, name: applicant.name, title: applicant.jobTitle }} />
         </View>
       </Card>
 

@@ -54,7 +54,7 @@ Proyek tersedia dari Pelamar dan Sampingan. Negosiasi serta persetujuan kedua pi
 ## 05 — Komunikasi dan notifikasi (simulasi lokal)
 
 - [x] 05.1 Chat kedua peran, pencarian, draf, balasan lokal dan status baca per akun
-- [ ] 05.2 Percakapan dari lamaran, profil freelancer dan proyek
+- [x] 05.2 Percakapan dari lamaran, profil freelancer dan proyek
 - [ ] 05.3 Pusat notifikasi, filter, tujuan, status baca dan penghitung kedua peran
 - [ ] 05.4 Preferensi notifikasi per kategori, izin perangkat dan navigasi dari notifikasi lokal
 

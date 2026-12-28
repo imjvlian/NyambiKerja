@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CONVERSATIONS, EMPLOYER_CONVERSATIONS } from '../src/data/mock.ts';
-import { changeThread, initialThreads, updateInbox } from '../src/utils/chats.ts';
+import { startThread, changeThread, initialThreads, updateInbox } from '../src/utils/chats.ts';
 
 test('Nama lawan bicara dan status baca mengikuti peran tanpa mengubah contoh', () => {
   const workers = initialThreads(EMPLOYER_CONVERSATIONS);
@@ -38,4 +38,22 @@ test('Balasan setelah muat ulang tidak ganda atau menghapus draf baru', () => {
   assert.equal(replied.unread, true);
   assert.equal(replied.draft, 'Dua');
   assert.equal(changeThread(replied, { type: 'reply' }, 2000), replied);
+});
+
+test('Topik proyek tetap terpisah meski nama dan judul sama, draf tersimpan', () => {
+  const topic = { kind: 'project', reference: 'p1', name: 'Siti Rahayu', title: 'Desain' };
+  const first = startThread([], topic, 10);
+  const threads = updateInbox(first.threads, first.id, { type: 'draft', text: 'Boleh tanya?' }, 20);
+  const reopened = startThread(threads, topic, 30);
+  assert.equal(reopened.threads, threads);
+  assert.equal(reopened.threads[0].draft, 'Boleh tanya?');
+  assert.equal(threads[0].initials, 'SR');
+  assert.equal(startThread(threads, { ...topic, reference: 'p2' }, 40).threads.length, 2);
+});
+
+test('Detail pelamar contoh membuka chat yang sudah ada, lamaran lokal dipisahkan', () => {
+  const threads = initialThreads(EMPLOYER_CONVERSATIONS);
+  const topic = { kind: 'applicant', reference: 'a1', name: threads[0].name, title: threads[0].jobTitle };
+  assert.equal(startThread(threads, topic, 42).id, threads[0].id);
+  assert.equal(startThread(threads, { ...topic, kind: 'submission' }, 42).threads.length, threads.length + 1);
 });

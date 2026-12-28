@@ -1,3 +1,4 @@
+import { ChatLink } from '@/components/ChatLink';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -71,8 +72,13 @@ export default function ProjectsScreen() {
           }} />
         </>
       ) : project ? (
-        <ProjectPanel project={project} side={project.creator}
-          onChange={next => { if (!save(next, project)) setError('Proyek berubah. Buka ulang detail proyek.'); }} />
+        <>
+          <ChatLink label="Chat tentang proyek" topic={{
+            kind: 'project', reference: project.id, name: employer ? project.worker : project.employer, title: project.title,
+          }} />
+          <ProjectPanel project={project} side={project.creator}
+            onChange={next => { if (!save(next, project)) setError('Proyek berubah. Buka ulang detail proyek.'); }} />
+        </>
       ) : projectId || packageId ? (
         <Text className="text-slate-700 dark:text-slate-200">Data tidak ditemukan.</Text>
       ) : (

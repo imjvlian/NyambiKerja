@@ -1,3 +1,4 @@
+import { ChatLink } from '@/components/ChatLink';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { File, Paths } from 'expo-file-system';
@@ -60,6 +61,11 @@ export function SubmissionCard({ item }: { item: Submission }) {
             <Text className="font-bold text-lime-800 dark:text-primary">Buka {item.attachment}</Text>
           </Pressable>}
           {!isClosed(item) && !item.offer && <InterviewPanel item={item} employer={employer} />}
+          {stage !== 'withdrawn' && (
+            <ChatLink label={employer ? 'Chat pelamar' : 'Chat perusahaan'} topic={employer
+              ? { kind: 'submission', reference: item.id, name: item.name, title: item.title }
+              : { kind: 'job', reference: item.jobId, name: item.company, title: item.title }} />
+          )}
           <OfferPanel item={item} employer={employer} />
           {!employer && !isClosed(item) && !item.offer && (
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"

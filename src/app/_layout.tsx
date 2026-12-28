@@ -103,6 +103,7 @@ export default function RootLayout() {
         <Stack.Screen name="index" />
         <Stack.Protected guard={isEmployer || isJobSeeker} redirectTo="index">
           <Stack.Screen name="projects" />
+          <Stack.Screen name="conversation/[id]" />
         </Stack.Protected>
 
         <Stack.Protected guard={isGuest} redirectTo="index">

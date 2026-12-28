@@ -1,3 +1,4 @@
+import { ChatLink } from '@/components/ChatLink';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
@@ -110,6 +111,9 @@ export default function JobDetailScreen() {
       <Pressable onPress={() => router.push('/(jobseeker)/applications')} className="mt-3 items-center py-2">
         <Text className="font-bold text-primary-700 dark:text-primary uppercase tracking-wider text-sm">Lihat Lamaran Saya</Text>
       </Pressable>
+      <View className="my-2">
+        <ChatLink label="Chat perusahaan" topic={{ kind: 'job', reference: job.id, name: job.company, title: job.title }} />
+      </View>
       <Button title="Laporkan Lowongan" variant="outline" className="mt-1" onPress={() => setReportVisible(true)} />
 
       <Modal visible={applyModalVisible} transparent animationType="slide" onRequestClose={() => { if (!sending) setApplyModalVisible(false); }}>

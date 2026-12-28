@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { CONVERSATIONS, EMPLOYER_CONVERSATIONS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
-import { initialThreads, updateInbox, type ChatAction, type Thread } from '@/utils/chats';
+import { initialThreads, startThread, type Topic, updateInbox, type ChatAction, type Thread } from '@/utils/chats';
 import { ownerKey } from '@/utils/projects';
 
 const examples = {
@@ -45,4 +45,14 @@ export function useChatReplies() {
     const timer = setTimeout(() => dispatch(owner, id, { type: 'reply' }), Math.max(0, at - Date.now()));
     return () => clearTimeout(timer);
   }, [owner, id, at]);
+}
+
+export function openThread(topic: Topic) {
+  const state = useAppStore.getState();
+  if (!state.user || state.user.role === 'admin') return;
+  const owner = ownerKey(state.user);
+  const previous = inbox(state);
+  const { id, threads } = startThread(previous, topic, Date.now());
+  if (threads !== previous) useAppStore.setState({ inboxes: { ...state.inboxes, [owner]: threads } });
+  return id;
 }
