@@ -1,3 +1,6 @@
+import { withReviews } from '@/utils/projectReviews';
+import { useAppStore } from '@/store/useAppStore';
+import { PublicReviews } from '@/components/ProjectReviews';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 import { FreelancerIdentity } from '@/components/FreelancerCard';
@@ -7,6 +10,7 @@ import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { FREELANCERS } from '@/data/mock';
 
 export default function FreelancerDetailScreen() {
+  const projects = useAppStore(s => s.projects);
   const { id } = useLocalSearchParams<{ id: string }>();
   const person = FREELANCERS.find(item => item.id === id);
 
@@ -18,7 +22,7 @@ export default function FreelancerDetailScreen() {
       ) : (
         <>
           <Card className="gap-3">
-            <FreelancerIdentity person={person} />
+            <FreelancerIdentity person={withReviews(person, projects)} />
             <Text className="leading-6 text-slate-700 dark:text-slate-300">{person.bio}</Text>
             <View className="flex-row flex-wrap gap-2">
               {person.skills.map(skill => (
@@ -37,6 +41,7 @@ export default function FreelancerDetailScreen() {
             </Card>
           ))}
           {!person.portfolios.length && <Text className="text-slate-600 dark:text-slate-300">Belum ada portofolio.</Text>}
+          <PublicReviews person={person} projects={projects} />
         </>
       )}
     </ScrollView>

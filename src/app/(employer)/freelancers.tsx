@@ -1,3 +1,5 @@
+import { withReviews } from '@/utils/projectReviews';
+import { useAppStore } from '@/store/useAppStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -10,12 +12,14 @@ import { searchFreelancers } from '@/utils/searchFreelancers';
 const cities = [...new Set(FREELANCERS.map(person => person.location))].sort();
 
 export default function FreelancersScreen() {
+  const projects = useAppStore(s => s.projects);
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState(false);
   const [locations, setLocations] = useState<string[]>([]);
   const [rating, setRating] = useState<number[]>([]);
   const count = locations.length + rating.length;
-  const results = searchFreelancers(FREELANCERS, query, locations, rating[0]);
+  const people = FREELANCERS.map(person => withReviews(person, projects));
+  const results = searchFreelancers(people, query, locations, rating[0]);
 
   function reset() {
     setQuery('');

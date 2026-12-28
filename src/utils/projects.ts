@@ -20,6 +20,7 @@ export interface Project {
   signatures?: Partial<Record<Side, number>>;
   startedAt?: number;
   dueAt?: number;
+  reviews?: Partial<Record<Side, { stars: number; comment: string; createdAt: number }>>;
   deliveries?: Delivery[];
   completedSteps?: number[];
   bids?: { by: Side; price: number; at: number }[];

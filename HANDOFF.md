@@ -6,11 +6,11 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–03 dan 04.1–04.8 selesai dalam simulasi lokal. Terakhir permintaan revisi sesuai kuota paket dan konfirmasi persetujuan hasil.
-- Typecheck, lint, 56 tes dan smoke Android lulus. Persetujuan dua langkah pada data uji di HP mengubah status menjadi Selesai. Revisi dan pengiriman ulang diuji otomatis.
-- **Berikutnya 04.9 — Rating dan ulasan.** Lihat checklist ROADMAP.md dan periksa kondisi Git sebelum memulai.
-- Referensi awal ada di `src/app/(employer)/applicants.tsx`, `src/app/(employer)/freelancers.tsx`, `src/app/(employer)/freelancer/[id].tsx`, `src/app/(employer)/post-gig.tsx`, `src/app/(jobseeker)/gigs.tsx`, dan `src/app/(jobseeker)/gig/[id].tsx`. Di PowerShell gunakan `Get-Content -LiteralPath` untuk nama file dengan kurung siku.
-- Checklist utama dan urutan tahap ada di [ROADMAP.md](ROADMAP.md). Daftar pekerjaan Tahap 04 masih perlu divalidasi lewat audit.
+- Tahap 01–03 dan 04.1–04.9 selesai dalam simulasi lokal. Terakhir rating dan ulasan dua arah serta agregasi rating di pencarian dan profil freelancer.
+- Typecheck, lint, 60 tes dan smoke Android lulus. Alur dari paket hingga rating diuji otomatis. Tampilan dan beberapa interaksi diuji di HP dengan data terisolasi. Pengiriman ulasan via layar, tema terang, tautan eksternal dan perpindahan akun belum diverifikasi.
+- **Berikutnya 05 — audit komunikasi dan notifikasi.** Lihat checklist ROADMAP.md dan periksa kondisi Git sebelum memulai.
+- Untuk menguji 04, buka Sampingan → Proyek freelance di akun pencari kerja, atau Pelamar → Cari freelancer → profil → paket di akun pemberi kerja. Di detail proyek, tombol Simulasikan pihak lain mengganti sisi dalam simulasi tanpa mengganti akun. Data proyek terpisah menurut akun dan peran. Ulasan atas profil katalog terlihat di perangkat yang sama.
+- Lihat `src/app/projects.tsx`, `src/components/ProjectPanel.tsx`, `src/utils/projects.ts` dan `tests/projectFlow.test.mjs`. Untuk 05, audit rute chat kedua peran, notifikasi dan penyimpanan lokal sebelum menyusun rincian di [ROADMAP.md](ROADMAP.md).
 
 ## Kondisi aplikasi
 

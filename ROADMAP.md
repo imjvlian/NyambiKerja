@@ -47,7 +47,9 @@ Lamaran, salinan CV, dan respons tersimpan di perangkat yang sama. Akun employer
 - [x] 04.6 Milestone dan progres pekerjaan
 - [x] 04.7 Penyerahan hasil pekerjaan
 - [x] 04.8 Revisi dan persetujuan
-- [ ] 04.9 Rating dan ulasan
+- [x] 04.9 Rating dan ulasan
+
+Proyek tersedia dari Pelamar dan Sampingan. Negosiasi serta persetujuan kedua pihak disimulasikan dari satu akun. Kontrak, tautan hasil, revisi, dan ulasan disimpan di perangkat ini. Belum ada sinkronisasi, unggahan berkas, atau pembayaran nyata.
 
 ## Tahap berikutnya yang perlu diaudit
 

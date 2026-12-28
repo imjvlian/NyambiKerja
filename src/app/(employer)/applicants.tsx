@@ -1,3 +1,4 @@
+import { withReviews } from '@/utils/projectReviews';
 import { useState } from 'react';
 import { SubmissionCard } from '@/components/SubmissionCard';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -48,6 +49,7 @@ const NEXT_ACTION: Partial<Record<ApplicationStatus, { label: string; next: Appl
 };
 
 export default function ApplicantsScreen() {
+  const projects = useAppStore(s => s.projects);
   const router = useRouter();
   const statuses = useAppStore((s) => s.applications);
   const submissions = useAppStore(s => s.submissions);
@@ -124,7 +126,7 @@ export default function ApplicantsScreen() {
 
       <View className="mt-8 gap-3">
         <Text className="text-lg font-bold text-slate-900 dark:text-white">Rekomendasi freelancer</Text>
-        {FREELANCERS.slice(0, 3).map(person => <FreelancerCard key={person.id} person={person} />)}
+        {FREELANCERS.slice(0, 3).map(person => <FreelancerCard key={person.id} person={withReviews(person, projects)} />)}
       </View>
 
       <RatingModal

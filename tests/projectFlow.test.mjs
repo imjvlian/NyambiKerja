@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FREELANCERS } from '../src/data/mock.ts';
+import { getPackages } from '../src/utils/servicePackages.ts';
+import { makeOffer, respond, signProject } from '../src/utils/projects.ts';
+import { toggleMilestone } from '../src/utils/milestones.ts';
+import { submitDelivery } from '../src/utils/deliveries.ts';
+import { reviewDelivery } from '../src/utils/approvals.ts';
+import { addProjectReview, withReviews } from '../src/utils/projectReviews.ts';
+import { searchFreelancers } from '../src/utils/searchFreelancers.ts';
+
+test('Paket sampai ulasan setelah negosiasi dan revisi, termasuk pemulihan JSON', () => {
+  const user = { name: 'Studio', email: 'demo@example.org', role: 'employer' };
+  const person = FREELANCERS[1];
+  const pkg = getPackages(person)[1];
+  let project = makeOffer(user, pkg, person.id, person.name, 'Enam konten peluncuran', String(pkg.price));
+  project = respond(project, 'worker', 'counter', '800000');
+  project = respond(project, 'employer', 'agree');
+  project = signProject(project, 'worker');
+  project = signProject(project, 'employer');
+  for (let i = 0; i < 3; i++) project = toggleMilestone(project, 'worker', i);
+  project = submitDelivery(project, 'worker', 'https://example.org/v1', 'Awal');
+  project = reviewDelivery(project, 'employer', { type: 'revise', reason: 'Tambah logo' });
+  project = JSON.parse(JSON.stringify(project));
+  project = submitDelivery(project, 'worker', 'https://example.org/v2', 'Logo ditambahkan');
+  project = reviewDelivery(project, 'employer', { type: 'approve' });
+  project = addProjectReview(project, 'employer', 3, 'Cukup', 100);
+  project = addProjectReview(project, 'worker', 5, 'Jelas', 200);
+  assert.equal(project.status, 'completed');
+  assert.equal(project.price, 800000);
+  assert.equal(project.deliveries.length, 2);
+  assert.equal(project.reviews.worker.stars, 5);
+  const updated = withReviews(person, [project]);
+  assert.equal(updated.ratingCount, person.ratingCount + 1);
+  assert.equal(searchFreelancers([updated], 'instagram', [], 4.9).length, 0);
+});
