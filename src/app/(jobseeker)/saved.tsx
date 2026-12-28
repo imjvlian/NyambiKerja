@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { JobCard } from '@/components/JobCard';
-import BackButton from '@/components/BackButton';
+import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -15,11 +15,7 @@ export default function SavedJobsScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <View className="mt-4 flex-row items-start justify-between">
-        <BackButton className="p-2" />
-        <Text className="text-2xl font-black text-slate-900 dark:text-white">Lowongan Tersimpan</Text>
-        <View className="p-2" />
-      </View>
+      <ScreenHeading title="Lowongan tersimpan" />
 
       {savedJobs.length === 0 ? (
         <View className="mt-12 items-center">

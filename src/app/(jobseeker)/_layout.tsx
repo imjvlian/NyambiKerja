@@ -3,8 +3,10 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppTabBar } from '@/components/ui/AppTabBar';
 import { useAppStore } from '@/store/useAppStore';
+import { useJobAlerts } from '@/hooks/useJobAlerts';
 
 export default function JobseekerLayout() {
+  useJobAlerts();
   const theme = useAppStore((s) => s.theme);
   const insets = useSafeAreaInsets();
   const isDark = theme === 'dark';

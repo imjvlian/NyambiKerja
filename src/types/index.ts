@@ -6,9 +6,17 @@ export interface AppUser {
   role: UserRole;
   phone?: string;
   photo?: string;
+  experience?: { jabatan: string; perusahaan: string; tahun: string }[];
+  education?: { sekolah: string; jurusan: string; lulus: string }[];
 }
 
 export type JobType = 'full_time' | 'part_time' | 'freelance' | 'contract';
+export const EDUCATION_LEVELS = ['Tanpa syarat', 'SMP', 'SMA/SMK', 'D3', 'S1', 'S2'] as const;
+export type Education = typeof EDUCATION_LEVELS[number];
+export const EXPERIENCE_LEVELS = ['Tanpa pengalaman', '< 1 tahun', '1–2 tahun', '3–5 tahun', '> 5 tahun'] as const;
+export type Experience = typeof EXPERIENCE_LEVELS[number];
+export const WORK_MODES = ['Onsite', 'Hybrid', 'Remote'] as const;
+export type WorkMode = typeof WORK_MODES[number];
 
 export interface Job {
   id: string;
@@ -18,9 +26,13 @@ export interface Job {
   companyRatingCount?: number;
   description: string;
   location: string;
+  workMode: WorkMode;
+  publishedAt: string;
   salary: number;
   salaryType: 'bulan' | 'jam' | 'task';
   jobType: JobType;
+  minimumEducation: Education;
+  experience: Experience;
   category: string;
   requirements: string[];
   benefits: string[];

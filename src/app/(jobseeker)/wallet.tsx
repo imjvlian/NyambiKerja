@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
-import BackButton from '@/components/BackButton';
+import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { Card } from '@/components/ui/Card';
 import { WalletTopUpModal } from '@/components/WalletTopUpModal';
 import { WalletWithdrawModal } from '@/components/WalletWithdrawModal';
@@ -16,19 +16,16 @@ export default function WalletScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <BackButton />
+      <ScreenHeading title="Dompet saya" />
 
-      <Text className="mt-8 text-2xl font-black text-slate-900 dark:text-white">Dompet Saya</Text>
-      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">Kelola saldo dan riwayat transaksi Anda.</Text>
-
-      <Card className="mt-5 items-center bg-slate-900 dark:border-slate-700 dark:bg-slate-800">
+      <View className="mt-3 items-center rounded-2xl bg-slate-900 px-4 py-5">
         <Text className="text-xs font-semibold uppercase text-slate-400">Saldo tersedia</Text>
-        <Text className="mt-2 text-4xl font-black text-white">{formatRupiah(balance)}</Text>
-      </Card>
+        <Text className="mt-2 text-3xl font-black text-white">{formatRupiah(balance)}</Text>
+      </View>
 
-      <View className="mt-4 gap-2">
-        <Button title="Top-up Saldo" className="flex-1" onPress={() => setTopUpVisible(true)} />
-        <Button title="Tarik Saldo" variant="outline" className="flex-1" onPress={() => setWithdrawVisible(true)} />
+      <View className="mt-4 flex-row gap-2">
+        <Button title="Isi saldo" className="flex-1" onPress={() => setTopUpVisible(true)} />
+        <Button title="Tarik saldo" variant="outline" className="flex-1" onPress={() => setWithdrawVisible(true)} />
       </View>
 
       <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Riwayat transaksi</Text>

@@ -24,5 +24,5 @@ const sections = [
 ];
 
 export default function PrivacyScreen() {
-  return <LegalScreen title="Kebijakan Privasi" sections={sections} />;
+  return <LegalScreen document="privacy" sections={sections} />;
 }

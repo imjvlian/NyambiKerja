@@ -1,21 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { JobCard } from '@/components/JobCard';
-import { Input } from '@/components/ui/Input';
-import { Card } from '@/components/ui/Card';
+import { LocationPicker } from '@/components/ui/LocationPicker';
+import { JobFilterSheet } from '@/components/JobFilterSheet';
+import { SearchLibrary, sortLabels } from '@/components/SearchLibrary';
+import { useUserSearches, type SearchInput } from '@/store/useSearchStore';
+import { emptyFilters, searchJobs, matchPercent, type JobSort } from '@/utils/searchJobs';
 import { JOBS } from '@/data/mock';
 import { useAppStore, useGpsLocation } from '@/store/useAppStore';
 import { isBoostEffective, jobDistanceKm } from '@/utils/location';
 
-const CITY_OPTIONS = ['Jakarta', 'Bandung', 'Surabaya', 'Semarang', 'Yogyakarta', 'Medan', 'Makassar', 'Denpasar'];
+const categories = ['Semua', ...new Set(JOBS.map((job) => job.category))];
 
 export default function SearchScreen() {
   const router = useRouter();
   const boostedEntries = useAppStore((s) => s.boostedEntries);
   const userLocation = useAppStore((s) => s.location);
-  const setLocation = useAppStore((s) => s.setLocation);
   const { start: detectGps } = useGpsLocation();
 
   useEffect(() => {
@@ -25,113 +27,227 @@ export default function SearchScreen() {
   const savedJobIds = useAppStore((s) => s.savedJobIds);
   const saveJob = useAppStore((s) => s.saveJob);
   const unsaveJob = useAppStore((s) => s.unsaveJob);
-  const boostedForMe = new Set(
+  const boostedForMe = useMemo(() => new Set(
     boostedEntries
       .filter((e) => isBoostEffective(e.reach, JOBS.find((j) => j.id === e.jobId)?.location ?? '', userLocation))
       .map((e) => e.jobId),
-  );
+  ), [boostedEntries, userLocation]);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Semua');
   const [locationOptionsVisible, setLocationOptionsVisible] = useState(false);
 
-  const categories = useMemo(() => ['Semua', ...Array.from(new Set(JOBS.map((j) => j.category)))], []);
+  const ranked = useMemo(() => {
+    const city = userLocation.trim().toLowerCase();
+    const local = (location: string) => location.split('(')[0].trim().toLowerCase() === city;
+    return [...JOBS].sort((a, b) => {
+      const nearby = local(a.location);
+      const byCity = Number(local(b.location)) - Number(nearby);
+      if (byCity) return byCity;
+      const byDistance = nearby ? jobDistanceKm(a.location, city) - jobDistanceKm(b.location, city) : 0;
+      return byDistance || Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id));
+    });
+  }, [boostedForMe, userLocation]);
+  const skills = useAppStore((s) => s.skills);
+  const setLocation = useAppStore((s) => s.setLocation);
+  const { ready, remember } = useUserSearches();
+  const [sort, setSort] = useState<JobSort>('recommended');
+  const [sortOpen, setSortOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [filters, setFilters] = useState(emptyFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const count = [filters.salary, filters.types.length, filters.education.length, filters.experience.length,
+    filters.modes.length, filters.postedDays, filters.radiusKm].filter(Boolean).length;
+  const current: SearchInput = { query, category, filters, sort, location: userLocation };
+  const results = searchJobs(ranked, query, category, filters, { location: userLocation, skills, sort });
+  const searching = Boolean(query.trim() || count) || category !== 'Semua' || sort !== 'recommended';
 
-  const localJobs = JOBS.filter((j) => j.location.split('(')[0].trim().toLowerCase() === userLocation.trim().toLowerCase());
-  const otherJobs = JOBS.filter((j) => j.location.split('(')[0].trim().toLowerCase() !== userLocation.trim().toLowerCase());
+  function loadSearch(input: SearchInput) {
+    setQuery(input.query);
+    setCategory(input.category);
+    setFilters(input.filters);
+    setLocation(input.location);
+    setSort(input.sort);
+    remember(input);
+    setLibraryOpen(false);
+  }
 
-  const localSorted = [...localJobs].sort((a, b) => {
-    const jobA = jobDistanceKm(a.location, userLocation);
-    const jobB = jobDistanceKm(b.location, userLocation);
-    return jobA - jobB || Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id));
-  });
-  const otherSorted = [...otherJobs].sort((a, b) => Number(boostedForMe.has(b.id)) - Number(boostedForMe.has(a.id)));
-
-  const sorted = [...localSorted, ...otherSorted];
+  function resetSearch() {
+    setSort('recommended');
+    setSortOpen(false);
+    setQuery('');
+    setCategory('Semua');
+    setFilters(emptyFilters);
+  }
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Text className="text-2xl font-black text-slate-900 dark:text-white">Pencarian Lowongan</Text>
-      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-        Temukan lowongan yang sesuai dengan keahlian dan lokasi Anda.
-      </Text>
-
-      {/* Satu baris: search bar besar kiri + tombol lokasi kecil (ikon) kanan */}
-      <View className="mt-5 flex-row items-center gap-2">
-        <View className="flex-1">
-          <Input value={query} onChangeText={setQuery} placeholder="Cari lowongan..." />
-        </View>
+    <ScrollView
+      className="flex-1 bg-white dark:bg-slate-950"
+      contentContainerClassName="px-5 pb-10 pt-6"
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag">
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        <Text className="text-2xl font-black text-slate-900 dark:text-white">Lowongan</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Simpan pencarian, riwayat dan notifikasi"
+          disabled={!ready} onPress={() => {
+            Keyboard.dismiss();
+            setSortOpen(false);
+            setLocationOptionsVisible(false);
+            setLibraryOpen(true);
+          }} className="ml-auto min-h-[44px] flex-row items-center gap-1 px-1">
+          <Ionicons name="time-outline" size={18} color="#8492A6" />
+          <Text className="text-xs font-bold text-slate-600 dark:text-slate-300">Riwayat</Text>
+        </Pressable>
         <Pressable
-          onPress={() => setLocationOptionsVisible(!locationOptionsVisible)}
-          className="flex-row items-center gap-2 px-3 py-2.5 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 shadow-sm min-h-[56px]"
-        >
-          <Ionicons name="location-outline" size={18} color="#D4FF00" />
-          <Text className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate uppercase tracking-wider" numberOfLines={1}>
-            {userLocation}
-          </Text>
+          accessibilityRole="button"
+          accessibilityLabel={`Prioritaskan lokasi, saat ini ${userLocation}`}
+          accessibilityState={{ expanded: locationOptionsVisible }}
+          onPress={() => setLocationOptionsVisible((visible) => !visible)}
+          className="min-h-[44px] flex-row items-center gap-2 rounded-full bg-slate-900 px-3 dark:bg-slate-800">
+          <Ionicons name="location" size={16} color="#D4FF00" />
+          <Text className="text-sm font-bold text-white">{userLocation}</Text>
+          <Ionicons name={locationOptionsVisible ? 'chevron-up' : 'chevron-down'} size={14} color="white" />
+        </Pressable>
+      </View>
+      {libraryOpen && ready && (
+        <SearchLibrary current={current} onClose={() => setLibraryOpen(false)} onLoad={loadSearch} />
+      )}
+      <LocationPicker visible={locationOptionsVisible} onClose={() => setLocationOptionsVisible(false)} />
+
+      <View className="mt-4 flex-row items-center rounded-2xl border border-slate-200 bg-slate-50 pl-4 pr-1 dark:border-slate-700 dark:bg-slate-900">
+        <Ionicons name="search" size={21} color="#64748B" />
+        <TextInput
+          accessibilityLabel="Cari posisi, perusahaan, atau keahlian"
+          value={query}
+          onChangeText={setQuery}
+          onFocus={() => setLocationOptionsVisible(false)}
+          onEndEditing={() => { if (query.trim()) remember(current); }}
+          returnKeyType="search"
+          autoCorrect={false}
+          placeholder="Posisi, perusahaan, keahlian"
+          placeholderTextColor="#8492A6"
+          className="min-h-[52px] flex-1 px-3 text-base text-slate-900 dark:text-white"
+        />
+        {query.length > 0 && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Hapus kata kunci"
+            onPress={() => setQuery('')} className="h-11 w-11 items-center justify-center">
+            <Ionicons name="close-circle" size={21} color="#94A3B8" />
+          </Pressable>
+        )}
+        <Pressable accessibilityRole="button" accessibilityLabel="Simpan pencarian" disabled={!ready}
+          onPress={() => { Keyboard.dismiss(); setSortOpen(false); setLibraryOpen(true); }}
+          className="h-11 w-11 items-center justify-center">
+          <Ionicons name="notifications-outline" size={21} color="#84A319" />
         </Pressable>
       </View>
 
-      {locationOptionsVisible && (
-        <Card className="mt-3 shadow-xl">
-          <Text className="font-bold text-slate-900 dark:text-white mb-4 text-lg">Pilih Lokasi</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {CITY_OPTIONS.map((city) => {
-              const active = city === userLocation;
-              return (
-                <Pressable
-                  key={city}
-                  onPress={() => {
-                    setLocation(city);
-                    setLocationOptionsVisible(false);
-                  }}
-                  className={`rounded-xl px-4 py-2.5 text-center font-bold ${active ? 'bg-primary text-slate-950' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}`}
-                >
-                  <Text className={`uppercase tracking-wider ${active ? 'text-slate-950' : 'text-slate-700 dark:text-slate-200'}`}>
-                    {city}
-                  </Text>
-                </Pressable>
-              );
-            })}
+      <View className="mt-2 flex-row items-center gap-2">
+        <Pressable accessibilityRole="button" accessibilityLabel={`Filter lowongan, ${count} aktif`}
+          onPress={() => { Keyboard.dismiss(); setSortOpen(false); setLocationOptionsVisible(false); setFiltersOpen(true); }}
+          className="min-h-[44px] justify-center">
+          <View className={`flex-row items-center gap-1.5 rounded-xl px-3 py-2 ${count ? 'bg-primary' : 'bg-slate-900 dark:bg-slate-800'}`}>
+            <Ionicons name="options-outline" size={18} color={count ? '#020617' : '#D4FF00'} />
+            <Text className={`text-sm font-bold ${count ? 'text-slate-950' : 'text-white'}`}>
+              {count ? `Filter (${count})` : 'Filter'}
+            </Text>
           </View>
-        </Card>
+        </Pressable>
+        <View className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}
+          className="flex-1" contentContainerClassName="gap-1">
+          {categories.map((c) => {
+            const active = category === c;
+            return (
+              <Pressable key={c} accessibilityRole="button" accessibilityState={{ selected: active }}
+                onPress={() => {
+                  setCategory(c);
+                  if (c !== 'Semua' || searching) remember({ ...current, category: c });
+                }} className="min-h-[44px] justify-center">
+                <View className={`rounded-full px-3 py-2 ${active ? 'bg-primary' : 'bg-slate-100 dark:bg-slate-800'}`}>
+                  <Text className={`text-sm font-bold ${active ? 'text-slate-950' : 'text-slate-600 dark:text-slate-200'}`}>
+                    {c}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
+      {filtersOpen && (
+        <JobFilterSheet filters={filters} onClose={() => setFiltersOpen(false)}
+          onApply={(next) => {
+            setFilters(next);
+            setFiltersOpen(false);
+            remember({ ...current, filters: next });
+          }} />
       )}
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-4" contentContainerClassName="gap-2 pr-2">
-        {categories.map((c) => {
-          const active = category === c;
-          return (
-            <Pressable
-              key={c}
-              onPress={() => setCategory(c)}
-              className={`rounded-full px-3.5 py-2 ${active ? 'bg-primary' : 'bg-slate-100 dark:bg-slate-800'}`}
-            >
-              <Text className={`text-sm font-bold ${active ? 'text-slate-950' : 'text-slate-600 dark:text-slate-200'}`}>
-                {c}
-              </Text>
+      <View className="mb-1 min-h-[44px] flex-row items-center gap-2">
+        <Text accessibilityLiveRegion="polite" className="flex-1 text-base font-bold text-slate-900 dark:text-white">
+          {results.length} lowongan
+        </Text>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: sortOpen }}
+          accessibilityLabel={`Urutkan, ${sortLabels[sort]}`} onPress={() => setSortOpen(!sortOpen)}
+          className="min-h-[44px] flex-row items-center gap-1">
+          <Ionicons name="swap-vertical" size={16} color="#8492A6" />
+          <Text className="text-xs font-bold text-slate-600 dark:text-slate-300">{sortLabels[sort]}</Text>
+        </Pressable>
+        {searching && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Atur ulang pencarian" onPress={resetSearch}
+            className="h-11 w-11 items-center justify-center">
+            <Ionicons name="refresh-outline" size={20} color="#8492A6" />
+          </Pressable>
+        )}
+      </View>
+      {sortOpen && (
+        <View className="mb-3 rounded-2xl bg-slate-100 px-3 py-1 dark:bg-slate-900">
+          {(Object.keys(sortLabels) as JobSort[]).map((item) => (
+            <Pressable key={item} accessibilityRole="radio" accessibilityState={{ checked: item === sort }}
+              className="min-h-[44px] flex-row items-center justify-between"
+              onPress={() => {
+                setSort(item);
+                setSortOpen(false);
+                remember({ ...current, sort: item });
+              }}>
+              <Text className="font-semibold text-slate-800 dark:text-white">{sortLabels[item]}</Text>
+              {sort === item && <Ionicons name="checkmark-circle" size={20} color="#84CC16" />}
             </Pressable>
-          );
-        })}
-      </ScrollView>
-
-      <Text className="mb-3 mt-5 text-sm text-slate-500 dark:text-slate-300">
-        {sorted.length} lowongan ditemukan
-      </Text>
-      {sorted.map((job) => (
+          ))}
+        </View>
+      )}
+      {results.map((job) => {
+        const km = jobDistanceKm(job.location, userLocation);
+        return (
         <JobCard
           key={job.id}
           job={job}
+          showPublication
+          matchPercent={sort === 'match' ? matchPercent(job, skills) : undefined}
+          distanceLabel={Number.isFinite(km) && (sort === 'nearest' || filters.radiusKm)
+            ? km === 0 ? 'Satu wilayah' : `≈ ${km} km` : undefined}
           boosted={boostedForMe.has(job.id)}
           isSaved={savedJobIds.includes(job.id)}
           onSave={() => {
             if (savedJobIds.includes(job.id)) unsaveJob(job.id);
             else saveJob(job.id);
           }}
-          onPress={() => router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } })}
+          onPress={() => {
+            if (searching) remember(current);
+            router.push({ pathname: '/(jobseeker)/job/[id]', params: { id: job.id } });
+          }}
         />
-      ))}
-      {sorted.length === 0 ? (
-        <Text className="mt-8 text-center text-base text-slate-400">Tidak ada lowongan yang cocok. Coba kata kunci lain.</Text>
-      ) : null}
+        );
+      })}
+      {results.length === 0 && (
+        <View className="items-center rounded-2xl bg-slate-50 px-5 py-8 dark:bg-slate-900">
+          <Ionicons name="search-outline" size={32} color="#94A3B8" />
+          <Text className="mt-3 text-center text-lg font-bold text-slate-900 dark:text-white">Belum ada yang cocok</Text>
+          <Text className="mt-1 text-center text-sm text-slate-600 dark:text-slate-300">
+            Coba ubah kata kunci atau filter yang dipilih.
+          </Text>
+          <Pressable accessibilityRole="button" onPress={resetSearch} className="mt-5 rounded-full bg-primary px-5 py-3">
+            <Text className="font-bold text-slate-950">Lihat semua lowongan</Text>
+          </Pressable>
+        </View>
+      )}
     </ScrollView>
   );
 }

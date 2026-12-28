@@ -43,7 +43,7 @@ interface AppState {
   reports: ContentReport[];
   login: (user: AppUser) => void;
   logout: () => void;
-  updateProfile: (partial: Pick<AppUser, 'name' | 'email' | 'phone' | 'photo'>) => void;
+  updateProfile: (partial: Pick<AppUser, 'name' | 'email' | 'phone' | 'photo' | 'experience' | 'education'>) => void;
   setSkills: (skills: string[]) => void;
   markNotificationsRead: (ids: string[]) => void;
   markChatRead: (id: string) => void;

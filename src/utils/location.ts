@@ -2,8 +2,14 @@ import type { BoostReach } from '@/types';
 
 const CITY_COORDS: Record<string, [number, number]> = {
   jakarta: [-6.2, 106.85],
+  bekasi: [-6.24, 107],
+  tangerang: [-6.18, 106.63],
+  depok: [-6.4, 106.82],
   bandung: [-6.92, 107.61],
   surabaya: [-7.25, 112.75],
+  benowo: [-7.23, 112.62],
+  gresik: [-7.16, 112.65],
+  sidoarjo: [-7.45, 112.72],
   semarang: [-6.97, 110.42],
   yogyakarta: [-7.79, 110.37],
   medan: [3.59, 98.67],
@@ -11,8 +17,17 @@ const CITY_COORDS: Record<string, [number, number]> = {
   denpasar: [-8.65, 115.21],
 };
 
+function cityName(location: string) {
+  return location.split('(')[0].trim().toLowerCase().replace(/^(kota|kabupaten|kecamatan)\s+/, '');
+}
+
 function coordsFor(city: string): [number, number] | undefined {
-  return CITY_COORDS[city.trim().toLowerCase()];
+  const key = cityName(city);
+  return Object.hasOwn(CITY_COORDS, key) ? CITY_COORDS[key] : undefined;
+}
+
+export function hasCityCoordinates(city: string) {
+  return !!coordsFor(city);
 }
 
 function haversineKm(a: [number, number], b: [number, number]): number {
@@ -28,19 +43,17 @@ function haversineKm(a: [number, number], b: [number, number]): number {
 /** Apakah boost lowongan ini berlaku untuk pengguna di kota tertentu sesuai jangkauan yang dipilih pemberi kerja. */
 export function isBoostEffective(reach: BoostReach, jobLocation: string, userLocation: string): boolean {
   if (reach === 'national') return true;
-  const city = jobLocation.split('(')[0].trim();
   if (reach === 'city') {
-    return city.toLowerCase() === userLocation.trim().toLowerCase();
+    return !!cityName(jobLocation) && cityName(jobLocation) === cityName(userLocation);
   }
   return jobDistanceKm(jobLocation, userLocation) <= 50;
 }
 
-/** Jarak dalam km dari kota pengguna ke lokasi lowongan. Lowongan murni Remote berjarak 0. */
+/** Perkiraan jarak antarpusat wilayah. Infinity berarti jarak fisik tidak tersedia. */
 export function jobDistanceKm(location: string, userLocation: string): number {
-  const city = location.split('(')[0].trim();
-  if (city.toLowerCase() === 'remote') return 0;
+  if (/\bremote\b/i.test(location)) return Infinity;
   const from = coordsFor(userLocation);
-  const to = coordsFor(city);
-  if (!from || !to) return 9999;
+  const to = coordsFor(location);
+  if (!from || !to) return Infinity;
   return Math.round(haversineKm(from, to));
 }

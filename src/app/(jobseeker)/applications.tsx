@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
-import BackButton from '@/components/BackButton';
+import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { Card } from '@/components/ui/Card';
 import { RatingModal } from '@/components/ui/RatingModal';
 import { JOBS } from '@/data/mock';
@@ -111,10 +111,9 @@ export default function ApplicationsScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <BackButton />
-      <Text className="mt-4 text-2xl font-black text-slate-900 dark:text-white">Lamaran Saya</Text>
+      <ScreenHeading title="Lamaran saya" />
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-        Pantau perkembangan setiap lamaran yang telah Anda ajukan, dari terkirim hingga keputusan akhir.
+        Pantau status lamaran dan hasil seleksi.
       </Text>
 
       <View className="mt-5 gap-3">

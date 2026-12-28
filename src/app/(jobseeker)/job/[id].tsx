@@ -79,6 +79,7 @@ export default function JobDetailScreen() {
       <View className="mt-4 flex-row gap-2">
         <Badge label={JOB_TYPE_LABELS[job.jobType] ?? job.jobType} variant="accent" />
         <Badge label={job.category} variant="neutral" />
+        <Badge label={job.workMode} variant="neutral" />
       </View>
 
       <Text className="mt-3 text-xs font-black text-slate-400 uppercase tracking-wider">{job.location}</Text>
@@ -159,6 +160,12 @@ export default function JobDetailScreen() {
           <Ionicons name="list-outline" size={20} color="#D4FF00" />
           <Text className="font-bold text-slate-900 dark:text-white text-lg">Syarat & Kualifikasi</Text>
         </View>
+        <Text className="text-slate-700 dark:text-slate-200">
+          {job.minimumEducation === 'Tanpa syarat' ? 'Tanpa syarat pendidikan' : `Pendidikan minimal ${job.minimumEducation}`}
+        </Text>
+        <Text className="mt-2 text-slate-700 dark:text-slate-200">
+          {job.experience === 'Tanpa pengalaman' ? 'Terbuka tanpa pengalaman kerja' : `Pengalaman kerja ${job.experience}`}
+        </Text>
         {job.requirements.map((r, i) => (
           <View key={i} className="flex-row items-start gap-3 mt-3">
             <View className="h-2.5 w-2.5 rounded-full bg-primary mt-1 flex-shrink-0" />

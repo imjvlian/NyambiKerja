@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import BackButton from '@/components/BackButton';
+import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function PortfolioScreen() {
@@ -13,23 +13,21 @@ export default function PortfolioScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-14 pt-6">
-      <View className="flex-row items-start justify-between mb-2">
-        <BackButton className="p-2" />
-        <Text className="text-2xl font-black text-slate-900 dark:text-white">Portofolio Saya</Text>
-      </View>
+      <ScreenHeading title="Portofolio saya" />
 
       {portfolios.length === 0 ? (
         <View className="mt-16 items-center">
           <Ionicons name="briefcase-outline" size={56} color="#94A3B8" />
-          <Text className="mt-4 text-lg font-black text-slate-900 dark:text-white">Belum Ada Portofolio</Text>
+          <Text className="mt-4 text-lg font-black text-slate-900 dark:text-white">Belum ada portofolio</Text>
           <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300 text-center px-8">
-            Unggah hasil pekerjaan atau link portofolio Anda untuk ditampilkan di profil dan dapat tawaran dari pemberi kerja.
+            Tampilkan contoh hasil kerja atau tautan proyek Anda di profil.
           </Text>
-          <Button title="Upload Portofolio Pertama" className="mt-8 w-full" onPress={() => router.push('/(jobseeker)/portfolio/upload' as any)} />
+          <Button title="Tambah karya pertama" className="mt-8 w-full" onPress={() => router.push('/(jobseeker)/portfolio/upload')} />
         </View>
       ) : (
         <>
-          <View className="mt-6 space-y-4">
+          <View className="mt-3 gap-3">
+            <Button title="Tambah portofolio" onPress={() => router.push('/(jobseeker)/portfolio/upload')} />
             {portfolios.map((item) => (
               <Card key={item.id} className="p-4">
                 <View className="flex-row items-start justify-between mb-3">
@@ -47,15 +45,19 @@ export default function PortfolioScreen() {
                     </Text>
                   </View>
                   <Pressable
-                    onPress={() => removePortfolio(item.id)}
-                    className="p-2 rounded-full bg-red-100 dark:bg-red-900">
+                    accessibilityRole="button" accessibilityLabel={`Hapus ${item.title}`}
+                    onPress={() => Alert.alert('Hapus karya ini?', item.title, [
+                      { text: 'Batal', style: 'cancel' },
+                      { text: 'Hapus', style: 'destructive', onPress: () => removePortfolio(item.id) },
+                    ])}
+                    className="h-11 w-11 items-center justify-center rounded-full bg-red-50 dark:bg-red-500/10">
                     <Ionicons name="trash-outline" size={18} color="#EF4444" />
                   </Pressable>
                 </View>
                 <Text className="mt-2 text-sm leading-5 text-slate-600 dark:text-slate-300">{item.description}</Text>
                 <View className="mt-4 flex-row gap-2">
                   <Pressable
-                    onPress={() => router.push({ pathname: '/(jobseeker)/portfolio/[id]', params: { id: item.id } } as any)}
+                    onPress={() => router.push({ pathname: '/(jobseeker)/portfolio/[id]', params: { id: item.id } })}
                     className="flex-1 items-center justify-center py-3 rounded-xl bg-primary/10 dark:bg-primary/5 border border-primary/20 dark:border-primary/10">
                     <Text className="text-sm font-medium text-primary-700 dark:text-primary">Lihat Detail</Text>
                   </Pressable>

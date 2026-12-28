@@ -24,5 +24,5 @@ const sections = [
 ];
 
 export default function TermsScreen() {
-  return <LegalScreen title="Syarat & Ketentuan" sections={sections} />;
+  return <LegalScreen document="terms" sections={sections} />;
 }

@@ -8,10 +8,10 @@ import { AD_TASKS, GIGS } from '@/data/mock';
 export default function GigsScreen() {
   const router = useRouter();
   return (
-    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Text className="text-2xl font-black text-slate-900 dark:text-white">Sampingan Cepat</Text>
+    <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
+      <Text className="text-2xl font-black text-slate-900 dark:text-white">Sampingan</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-        Tugas sederhana dengan imbalan per tugas. Kerjakan, kirim bukti, dan terima pembayaran.
+        Pilih tugas dan kirim bukti untuk mendapatkan imbalan.
       </Text>
 
       <View className="mt-5">
@@ -20,9 +20,9 @@ export default function GigsScreen() {
         ))}
       </View>
 
-      <Text className="mb-1 mt-6 text-lg font-black text-slate-900 dark:text-white">Tugas Berhadiah</Text>
+      <Text className="mb-1 mt-3 text-lg font-black text-slate-900 dark:text-white">Tugas berhadiah</Text>
       <Text className="mb-3 text-sm text-slate-500 dark:text-slate-300">
-        Selesaikan tugas berhadiah berikut untuk memperoleh poin tambahan.
+        Kumpulkan poin tambahan dari tugas berikut.
       </Text>
       <View className="gap-3">
         {AD_TASKS.map((ad) => (

@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import BackButton from '@/components/BackButton';
+import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { Input } from '@/components/ui/Input';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -35,10 +36,7 @@ export default function PortfolioDetailScreen() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-14 pt-6">
-      <View className="flex-row items-start justify-between mb-2">
-        <BackButton className="p-2" />
-        <Text className="text-xl font-black text-slate-900 dark:text-white">Detail Portofolio</Text>
-      </View>
+      <ScreenHeading title="Detail portofolio" />
 
       <View className="flex-row items-center gap-2">
         <Badge label={item.mediaKind === 'link' ? 'Tautan' : item.mediaKind === 'file' ? 'File' : 'Gambar'} variant="accent" />

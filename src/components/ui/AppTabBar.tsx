@@ -20,8 +20,8 @@ export function AppTabBar({ state, descriptors, emitter, navigateToTab, insets, 
   const lastActiveTabName = useAppStore((s) => s.lastActiveTabName);
   const setLastActiveTabName = useAppStore((s) => s.setLastActiveTabName);
   const isDark = theme === 'dark';
-  const activeColor = isDark ? '#D4FF00' : '#84CC16';
-  const inactiveColor = '#94A3B8';
+  const activeColor = isDark ? '#D4FF00' : '#4D7C0F';
+  const inactiveColor = isDark ? '#94A3B8' : '#64748B';
 
   const visibleRoutes = state.routes.filter((route) => visibleNames.includes(route.name));
   const focusedRoute = state.routes[state.index];

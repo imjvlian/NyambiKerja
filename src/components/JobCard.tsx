@@ -10,11 +10,12 @@ interface Props {
   matchPercent?: number;
   boosted?: boolean;
   distanceLabel?: string;
+  showPublication?: boolean;
   isSaved?: boolean;
   onSave?: () => void;
 }
 
-export function JobCard({ job, onPress, matchPercent, boosted, distanceLabel, isSaved, onSave }: Props) {
+export function JobCard({ job, onPress, matchPercent, boosted, distanceLabel, showPublication, isSaved, onSave }: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -35,13 +36,18 @@ export function JobCard({ job, onPress, matchPercent, boosted, distanceLabel, is
         </Pressable>
       </View>
       <Text className="mt-2 text-sm text-slate-500 dark:text-slate-300">
-        {job.location} · {formatRupiah(job.salary)}/{job.salaryType}
+        {showPublication ? job.location.split('(')[0].trim() : job.location} · {formatRupiah(job.salary)}/{job.salaryType}
         {distanceLabel ? ` · ${distanceLabel}` : ''}
       </Text>
       <View className="mt-3 flex-row flex-wrap gap-2">
         {boosted ? <Badge label="Unggulan" variant="accent" /> : null}
         <Badge label={job.category} variant="neutral" />
         {matchPercent !== undefined && matchPercent > 0 ? <Badge label={`${matchPercent}% sesuai keahlian`} variant="accent" /> : null}
+        {showPublication && (
+          <Text className="ml-auto self-center text-xs text-slate-500 dark:text-slate-400">
+            {job.workMode} · {new Date(job.publishedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
+          </Text>
+        )}
       </View>
     </Pressable>
   );
