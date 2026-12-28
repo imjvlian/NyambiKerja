@@ -1,7 +1,10 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { Negotiation } from './Negotiation';
 import { Text, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { formatRupiah } from '@/utils/format';
-import { statusLabels, type Project, type Side } from '@/utils/projects';
+import { otherSide, statusLabels, type Project, type Side } from '@/utils/projects';
 
 export interface PanelProps {
   project: Project;
@@ -9,7 +12,9 @@ export interface PanelProps {
   onChange: (next: Project) => void;
 }
 
-export function ProjectPanel({ project }: PanelProps) {
+export function ProjectPanel({ project, side: initial, onChange }: PanelProps) {
+  const [side, setSide] = useState(initial);
+  const props = { project, side, onChange };
   return (
     <View className="gap-3">
       <Card className="gap-2">
@@ -23,6 +28,14 @@ export function ProjectPanel({ project }: PanelProps) {
         <Text className="mt-1 font-bold text-slate-900 dark:text-white">Kebutuhan proyek</Text>
         <Text selectable className="leading-5 text-slate-700 dark:text-slate-200">{project.brief}</Text>
       </Card>
+      <View className="gap-2">
+        <Text className="font-bold text-slate-900 dark:text-white">
+          {side === initial ? 'Anda' : 'Simulasi'} · {side === 'worker' ? 'Freelancer' : 'Pemberi kerja'}
+        </Text>
+        <Button title={side === initial ? 'Simulasikan pihak lain' : 'Kembali ke peran saya'}
+          variant="outline" onPress={() => setSide(otherSide(side))} />
+      </View>
+      <Negotiation key={side} {...props} />
     </View>
   );
 }

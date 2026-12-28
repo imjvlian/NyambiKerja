@@ -16,6 +16,7 @@ export interface Project {
   days: number;
   revisions: number;
   price: number;
+  bids?: { by: Side; price: number; at: number }[];
   createdAt: number;
   status: 'pending' | 'declined' | 'agreed' | 'active' | 'submitted' | 'revision' | 'completed';
 }
@@ -54,4 +55,18 @@ export function canAdd(projects: Project[], next: Project) {
     item.owner === next.owner && item.packageId === next.packageId &&
     item.freelancerId === next.freelancerId && item.brief === next.brief && item.status === 'pending'
   ));
+}
+
+export function bidHistory(project: Project) {
+  return project.bids ?? [{ by: project.creator, price: project.price, at: project.createdAt }];
+}
+
+export function respond(project: Project, side: Side, action: 'agree' | 'decline' | 'counter',
+  input = '', at = Date.now()): Project {
+  const bids = bidHistory(project);
+  if (project.status !== 'pending' || bids.at(-1)?.by === side) return project;
+  if (action !== 'counter') return { ...project, status: action === 'agree' ? 'agreed' : 'declined' };
+  const price = parsePrice(input);
+  if (!price || price === project.price) return project;
+  return { ...project, price, bids: [...bids, { by: side, price, at }] };
 }

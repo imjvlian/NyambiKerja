@@ -6,9 +6,9 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–03 dan 04.1–04.3 selesai dalam simulasi lokal. Terakhir penawaran paket dari Pelamar dan proyek demo dari Sampingan, tersimpan per akun.
-- Typecheck, lint, 47 tes dan smoke Android lulus. Formulir diperiksa di HP tanpa mengirim penawaran. Lint 4 peringatan.
-- **Berikutnya 04.4 — Negosiasi harga.** Lihat checklist ROADMAP.md dan periksa kondisi Git sebelum memulai.
+- Tahap 01–03 dan 04.1–04.4 selesai dalam simulasi lokal. Terakhir negosiasi bergiliran, riwayat tarif dan simulasi lawan transaksi.
+- Typecheck, lint, 49 tes dan smoke Android lulus. Panel negosiasi diperiksa dengan data terisolasi di HP. Proyek tidak dikirim ke pengguna lain.
+- **Berikutnya 04.5 — Kontrak pekerjaan.** Lihat checklist ROADMAP.md dan periksa kondisi Git sebelum memulai.
 - Referensi awal ada di `src/app/(employer)/applicants.tsx`, `src/app/(employer)/freelancers.tsx`, `src/app/(employer)/freelancer/[id].tsx`, `src/app/(employer)/post-gig.tsx`, `src/app/(jobseeker)/gigs.tsx`, dan `src/app/(jobseeker)/gig/[id].tsx`. Di PowerShell gunakan `Get-Content -LiteralPath` untuk nama file dengan kurung siku.
 - Checklist utama dan urutan tahap ada di [ROADMAP.md](ROADMAP.md). Daftar pekerjaan Tahap 04 masih perlu divalidasi lewat audit.
 

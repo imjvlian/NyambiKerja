@@ -27,7 +27,7 @@ export default function ProjectsScreen() {
   const project = mine.find(item => item.id === projectId);
   const employer = user.role === 'employer';
   const open = (id: string) => router.push({ pathname: '/projects', params: { projectId: id } });
-  const offer = selection && makeOffer(user, selection.pkg, selection.person.id, selection.person.name, brief, price);
+  const offer = selection && makeOffer(user, selection.pkg, selection.person.id, selection.person.name, brief, price, 0);
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" keyboardShouldPersistTaps="handled"
@@ -62,7 +62,8 @@ export default function ProjectsScreen() {
           </Text>
           <Button title="Kirim penawaran" disabled={!offer} onPress={() => {
             if (!offer) return;
-            if (!save({ ...offer, id: 'project-' + Date.now(), createdAt: Date.now() })) {
+            const now = Date.now();
+            if (!save({ ...offer, id: 'project-' + now, createdAt: now })) {
               setError('Penawaran yang sama masih menunggu. Periksa daftar proyek.');
               return;
             }

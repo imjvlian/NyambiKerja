@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canAdd, makeOffer, parsePrice, ownerKey } from '../src/utils/projects.ts';
+import { respond, bidHistory, canAdd, makeOffer, parsePrice, ownerKey } from '../src/utils/projects.ts';
 
 const user = { role: 'employer', name: 'Demo', email: ' Tes@example.com ' };
 const pkg = { id: 'pkg', title: 'Poster', scope: 'Satu poster', days: 2, revisions: 1 };
@@ -20,4 +20,22 @@ test('Tolak angka ambigu, brief kosong, dan duplikat yang masih menunggu', () =>
   assert.equal(makeOffer(user, pkg, 'fl-2', 'Siti', '  ', '10000'), null);
   assert.equal(canAdd([offer], { ...offer, id: 'baru' }), false);
   assert.equal(canAdd([{ ...offer, status: 'declined' }], { ...offer, id: 'baru' }), true);
+});
+
+test('Negosiasi bergiliran, menyimpan harga awal dan mengunci nilai setelah disepakati', () => {
+  assert.equal(respond(offer, 'employer', 'agree'), offer);
+  assert.equal(respond(offer, 'worker', 'counter', '250000'), offer);
+  const counter = respond(offer, 'worker', 'counter', '300000');
+  assert.deepEqual(bidHistory(counter).map(item => item.price), [250000, 300000]);
+  assert.equal(respond(counter, 'worker', 'agree'), counter);
+  const accepted = respond(counter, 'employer', 'agree');
+  assert.equal(accepted.status, 'agreed');
+  assert.equal(accepted.price, 300000);
+  assert.equal(respond(accepted, 'worker', 'decline'), accepted);
+});
+
+test('Penolakan menutup penawaran', () => {
+  const rejected = respond(offer, 'worker', 'decline');
+  assert.equal(rejected.status, 'declined');
+  assert.equal(respond(rejected, 'worker', 'agree'), rejected);
 });

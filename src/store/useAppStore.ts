@@ -5,11 +5,9 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import * as Location from 'expo-location';
 import { APPLICATION_STATUS_LABELS } from '@/types';
-import { removeResume } from '@/utils/resumeFile';
+import { removeResume, resumeFile } from '@/utils/resumeFile';
 import { advance, applicationError, reminderTime, type RecruitmentAction, type Submission } from '@/utils/recruitment';
-import { resumeFile } from '@/utils/resumeFile';
 import { File, Paths } from 'expo-file-system';
-import type { Job } from '@/types';
 import { skillProfile, type Skill } from '@/utils/skills';
 import type {
   ApplicationStatus,
@@ -18,6 +16,7 @@ import type {
   BoostReach,
   ContentReport,
   GigClaim,
+  Job,
   PortfolioItem,
   ReportStatus,
   WalletTransaction,
