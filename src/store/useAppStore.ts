@@ -1,4 +1,5 @@
-import { validTopUp, validWithdrawal } from '@/utils/walletInput';
+import { requestWithdrawal, resolveWithdrawal } from '@/utils/withdrawals';
+import { validTopUp } from '@/utils/walletInput';
 import { emptyWallet, migrateWallet, recordEntry, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
 import { bindNotificationAccount } from '@/store/notificationSettings';
 import type { Thread } from '@/utils/chats';
@@ -77,6 +78,7 @@ interface AppState extends WalletSession {
   completeGig: (worker: string, gigId: string, approved: boolean) => boolean;
   watchAd: (adId: string, points: number, title: string) => void;
   topUpBalance: (amount: number, method: string, description: string) => boolean;
+  reviewWithdrawal: (id: string, approve: boolean, reason?: string) => boolean;
   withdrawBalance: (amount: number, targetAccount: string, description: string) => boolean;
   addPortfolio: (item: Omit<PortfolioItem, 'id' | 'createdAt'>) => void;
   removePortfolio: (id: string) => void;
@@ -366,11 +368,20 @@ export const useAppStore = create<AppState>()(
 
       withdrawBalance: (amount, targetAccount) => {
         const state = get();
-        if (!state.walletOwner || !validWithdrawal(amount, targetAccount, state.balance)) return false;
-        const updates = recordEntry(state, { amount, kind: 'debit', description: 'Tarik saldo', target: targetAccount });
+        if (!state.walletOwner) return false;
+        const updates = requestWithdrawal(state, amount, targetAccount);
         if (!updates) return false;
         set(updates);
-        void sendLocalNotification('Penarikan simulasi', 'Saldo dompet berkurang.', { type: 'wallet_withdraw' });
+        void sendLocalNotification('Pengajuan penarikan', 'Saldo ditahan hingga admin meninjau pengajuan.', { type: 'wallet_withdraw' });
+        return true;
+      },
+
+      reviewWithdrawal: (id, approve, reason) => {
+        const state = get();
+        if (state.user?.role !== 'admin') return false;
+        const wallets = resolveWithdrawal(state.wallets, id, approve, reason);
+        if (!wallets) return false;
+        set({ wallets });
         return true;
       },
 

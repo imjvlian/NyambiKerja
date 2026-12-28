@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -135,6 +136,10 @@ export default function WalletScreen() {
             <Text className="mt-2 text-center text-xs text-slate-600 dark:text-slate-400">
               Transaksi lokal tanpa perpindahan uang nyata.
             </Text>
+            {employer && (
+              <Button title="Verifikasi bukti tugas" variant="outline" className="mt-3"
+                onPress={() => router.push('/(employer)/proofs')} />
+            )}
             <Text className="mb-3 mt-6 text-lg font-black text-slate-900 dark:text-white">Riwayat transaksi ({rows.length})</Text>
             <View className="flex-row items-center gap-2 rounded-2xl border border-slate-200 bg-white pl-3 dark:border-slate-700 dark:bg-slate-900">
               <Ionicons name="search" size={18} color="#8491a5" />
@@ -177,7 +182,7 @@ export default function WalletScreen() {
       <WalletTopUpModal visible={modal === 'topup'} onClose={() => setModal(undefined)}
         onSuccess={() => { reset(); Alert.alert('Saldo simulasi bertambah', 'Lihat rinciannya di riwayat transaksi.'); }} />
       <WalletWithdrawModal visible={modal === 'withdraw'} onClose={() => setModal(undefined)}
-        onSuccess={() => { reset(); Alert.alert('Penarikan simulasi tercatat', 'Periksa statusnya di riwayat transaksi.'); }} />
+        onSuccess={() => { reset(); Alert.alert('Menunggu persetujuan admin', 'Saldo ditahan. Periksa statusnya di riwayat transaksi.'); }} />
     </View>
   );
 }

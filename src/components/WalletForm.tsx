@@ -90,6 +90,7 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
               <>
                 <Text className={label}>{withdraw ? 'Tujuan' : 'Metode pembayaran'}</Text>
                 <Text className={hint}>{withdraw ? target : method}</Text>
+                {withdraw && <Text className={hint}>Saldo ditahan sampai admin meninjau pengajuan di perangkat ini. Jika ditolak, saldo dikembalikan.</Text>}
                 <Text className={label}>Saldo tersedia setelah konfirmasi</Text>
                 <Text className={hint}>{valid ? formatRupiah(nextBalance) : 'Periksa kembali nominal transaksi.'}</Text>
                 {failed && <Text accessibilityRole="alert" className="text-red-700 dark:text-red-300">

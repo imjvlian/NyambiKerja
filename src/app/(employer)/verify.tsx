@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
@@ -46,9 +47,10 @@ export default function VerifyScreen() {
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <Text className="text-2xl font-black text-slate-900 dark:text-white">Verifikasi task</Text>
       <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-        Periksa bukti pengerjaan. Apabila disetujui, imbalan akan masuk ke saldo pekerja.
+        Daftar contoh di bawah tidak mengubah saldo. Buka bukti tugas lokal untuk memproses imbalan.
       </Text>
 
+      <Button title="Buka bukti tugas lokal" className="mt-4" onPress={() => router.push('/(employer)/proofs')} />
       <View className="mt-5 gap-3">
         {INITIAL.map((s) => {
           const status = statuses[s.id];

@@ -65,7 +65,9 @@ Pesan dan draf tersimpan per akun pada perangkat. Balasan otomatis hanya simulas
 - [x] 06.1 Saldo dan riwayat per akun, imbalan iklan dan pembayaran tugas terverifikasi
 - [x] 06.2 Dompet kedua peran, ringkasan, filter ringkas dan detail transaksi
 - [x] 06.3 Isi dan tarik saldo, validasi, tujuan tersamarkan dan konfirmasi
-- [ ] 06.4 Antrean admin, persetujuan penarikan, penolakan dan pengembalian saldo
+- [x] 06.4 Antrean admin, persetujuan penarikan, penolakan dan pengembalian saldo
+
+Dompet hanya simulasi pada satu perangkat. Isi saldo langsung menambah saldo tersedia. Penarikan minimal Rp10.000 memakai empat digit contoh. Saldo ditahan saat pengajuan dan dikembalikan jika ditolak. Admin melihat antrean dari transaksi lokal. Verifikasi bukti tugas lokal memindahkan imbalan dari dompet pemberi kerja ke pekerja. Pembayaran proyek freelance dan boost belum terhubung ke dompet.
 
 ## Tahap berikutnya yang perlu diaudit
 

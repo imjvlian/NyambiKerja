@@ -1,3 +1,4 @@
+import { withdrawalQueue } from '@/utils/withdrawals';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -10,7 +11,7 @@ import { formatRupiah } from '@/utils/format';
 const STATS: { label: string; value: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { label: 'Total Pengguna', value: '12.480', icon: 'people-outline' },
   { label: 'Lowongan Aktif', value: '1.284', icon: 'briefcase-outline' },
-  { label: 'Penarikan Menunggu', value: '7', icon: 'cash-outline' },
+  { label: 'Penarikan Menunggu', value: '', icon: 'cash-outline' },
   { label: 'Pendapatan Boost', value: 'Rp8.450.000', icon: 'rocket-outline' },
 ];
 
@@ -46,6 +47,7 @@ function MenuCard({
 
 export default function AdminHome() {
   const router = useRouter();
+  const pending = useAppStore(s => withdrawalQueue(s.wallets).filter(item => item.status === 'pending').length);
   const user = useAppStore((s) => s.user);
   const theme = useAppStore((s) => s.theme);
   const boostedEntries = useAppStore((s) => s.boostedEntries);
@@ -64,7 +66,7 @@ export default function AdminHome() {
             <View className="mb-2 h-10 w-10 items-center justify-center rounded-xl bg-primary/25 dark:bg-primary/15">
               <Ionicons name={s.icon} size={20} color={theme === 'dark' ? '#D4FF00' : '#0F172A'} />
             </View>
-            <Text className="text-center text-xl font-black text-slate-900 dark:text-primary">{s.value}</Text>
+            <Text className="text-center text-xl font-black text-slate-900 dark:text-primary">{s.value || pending.toString()}</Text>
             <Text className="mt-1 text-center text-xs text-slate-500 dark:text-slate-300">{s.label}</Text>
           </Card>
         ))}

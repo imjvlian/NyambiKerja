@@ -11,6 +11,7 @@ export function useNotices() {
   const { threads, employer, markRead: readChat } = useChats();
   const alerts = useJobAlertItems();
   const user = useAppStore(s => s.user);
+  const transactions = useAppStore(s => s.transactions);
   const projects = useAppStore(s => s.projects);
   const submissions = useAppStore(s => s.submissions);
   const applicantKey = useAppStore(s => s.applicantKey);
@@ -18,10 +19,10 @@ export function useNotices() {
   const markNotificationsRead = useAppStore(s => s.markNotificationsRead);
   const account = user && user.role !== 'admin' ? ownerKey(user) : '';
   const items = useMemo(() => buildNotices({
-    account, employer, applicantKey, projects, submissions, alerts, threads, readIds,
+    account, employer, applicantKey, transactions, projects, submissions, alerts, threads, readIds,
     examples: employer ? EMPLOYER_NOTIFICATIONS : NOTIFICATIONS,
     projectLabels: statusLabels, stageLabels,
-  }), [account, employer, applicantKey, projects, submissions, alerts, threads, readIds]);
+  }), [account, employer, applicantKey, transactions, projects, submissions, alerts, threads, readIds]);
 
   function markRead(selected: Notice[]) {
     const { ids, threads: chats } = readTargets(selected);

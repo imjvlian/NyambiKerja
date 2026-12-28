@@ -73,8 +73,11 @@ export function recordEntry(wallet: Wallet, entry: Pick<WalletTransaction, 'amou
   if (!Number.isSafeInteger(amount) || amount <= 0) return;
   const balance = wallet.balance + (kind === 'credit' ? amount : -amount);
   if (!Number.isSafeInteger(balance) || balance < 0) return;
+  // Even after a credit, every held withdrawal must remain refundable.
+  const held = wallet.transactions.reduce((sum, tx) => sum + (tx.status === 'pending' ? tx.amount : 0), 0);
+  if (!Number.isSafeInteger(balance + held)) return;
   const tx: WalletTransaction = {
-    status: 'approved', ...entry, id: 'tx-' + now + '-' + wallet.transactions.length,
+    status: 'approved', ...entry, id: 'tx-' + now + '-' + wallet.transactions.length + '-' + Math.random().toString(36).slice(2, 10),
     createdAt: now, date: new Date(now).toLocaleDateString('id-ID'), balanceAfter: balance,
   };
   return { balance, transactions: [tx, ...wallet.transactions] };

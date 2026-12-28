@@ -1,5 +1,5 @@
 import type { Href } from 'expo-router';
-import type { Job } from '../types/index';
+import type { Job, WalletTransaction } from '../types/index';
 import type { Thread } from './chats';
 import type { Project } from './projects';
 import type { Stage, Submission } from './recruitment';
@@ -36,6 +36,7 @@ interface Sources {
   employer: boolean;
   applicantKey?: string;
   projects: Project[];
+  transactions?: WalletTransaction[];
   submissions: Submission[];
   alerts: { id: string; job: Job }[];
   threads: Thread[];
@@ -65,6 +66,19 @@ export function buildNotices(s: Sources): Notice[] {
       href: s.employer
         ? { pathname: '/(employer)/chat/[id]', params: { id: thread.id } }
         : { pathname: '/(jobseeker)/chat/[id]', params: { id: thread.id } },
+    });
+  }
+
+  for (const tx of s.transactions ?? []) {
+    if (!tx.createdAt) continue;
+    const at = tx.reviewedAt ?? tx.createdAt;
+    const id = s.account + ':wallet:' + tx.id + ':' + tx.status;
+    const desc = tx.status === 'pending' ? 'Menunggu persetujuan admin'
+      : tx.status === 'rejected' ? 'Ditolak · Saldo dikembalikan'
+      : tx.kind === 'credit' ? 'Saldo masuk' : 'Saldo keluar';
+    result.push({
+      id, category: 'Saldo', title: tx.description, desc, at, time: dateTime(at), unread: !read.has(id),
+      href: s.employer ? '/(employer)/wallet' : '/(jobseeker)/wallet',
     });
   }
 
