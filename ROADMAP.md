@@ -87,7 +87,8 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] 08.2b Akses pengelolaan proyek dev, migrasi awal profil dan aturan akses
 - [x] 08.3a OTP email 6 digit di Supabase dan templat konfirmasi serta pemulihan di repositori
 - [x] 08.3b Pasang templat di Dashboard dan integrasikan Auth, pendaftaran, pemulihan, sesi dan peran
-- [ ] 08.4 Profil, perusahaan, preferensi, Cloudinary untuk semua gambar dan Storage privat untuk dokumen
+- [x] 08.4a Migrasi profil dan bucket PDF privat, Edge Function Cloudinary
+- [ ] 08.4b Sinkronisasi profil, perusahaan, preferensi, gambar dan dokumen di aplikasi
 - [ ] 08.5 Lowongan, pencarian, lamaran dan rekrutmen
 - [ ] 08.6 Tugas, kuota, bukti dan proyek freelance
 - [ ] 08.7 Chat, notifikasi dan sinkronisasi

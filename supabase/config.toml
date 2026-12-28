@@ -10,3 +10,7 @@ content_path = "./supabase/templates/confirmation.html"
 [auth.email.template.recovery]
 subject = "Atur ulang kata sandi Nyambi Kerja"
 content_path = "./supabase/templates/recovery.html"
+
+# Validate user tokens through Supabase Auth inside the function, including asymmetric JWTs.
+[functions.nyambi-images]
+verify_jwt = false

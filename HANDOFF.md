@@ -6,10 +6,10 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–07 selesai dalam simulasi lokal. Tahap 08.1–08.3b selesai di kode. Baca BACKEND.md dan ROADMAP.md. Pemilik mengonfirmasi pemasangan templat OTP 6 digit.
+- Tahap 01–07 selesai dalam simulasi lokal. Tahap 08.1–08.4a selesai di kode. Baca BACKEND.md dan ROADMAP.md. Pemilik mengonfirmasi pemasangan templat OTP 6 digit.
 - Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Cocokkan --remote=<ref> dengan .env.local. Login, registrasi, pemulihan dan sesi memakai Supabase. Sesi demo lama di HP dipertahankan sampai pemilik keluar sendiri. Jangan logout atau mengirim email untuk pengujian. Setelah logout perlu akun Supabase.
-- Typecheck, lint, 115 tes dan smoke Android lulus. Formulir diperiksa lewat rute sementara yang sudah dihapus. Pengiriman OTP nyata, login lintas perangkat dan pemulihan sesi nyata belum diuji. Uji dengan akun khusus bila diizinkan.
-- **Berikutnya 08.4 menunggu pemilik mengatur CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET di Supabase Edge Function Secrets.** Periksa hanya nama yang tersedia. Cloudinary untuk semua gambar. Supabase Storage untuk dokumen non-gambar. Jangan meminta rahasia di chat atau aplikasi.
+- Typecheck, lint, 118 tes dan smoke Android lulus. Formulir diperiksa lewat rute sementara yang sudah dihapus. Pengiriman OTP nyata, login lintas perangkat dan pemulihan sesi nyata belum diuji. Uji dengan akun khusus bila diizinkan.
+- **Berikutnya 08.4b integrasi aplikasi.** Ketiga nama konfigurasi Cloudinary tersedia. Migrasi 20261228225000 dan Edge Function nyambi-images diterapkan di dev. Uji SQL lulus, fungsi menolak permintaan kosong tanpa sesi dengan 401. Belum menguji kredensial Cloudinary dengan unggahan langsung. Baca BACKEND.md. Jangan mengunggah data akun pengguna untuk pengujian.
 - Dompet simulasi memakai src/utils/wallet.ts dan src/store/useAppStore.ts. Cache akun terhubung dipisahkan menurut ID Auth dan peran. Jangan menguji transaksi pada akun pengguna.
 - Chat kedua peran menggunakan `src/hooks/useChats.ts`, `src/utils/chats.ts` dan `src/store/useAppStore.ts`. Jangan kirim pesan atau ubah data pengguna untuk menguji. Gunakan data terisolasi.
 - Proyek freelance tersedia dari Pelamar dan Sampingan. Tombol Simulasikan pihak lain hanya mengganti peran dalam proyek lokal. Lihat `tests/projectFlow.test.mjs` untuk alur dari paket hingga ulasan.

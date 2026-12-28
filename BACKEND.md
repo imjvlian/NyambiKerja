@@ -43,9 +43,15 @@ Uji lanjutan menggunakan akun khusus yang diizinkan menerima email. Periksa pend
 
 Semua gambar yang diunggah atau disajikan dari backend masuk Cloudinary, termasuk foto profil, logo, portofolio, sertifikat gambar, bukti tugas dan lampiran percakapan. Ikon aplikasi dan splash bawaan tetap dalam bundel. Dokumen seperti CV PDF masuk bucket privat Supabase Storage.
 
-Pada 08.4 siapkan lingkungan Cloudinary pengembangan melalui [Edge Function Secrets](https://supabase.com/docs/guides/functions/secrets). Simpan CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY dan CLOUDINARY_API_SECRET pada konfigurasi server Supabase Edge Functions. Jangan menaruh API secret di aplikasi, Git, atau chat. Server memeriksa sesi, tujuan, kepemilikan, batas ukuran dan format. Gunakan unggahan bertanda tangan. Simpan ID aset, public_id, versi, tipe akses dan pemilik di PostgreSQL. Jangan simpan URI lokal sebagai referensi lintas perangkat.
+Konfigurasi Cloudinary pengembangan ada di [Edge Function Secrets](https://supabase.com/docs/guides/functions/secrets). Simpan CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY dan CLOUDINARY_API_SECRET pada konfigurasi server Supabase Edge Functions. Jangan menaruh API secret di aplikasi, Git, atau chat. Server memeriksa sesi, tujuan, kepemilikan, batas ukuran dan format. Edge Function nyambi-images memakai autentikasi server Cloudinary lewat header Basic melalui HTTPS. Simpan ID aset, public_id, versi, tipe akses dan pemilik di PostgreSQL. Jangan simpan URI lokal sebagai referensi lintas perangkat.
 
 Gambar publik mengikuti pilihan publikasi pemilik. Untuk bukti, sertifikat privat dan chat gunakan tipe authenticated, termasuk turunannya. Periksa izin sebelum setiap pengiriman lewat server. Uji akses lintas akun, penggantian, pembatalan, penghapusan dan pembersihan unggahan yang gagal ditautkan.
+
+## Backend media 08.4a
+
+Migrasi 20261228225000 menambahkan profiles.details dan save_profile_fields(patch) untuk mengubah sebagian kolom profil pemilik. Bucket documents dibatasi ke PDF 5 MB dengan direktori pertama berupa ID Auth. Aturan izin ada di supabase/migrations dan uji transaksi di supabase/tests/profile_media.sql.
+
+Fungsi nyambi-images di nyambi-kerja-dev memeriksa token pengguna melalui /auth/v1/user sebelum membaca atau menulis data. Konfigurasi verify_jwt pada gateway dinonaktifkan untuk mendukung JWT asimetris. Pertahankan pemeriksaan identitas di handler. Gambar JPEG, PNG atau WebP maksimal 5 MB. Avatar, logo dan gambar karya memakai URL publik. Bukti tugas memakai tipe authenticated dan hanya mengembalikan ID. Hak baca pemberi kerja untuk bukti privat menunggu relasi tugas 08.6.
 
 ## Peta migrasi dan kriteria penerimaan
 
