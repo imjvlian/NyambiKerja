@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/Button';
 import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AdTaskCard } from '@/components/AdTaskCard';
@@ -14,6 +15,7 @@ export default function GigsScreen() {
         Pilih tugas dan kirim bukti untuk mendapatkan imbalan.
       </Text>
 
+      <Button title="Proyek freelance" variant="outline" className="mt-4" onPress={() => router.push('/projects')} />
       <View className="mt-5">
         {GIGS.map((gig) => (
           <GigCard key={gig.id} gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />

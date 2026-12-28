@@ -99,6 +99,9 @@ export default function RootLayout() {
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
+        <Stack.Protected guard={isEmployer || isJobSeeker}>
+          <Stack.Screen name="projects" />
+        </Stack.Protected>
 
         <Stack.Protected guard={isGuest} redirectTo={isAdmin ? '(admin)' : isEmployer ? '(employer)' : '(jobseeker)'}>
           <Stack.Screen name="(auth)" />

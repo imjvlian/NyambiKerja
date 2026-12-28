@@ -1,3 +1,4 @@
+import { canAdd, ownerKey, type Project } from '@/utils/projects';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { create } from 'zustand';
@@ -30,6 +31,8 @@ interface AppState {
   theme: ThemeMode;
   balance: number;
   appliedJobIds: string[];
+  projects: Project[];
+  saveProject: (next: Project, previous?: Project) => boolean;
   submissions: Submission[];
   toggleReminder: (id: string) => Promise<boolean>;
   changeSubmission: (id: string, action: RecruitmentAction) => boolean;
@@ -112,6 +115,19 @@ export const useAppStore = create<AppState>()(
       theme: 'light',
       balance: 0,
       appliedJobIds: [],
+      projects: [],
+      saveProject: (next, previous) => {
+        const { user, projects } = get();
+        if (!user || ownerKey(user) !== next.owner) return false;
+        if (previous) {
+          if (previous.id !== next.id || previous.owner !== next.owner || !projects.includes(previous)) return false;
+          set({ projects: projects.map(item => item === previous ? next : item) });
+        } else {
+          if (!canAdd(projects, next)) return false;
+          set({ projects: [next, ...projects] });
+        }
+        return true;
+      },
       submissions: [],
       claimedGigIds: [],
       gigClaims: {},

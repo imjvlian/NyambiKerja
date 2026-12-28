@@ -1,0 +1,28 @@
+import { Text, View } from 'react-native';
+import { Card } from '@/components/ui/Card';
+import { formatRupiah } from '@/utils/format';
+import { statusLabels, type Project, type Side } from '@/utils/projects';
+
+export interface PanelProps {
+  project: Project;
+  side: Side;
+  onChange: (next: Project) => void;
+}
+
+export function ProjectPanel({ project }: PanelProps) {
+  return (
+    <View className="gap-3">
+      <Card className="gap-2">
+        <Text className="text-sm font-bold text-lime-800 dark:text-primary">{statusLabels[project.status]}</Text>
+        <Text className="text-xl font-black text-slate-900 dark:text-white">{project.title}</Text>
+        <Text className="text-slate-600 dark:text-slate-300">{project.employer} · {project.worker}</Text>
+        <Text className="font-bold text-slate-900 dark:text-white">
+          {formatRupiah(project.price)} · {project.days} hari · {project.revisions} revisi
+        </Text>
+        <Text className="leading-5 text-slate-600 dark:text-slate-300">{project.scope}</Text>
+        <Text className="mt-1 font-bold text-slate-900 dark:text-white">Kebutuhan proyek</Text>
+        <Text selectable className="leading-5 text-slate-700 dark:text-slate-200">{project.brief}</Text>
+      </Card>
+    </View>
+  );
+}

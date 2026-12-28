@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 import { FreelancerIdentity } from '@/components/FreelancerCard';
 import { ServicePackages } from '@/components/ServicePackages';
@@ -28,7 +28,7 @@ export default function FreelancerDetailScreen() {
               ))}
             </View>
           </Card>
-          <ServicePackages key={person.id} person={person} />
+          <ServicePackages person={person} key={person.id} onOffer={item => router.push({ pathname: '/projects', params: { packageId: item.id } })} />
           <Text className="mt-2 text-lg font-black text-slate-900 dark:text-white">Portofolio</Text>
           {person.portfolios.map(item => (
             <Card key={item.id}>

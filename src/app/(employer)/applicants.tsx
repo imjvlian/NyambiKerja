@@ -70,6 +70,7 @@ export default function ApplicantsScreen() {
         Tinjau lamaran masuk dan perbarui status seleksi.
       </Text>
 
+      <Button title="Proyek freelance" variant="outline" className="mt-4" onPress={() => router.push('/projects')} />
       <View className="mt-6 gap-3">
         <Text className="font-bold text-slate-900 dark:text-slate-100">Lamaran perangkat ini ({submissions.length})</Text>
         {submissions.map(item => <SubmissionCard key={item.id} item={item} />)}
