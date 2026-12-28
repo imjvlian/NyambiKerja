@@ -39,7 +39,7 @@ const useSearchStore = create<{ accounts: Record<string, UserSearches> }>()(
 );
 
 export function searchOwnerKey(user: AppUser | null) {
-  return user ? `${user.role}:${user.email.trim().toLowerCase()}` : '';
+  return user ? `${user.role}:${(user.authId ?? user.email.trim().toLowerCase())}` : '';
 }
 
 const clean = (text: string) => text.trim().replace(/\s+/g, ' ');

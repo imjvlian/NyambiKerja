@@ -15,14 +15,16 @@ export function supabaseConfig(url?: string, publishableKey?: string) {
 let client: SupabaseClient | undefined;
 
 // Inisialisasi hanya saat fitur terhubung digunakan. Sesi demo tetap terpisah.
-export function getSupabase() {
-  if (client) return client;
+export function createAuthClient() {
   const { endpoint, key } = supabaseConfig(
     process.env.EXPO_PUBLIC_SUPABASE_URL,
     process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   );
-  client = createClient(endpoint, key, {
+  return createClient(endpoint, key, {
     auth: { persistSession: false, detectSessionInUrl: false, autoRefreshToken: false },
   });
-  return client;
+}
+
+export function getSupabase() {
+  return client ??= createAuthClient();
 }

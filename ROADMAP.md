@@ -86,13 +86,13 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] 08.2a SDK Supabase dan verifikasi koneksi publik Auth
 - [x] 08.2b Akses pengelolaan proyek dev, migrasi awal profil dan aturan akses
 - [x] 08.3a OTP email 6 digit di Supabase dan templat konfirmasi serta pemulihan di repositori
-- [ ] 08.3b Pasang templat di Dashboard dan integrasikan Auth, pendaftaran, pemulihan, sesi dan peran
+- [x] 08.3b Pasang templat di Dashboard dan integrasikan Auth, pendaftaran, pemulihan, sesi dan peran
 - [ ] 08.4 Profil, perusahaan, preferensi, Cloudinary untuk semua gambar dan Storage privat untuk dokumen
 - [ ] 08.5 Lowongan, pencarian, lamaran dan rekrutmen
 - [ ] 08.6 Tugas, kuota, bukti dan proyek freelance
 - [ ] 08.7 Chat, notifikasi dan sinkronisasi
 - [ ] 08.8 Dompet simulasi, boost, moderasi dan otorisasi admin
-- [ ] 08.9 Uji integrasi lintas akun dan perangkat, isolasi data dan pemulihan
+- [ ] 08.9 Uji email dan OTP sungguhan, integrasi lintas akun dan perangkat, isolasi data dan pemulihan
 
 ## Tahap berikutnya yang perlu diaudit
 

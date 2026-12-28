@@ -1,3 +1,4 @@
+import { closeAccount as logout } from '@/lib/accountSession';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
@@ -10,7 +11,6 @@ import { useAppStore } from '@/store/useAppStore';
 export default function AdminSettingsScreen() {
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
-  const logout = useAppStore((s) => s.logout);
   const [feePercent, setFeePercent] = useState('5');
   const [workerShare, setWorkerShare] = useState('60');
   const [dailyAdCap, setDailyAdCap] = useState('30');

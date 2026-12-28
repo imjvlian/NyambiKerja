@@ -35,7 +35,7 @@ export const statusLabels = {
 };
 
 export const otherSide = (side: Side): Side => side === 'worker' ? 'employer' : 'worker';
-export const ownerKey = (user: AppUser) => user.role + '/' + user.email.trim().toLowerCase();
+export const ownerKey = (user: AppUser) => user.role + '/' + (user.authId ?? user.email.trim().toLowerCase());
 
 export function parsePrice(value: string) {
   const digits = value.trim();

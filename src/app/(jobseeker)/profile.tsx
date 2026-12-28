@@ -1,3 +1,4 @@
+import { closeAccount as logout } from '@/lib/accountSession';
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -54,7 +55,6 @@ export default function ProfileScreen() {
   const portfolios = useAppStore((s) => s.portfolios);
   const skills = useAppStore((s) => s.skills);
   const ratings = useAppStore((s) => s.ratings);
-  const logout = useAppStore((s) => s.logout);
   const dark = useAppStore((s) => s.theme === 'dark');
   const accent = dark ? '#D4FF00' : '#4D7C0F';
   const name = user?.name.trim() || 'Pengguna';

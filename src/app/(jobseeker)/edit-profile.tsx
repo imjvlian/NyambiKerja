@@ -167,7 +167,8 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
         {['all', 'name', 'email', 'phone', 'skills'].includes(section) && (
           <View className="mt-5 gap-4">
             {show('name') && <Input label="Nama lengkap" value={name} onChangeText={setName} placeholder="Nama lengkap Anda" />}
-            {show('email') && <Input label="Email" value={email} onChangeText={setEmail} placeholder="email@contoh.id" keyboardType="email-address" />}
+            {show('email') && user?.authId && <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">Email terverifikasi · {user.email}</Text>}
+            {show('email') && !user?.authId && <Input label="Email" value={email} onChangeText={setEmail} placeholder="email@contoh.id" keyboardType="email-address" />}
             {show('phone') && <Input label="Nomor HP" value={phone} onChangeText={setPhone} placeholder="08xxxxxxxxxx" keyboardType="phone-pad" />}
             {section === 'all' && <Input label="Kota / lokasi" value={location} onChangeText={setLocation} placeholder="Jakarta" />}
             {show('skills') && <SkillEditor skills={skills} onChange={setSkills}

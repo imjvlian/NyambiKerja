@@ -1,0 +1,185 @@
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { createAuthClient, getSupabase } from '@/lib/supabase';
+import { enterAccount } from '@/lib/accountSession';
+import { authMessage, otpDigits, registerAccount, validateAuth, verifyCode, type AuthPage, type PublicRole } from '@/utils/auth';
+
+const roles = [['job_seeker', 'Pencari kerja'], ['employer', 'Pemberi kerja']] as const;
+const copy = {
+  login: ['Selamat datang', 'Masuk dengan email yang terdaftar.'],
+  register: ['Buat akun', 'Pilih peran untuk akun baru Anda.'],
+  forgot: ['Lupa kata sandi?', 'Kami akan mengirim kode ke email Anda jika akun terdaftar.'],
+};
+
+export function AuthForm({ page }: { page: AuthPage }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [role, setRole] = useState<PublicRole>('job_seeker');
+  const [code, setCode] = useState('');
+  const [stage, setStage] = useState<'form' | 'code' | 'done'>('form');
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [waiting, setWaiting] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const locked = useRef(false);
+  const recovery = useRef<ReturnType<typeof createAuthClient> | null>(null);
+  const isCode = stage === 'code';
+  const reset = page === 'forgot';
+  const register = page === 'register';
+  const address = email.trim();
+
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setWaiting(value => Math.max(0, value - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [waiting]);
+
+  function requestCode() {
+    setCode('');
+    setPassword('');
+    setWaiting(60);
+    setUnconfirmed(false);
+    setStage('code');
+  }
+
+  async function submit(resend = false) {
+    if (locked.current) return;
+    Keyboard.dismiss();
+    const problem = validateAuth(resend ? 'forgot' : page, address, password, name, isCode && !resend ? code : undefined);
+    if (problem) return setError(problem);
+    locked.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const client = getSupabase();
+      if (reset && (!isCode || resend)) {
+        const { error } = await client.auth.resetPasswordForEmail(address);
+        if (error) throw error;
+        requestCode();
+      } else if (resend) {
+        const { error } = await client.auth.resend({ type: 'signup', email: address });
+        if (error) throw error;
+        requestCode();
+      } else if (reset) {
+        // A recovery session must never unlock the main navigator.
+        if (!recovery.current) {
+          const isolated = createAuthClient();
+          await verifyCode(isolated, address, code, 'recovery');
+          recovery.current = isolated;
+        }
+        const { error } = await recovery.current.auth.updateUser({ password });
+        if (error) throw error;
+        const completed = recovery.current;
+        recovery.current = null;
+        void completed.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        setPassword('');
+        setCode('');
+        setStage('done');
+      } else if (isCode) {
+        const session = await verifyCode(client, address, code, 'signup');
+        setCode('');
+        setStage('form');
+        await enterAccount(session);
+      } else if (register) {
+        const session = await registerAccount(client, address, password, name, role, phone);
+        if (session) await enterAccount(session);
+        else requestCode();
+      } else {
+        const { data, error } = await client.auth.signInWithPassword({ email: address, password });
+        if (error) throw error;
+        await enterAccount(data.session);
+      }
+    } catch (cause) {
+      setUnconfirmed((cause as { code?: string })?.code === 'email_not_confirmed');
+      setError(authMessage(cause));
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+
+  function leaveCode() {
+    if (recovery.current) void recovery.current.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    recovery.current = null;
+    setStage('form');
+    setCode('');
+    setPassword('');
+    setError('');
+  }
+
+  const login = () => router.replace('/(auth)/login');
+  const action = isCode ? (reset ? 'Simpan kata sandi' : 'Verifikasi dan masuk')
+    : register ? 'Daftar' : reset ? 'Kirim kode' : 'Masuk';
+  const [title, subtitle] = stage === 'done'
+    ? ['Kata sandi diperbarui', 'Silakan masuk dengan kata sandi baru Anda.']
+    : isCode ? [reset ? 'Kata sandi baru' : 'Verifikasi email', 'Masukkan kode 6 digit dari email untuk ' + address + '.']
+      : copy[page];
+
+  return (
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
+      <ScrollView key={stage} contentContainerClassName="grow justify-center gap-5 px-5 py-8" keyboardShouldPersistTaps="handled">
+        <View className="gap-3">
+          <View className="flex-row items-center gap-3">
+            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-primary">
+              <Text className="text-lg font-black text-slate-950">NK</Text>
+            </View>
+            <Text className="font-black text-slate-900 dark:text-white">Nyambi Kerja</Text>
+          </View>
+          <Text className="text-3xl font-black text-slate-950 dark:text-white">{title}</Text>
+          <Text className="text-base text-slate-600 dark:text-slate-300">{subtitle}</Text>
+        </View>
+        {stage === 'done' ? <Button title="Kembali masuk" onPress={login} /> : (
+          <>
+            <Card className="gap-4">
+              <View pointerEvents={busy ? 'none' : 'auto'} className="gap-4">
+                {register && !isCode && (
+                  <>
+                    <View className="flex-row gap-2">
+                      {roles.map(([value, label]) => (
+                        <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: role === value }}
+                          onPress={() => setRole(value)} className={`min-h-12 flex-1 items-center justify-center rounded-2xl px-2 ${role === value ? 'bg-primary' : 'bg-slate-100 dark:bg-slate-800'}`}>
+                          <Text className={`text-center font-bold ${role === value ? 'text-slate-950' : 'text-slate-700 dark:text-white'}`}>{label}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                    <Input label={role === 'employer' ? 'Nama perusahaan' : 'Nama lengkap'} value={name} onChangeText={setName} maxLength={100} />
+                    <Input label="Nomor HP (opsional)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={24} />
+                  </>
+                )}
+                {isCode ? (
+                  <Input label="Kode verifikasi" placeholder="6 digit" keyboardType="number-pad" value={code}
+                    autoComplete="one-time-code" maxLength={otpDigits} onChangeText={value => setCode(value.replace(/\D/g, ''))} />
+                ) : (
+                  <Input label="Email" placeholder="nama@contoh.id" keyboardType="email-address" autoComplete="email"
+                    value={email} onChangeText={value => { setEmail(value); setUnconfirmed(false); }} />
+                )}
+                {(isCode ? reset : !reset) && (
+                  <Input label={reset ? 'Kata sandi baru' : 'Kata sandi'} secureTextEntry value={password}
+                    placeholder={page === 'login' ? 'Kata sandi Anda' : 'Minimal 8 karakter'} onChangeText={setPassword}
+                    autoComplete={page === 'login' ? 'current-password' : 'new-password'} />
+                )}
+              </View>
+              {!!error && <Text accessibilityRole="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">{error}</Text>}
+              <Button title={busy ? 'Memproses…' : action} disabled={busy} onPress={() => void submit()} />
+              {(isCode || unconfirmed) && (
+                <Button variant="outline" title={waiting ? 'Kirim ulang dalam ' + waiting + ' dtk' : 'Kirim ulang kode'}
+                  disabled={busy || waiting > 0} onPress={() => { recovery.current = null; void submit(true); }} />
+              )}
+              {page === 'login' && !isCode && <Button variant="outline" title="Lupa kata sandi?" disabled={busy} onPress={() => router.push('/(auth)/forgot')} />}
+            </Card>
+            <Pressable disabled={busy} accessibilityRole="button" onPress={isCode ? leaveCode : page === 'login' ? () => router.push('/(auth)/register') : login}
+              className="min-h-12 items-center justify-center">
+              <Text className="font-bold text-primary-700 dark:text-primary">{isCode ? 'Ubah email' : page === 'login' ? 'Belum punya akun? Daftar' : 'Kembali masuk'}</Text>
+            </Pressable>
+          </>
+        )}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

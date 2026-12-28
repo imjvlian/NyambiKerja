@@ -9,7 +9,7 @@ import { bindNotificationAccount } from '@/store/notificationSettings';
 import type { Thread } from '@/utils/chats';
 import { canAdd, ownerKey, type Project } from '@/utils/projects';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import * as Location from 'expo-location';
@@ -57,9 +57,8 @@ interface AppState extends WalletSession {
   boostedEntries: BoostEntry[];
   ratings: AppRating[];
   reports: ContentReport[];
-  login: (user: AppUser) => void;
   logout: () => void;
-  updateProfile: (partial: Partial<Omit<AppUser, 'role'>>) => void;
+  updateProfile: (partial: Partial<Omit<AppUser, 'role' | 'authId'>>) => void;
   setSkills: (items: Skill[]) => void;
   markNotificationsRead: (ids: string[]) => void;
   setLastActiveTabName: (name: string) => void;
@@ -142,26 +141,18 @@ export const useAppStore = create<AppState>()(
         },
       ],
 
-      login: (user) => {
-        const key = user.email.trim().toLowerCase();
-        set({
-          user,
-          ...(user.role === 'job_seeker' ? {
-            applicantKey: key,
-            appliedJobIds: get().applicantKey === key ? get().appliedJobIds
-              : get().submissions.filter(x => x.owner === key).map(x => x.jobId),
-          } : {}),
-          ...switchWallet(get(), user),
-        });
-      },
-
       logout: () => {
         try {
           removeResume(get().user?.resume);
         } catch {
           console.warn('Salinan CV tidak dapat dibersihkan saat keluar.');
         }
+        const connected = !!get().user?.authId;
         set({ user: null, ...switchWallet(get(), null) });
+        if (connected) {
+          useAppStore.persist.setOptions({ name: 'nyambi-kerja-guest' });
+          set({ ...useAppStore.getInitialState(), theme: get().theme }, true);
+        }
       },
 
       updateProfile: (partial) =>
@@ -423,17 +414,33 @@ export const useAppStore = create<AppState>()(
   ),
 );
 
+// Only open an account cache after checking the identity and role with Auth.
+export async function openAccount(profile: AppUser) {
+  if (!profile.authId) throw new Error('Missing account ID');
+  const name = 'nyambi-kerja-account-' + profile.authId + '-' + profile.role;
+  const { storage, version } = useAppStore.persist.getOptions();
+  const stored = await storage?.getItem(name);
+  const cache = stored && stored.version === version ? stored.state as Partial<AppState> : undefined;
+  const initial = useAppStore.getInitialState();
+  const restored = cache?.user?.authId === profile.authId ? cache.user : undefined;
+  const user = { ...restored, ...profile, phone: restored?.phone ?? profile.phone };
+  const state = { ...initial, skills: [], theme: useAppStore.getState().theme, ...cache };
+  useAppStore.persist.setOptions({ name });
+  useAppStore.setState({
+    ...state, user, ...switchWallet(state, user), applicantKey: profile.authId,
+    gpsLoading: false, lastActiveTabName: null,
+  }, true);
+}
+
 bindNotificationAccount(() => useAppStore.getState().user);
 
 /** True once the persisted store finished rehydrating from AsyncStorage. */
 export function useStoreHydrated(): boolean {
-  const [hydrated, setHydrated] = useState(() => useAppStore.persist.hasHydrated());
-  useEffect(() => {
-    if (hydrated) return;
-    const unsub = useAppStore.persist.onFinishHydration(() => setHydrated(true));
-    return unsub;
-  }, [hydrated]);
-  return hydrated;
+  return useSyncExternalStore(
+    useAppStore.persist.onFinishHydration,
+    useAppStore.persist.hasHydrated,
+    () => false,
+  );
 }
 
 /**

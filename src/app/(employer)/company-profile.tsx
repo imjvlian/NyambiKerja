@@ -1,3 +1,4 @@
+import { closeAccount as logout } from '@/lib/accountSession';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -19,7 +20,6 @@ const links = [
 export default function CompanyProfileScreen() {
   const user = useAppStore(s => s.user);
   const balance = useAppStore(s => s.balance);
-  const logout = useAppStore(s => s.logout);
   const ratings = useAppStore(s => s.ratings);
   const { company, companyName, saveCompany, gigs } = useEmployer();
   const [draft, setDraft] = useState<Company | null>(null);

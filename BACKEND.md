@@ -2,7 +2,7 @@
 
 ## Keputusan dan status integrasi
 
-Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Aplikasi saat ini tetap memakai simulasi lokal. Klien @supabase/supabase-js tersedia lewat getSupabase() di src/lib/supabase.ts. Inisialisasi ditunda sampai fitur terhubung memanggilnya. Sesi hanya ada di memori dan penyegaran otomatis dimatikan hingga 08.3 menyiapkan penyimpanan sesi dan siklus hidup aplikasi. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
+Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Sesi demo lama yang aktif dipertahankan sampai pengguna keluar. Masuk kembali memerlukan akun Supabase. Fitur lain masih memakai data perangkat. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
 ## Koneksi 08.2
 
@@ -20,7 +20,7 @@ Uji SQL di lingkungan pengembangan dengan `npx supabase db query --remote=<ref> 
 
 ## Email 08.3
 
-Proyek dev memakai konfirmasi email. Panjang OTP email sudah diubah dari 8 menjadi 6 digit sesuai permintaan pemilik dan diverifikasi lewat config diff. Rencana alur di Expo Go memakai kode yang diketik di aplikasi. Untuk kedua templat, CLI 3.8.0 hanya menampilkan perubahan subject di config diff untuk dua templat. Isi HTML di Git perlu dipasang di [Email Templates](https://supabase.com/dashboard/project/_/auth/templates) pada proyek nyambi-kerja-dev. Jangan mengirim config push hanya untuk mengubah judul.
+Proyek dev memakai konfirmasi email. Panjang OTP email sudah diubah dari 8 menjadi 6 digit sesuai permintaan pemilik dan diverifikasi lewat config diff. Pemilik mengonfirmasi pemasangan templat di Dashboard. Alur di Expo Go memakai kode yang diketik di aplikasi. Untuk kedua templat, CLI 3.8.0 hanya menampilkan perubahan subject di config diff untuk dua templat. Isi HTML di Git perlu dipasang di [Email Templates](https://supabase.com/dashboard/project/_/auth/templates) pada proyek nyambi-kerja-dev. Jangan mengirim config push hanya untuk mengubah judul.
 
 | Menu | Subject | Isi Body |
 | --- | --- | --- |
@@ -31,11 +31,19 @@ Salin HTML mentah setiap file ke Body, pertahankan `{{ .Token }}` dan simpan mas
 
 Panduan [templat proyek terkelola](https://supabase.com/docs/guides/auth/auth-email-templates), [konfigurasi lokal](https://supabase.com/docs/guides/local-development/customizing-email-templates) dan [batas SMTP bawaan](https://supabase.com/docs/guides/auth/auth-smtp).
 
+## Sesi 08.3b
+
+Formulir di src/components/AuthForm.tsx memanggil SDK Supabase. Peran dipilih saat mendaftar. Ambil peran dari public.profiles setelah getUser memverifikasi identitas. Akun yang belum terkonfirmasi dapat meminta ulang kode. Pemulihan memakai klien terpisah dalam memori dan meminta pengguna masuk kembali.
+
+src/lib/accountSession.ts menyimpan token penyegaran di SecureStore per proyek. Saat memulai aplikasi, perbarui sesi lalu muat profil sebelum membuka navigasi akun. Penyegaran berjalan saat aplikasi aktif. src/store/useAppStore.ts memisahkan cache berdasarkan ID Auth dan peran. Pencarian, preferensi notifikasi dan proyek tetap mendukung kunci email untuk data demo lama. Pada tahap 08.4, hubungkan perubahan profil lokal ke backend.
+
+Uji lanjutan menggunakan akun khusus yang diizinkan menerima email. Periksa pendaftaran, kode salah, kirim ulang, kode benar, pemulihan, buka ulang aplikasi, keluar dan ganti akun. Jangan gunakan sesi atau kotak masuk pribadi pemilik untuk pengujian. Lihat [verifikasi OTP](https://supabase.com/docs/reference/javascript/auth-verifyotp), [penyegaran sesi](https://supabase.com/docs/reference/javascript/auth-startautorefresh) dan [keluar perangkat ini](https://supabase.com/docs/reference/javascript/auth-signout).
+
 ## Gambar di Cloudinary
 
 Semua gambar yang diunggah atau disajikan dari backend masuk Cloudinary, termasuk foto profil, logo, portofolio, sertifikat gambar, bukti tugas dan lampiran percakapan. Ikon aplikasi dan splash bawaan tetap dalam bundel. Dokumen seperti CV PDF masuk bucket privat Supabase Storage.
 
-Pada 08.4 siapkan lingkungan Cloudinary pengembangan. Simpan CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY dan CLOUDINARY_API_SECRET pada konfigurasi server Supabase Edge Functions. Jangan menaruh API secret di aplikasi, Git, atau chat. Server memeriksa sesi, tujuan, kepemilikan, batas ukuran dan format. Gunakan unggahan bertanda tangan. Simpan ID aset, public_id, versi, tipe akses dan pemilik di PostgreSQL. Jangan simpan URI lokal sebagai referensi lintas perangkat.
+Pada 08.4 siapkan lingkungan Cloudinary pengembangan melalui [Edge Function Secrets](https://supabase.com/docs/guides/functions/secrets). Simpan CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY dan CLOUDINARY_API_SECRET pada konfigurasi server Supabase Edge Functions. Jangan menaruh API secret di aplikasi, Git, atau chat. Server memeriksa sesi, tujuan, kepemilikan, batas ukuran dan format. Gunakan unggahan bertanda tangan. Simpan ID aset, public_id, versi, tipe akses dan pemilik di PostgreSQL. Jangan simpan URI lokal sebagai referensi lintas perangkat.
 
 Gambar publik mengikuti pilihan publikasi pemilik. Untuk bukti, sertifikat privat dan chat gunakan tipe authenticated, termasuk turunannya. Periksa izin sebelum setiap pengiriman lewat server. Uji akses lintas akun, penggantian, pembatalan, penghapusan dan pembersihan unggahan yang gagal ditautkan.
 

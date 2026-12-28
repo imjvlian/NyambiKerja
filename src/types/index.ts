@@ -26,6 +26,7 @@ export interface Certificate {
 }
 
 export interface AppUser {
+  authId?: string;
   name: string;
   email: string;
   role: UserRole;

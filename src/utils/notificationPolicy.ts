@@ -16,7 +16,7 @@ export const defaultPreferences: NotificationPreferences = {
 };
 
 export function notificationOwner(user: AppUser | null) {
-  const email = user?.email.trim().toLowerCase();
+  const email = user?.authId ?? user?.email.trim().toLowerCase();
   return user && email ? user.role + '/' + email : '';
 }
 

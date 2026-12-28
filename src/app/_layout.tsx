@@ -6,7 +6,9 @@ import { useChatReplies } from '@/hooks/useChats';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
-import { Linking } from 'react-native';
+import { Button } from '@/components/ui/Button';
+import { useSessionReady } from '@/hooks/useSessionReady';
+import { Linking, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore, useStoreHydrated } from '@/store/useAppStore';
 import {
@@ -16,6 +18,20 @@ import {
 } from '@/utils/notifications';
 
 export default function RootLayout() {
+  const { status, retry, forget } = useSessionReady();
+  if (status === 'loading') return null;
+  if (status === 'failed') return (
+    <View className="flex-1 justify-center gap-4 bg-slate-950 px-6">
+      <Text className="text-xl font-black text-white">Sesi belum dapat diperiksa</Text>
+      <Text className="text-slate-300">Periksa koneksi Anda, lalu coba lagi.</Text>
+      <Button title="Coba lagi" onPress={retry} />
+      <Button title="Masuk ulang" variant="outline" onPress={forget} />
+    </View>
+  );
+  return <Navigation />;
+}
+
+function Navigation() {
   useCatalogClock();
   useChatReplies();
   useNotificationRoute();
