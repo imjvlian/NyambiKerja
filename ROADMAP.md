@@ -26,7 +26,7 @@ Salinan CV di aplikasi dihapus saat keluar akun. File asli tetap berada di tempa
 
 - [x] 03.1 Lamaran cepat dengan profil dan CV opsional
 - [x] 03.2 Surat lamaran, contoh, pratinjau, dan draf per lowongan
-- [ ] 03.3 Lini masa status lamaran
+- [x] 03.3 Lini masa status lamaran
 - [ ] 03.4 Riwayat lamaran
 - [ ] 03.5 Penarikan lamaran
 - [ ] 03.6 Undangan wawancara

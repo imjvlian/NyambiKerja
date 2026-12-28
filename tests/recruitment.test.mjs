@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applicationError, letterTemplate, updateLetter } from '../src/utils/recruitment.ts';
+import { advance, stageOf, timeline, applicationError, letterTemplate, updateLetter } from '../src/utils/recruitment.ts';
 
 test('contoh surat memakai profil dan draf terpisah per lowongan', () => {
   const letter = letterTemplate({ title: 'Barista', company: 'Kafe' }, 'Ayu', ['Latte art']);
@@ -18,4 +18,15 @@ test('lamaran cepat memeriksa identitas, duplikat, dan tenggat lokal', () => {
   assert.ok(applicationError(null, job, false, now));
   assert.ok(applicationError(user, job, true, now));
   assert.ok(applicationError(user, job, false, now + 3600000));
+});
+
+const record = { id: 'a', submittedAt: 10, jobId: 'job-1', owner: 'ayu' };
+const viewed = advance(record, { type: 'viewed' }, 'employer', 20);
+test('lini masa memakai peristiwa aktual tanpa tahapan fiktif', () => {
+  assert.equal(advance(record, { type: 'viewed' }, 'job_seeker', 20), record);
+  assert.equal(advance(viewed, { type: 'viewed' }, 'employer', 30), viewed);
+  const rejected = advance(viewed, { type: 'rejected' }, 'employer', 40);
+  assert.equal(stageOf(rejected), 'rejected');
+  assert.deepEqual(timeline(rejected).map(e => e.at), [10, 20, 40]);
+  assert.equal(advance(rejected, { type: 'viewed' }, 'employer', 50), rejected);
 });

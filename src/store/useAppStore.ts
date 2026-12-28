@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import * as Location from 'expo-location';
 import { APPLICATION_STATUS_LABELS } from '@/types';
 import { removeResume } from '@/utils/resumeFile';
-import { applicationError, type Submission } from '@/utils/recruitment';
+import { advance, applicationError, type RecruitmentAction, type Submission } from '@/utils/recruitment';
 import { resumeFile } from '@/utils/resumeFile';
 import { File, Paths } from 'expo-file-system';
 import type { Job } from '@/types';
@@ -31,6 +31,7 @@ interface AppState {
   balance: number;
   appliedJobIds: string[];
   submissions: Submission[];
+  changeSubmission: (id: string, action: RecruitmentAction) => boolean;
   applicantKey?: string;
   claimedGigIds: string[];
   gigClaims: Record<string, GigClaim>;
@@ -255,6 +256,16 @@ export const useAppStore = create<AppState>()(
           type: 'job_applied',
           jobId,
         });
+      },
+
+      changeSubmission: (id, action) => {
+        const { user, submissions, applicantKey } = get();
+        const item = submissions.find(x => x.id === id);
+        if (!user || !item || (user.role === 'job_seeker' && item.owner !== applicantKey)) return false;
+        const updated = advance(item, action, user.role, Date.now());
+        if (updated === item) return false;
+        set({ submissions: submissions.map(x => x.id === id ? updated : x) });
+        return true;
       },
 
       updateApplicationStatus: (jobId, applicantId, newStatus) => {

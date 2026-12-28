@@ -1,4 +1,13 @@
-import type { AppUser, Job } from '../types/index';
+import type { AppUser, Job, UserRole } from '../types/index';
+
+export const stageLabels = {
+  submitted: 'Terkirim',
+  viewed: 'Dilihat',
+  rejected: 'Tidak lolos',
+} as const;
+export type Stage = keyof typeof stageLabels;
+export interface StageEvent { stage: Stage; at: number }
+export type RecruitmentAction = { type: 'viewed' | 'rejected' };
 
 export function letterTemplate(job: Job, name: string, skills: string[]) {
   const expertise = skills.length ? ' Keahlian saya meliputi ' + skills.slice(0, 4).join(', ') + '.' : '';
@@ -14,6 +23,7 @@ export function updateLetter(drafts: Record<string, string> = {}, jobId: string,
 }
 
 export interface Submission {
+  events?: StageEvent[];
   id: string;
   owner: string;
   jobId: string;
@@ -25,6 +35,21 @@ export interface Submission {
   letter: string;
   submittedAt: number;
   attachment?: string;
+}
+
+export function timeline(item: Submission): StageEvent[] {
+  return [{ stage: 'submitted', at: item.submittedAt }, ...(item.events ?? [])];
+}
+
+export function stageOf(item: Submission): Stage {
+  return item.events?.at(-1)?.stage ?? 'submitted';
+}
+
+export function advance(item: Submission, action: RecruitmentAction, role: UserRole, now: number): Submission {
+  const current = stageOf(item);
+  if (role !== 'employer' || current === 'rejected') return item;
+  if (action.type === 'viewed' && current !== 'submitted') return item;
+  return { ...item, events: [...(item.events ?? []), { stage: action.type, at: now }] };
 }
 
 export function applicationError(user: AppUser | null, job: Job, duplicate: boolean, now = Date.now()) {

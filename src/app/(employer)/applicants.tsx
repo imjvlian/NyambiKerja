@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SubmissionCard } from '@/components/SubmissionCard';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -49,6 +50,7 @@ const NEXT_ACTION: Partial<Record<ApplicationStatus, { label: string; next: Appl
 export default function ApplicantsScreen() {
   const router = useRouter();
   const statuses = useAppStore((s) => s.applications);
+  const submissions = useAppStore(s => s.submissions);
   const updateApplicationStatus = useAppStore((s) => s.updateApplicationStatus);
   const ratings = useAppStore((s) => s.ratings);
   const addRating = useAppStore((s) => s.addRating);
@@ -63,6 +65,9 @@ export default function ApplicantsScreen() {
       </Text>
 
       <View className="mt-6 gap-3">
+        <Text className="font-bold text-slate-100">Lamaran perangkat ini ({submissions.length})</Text>
+        {submissions.map(item => <SubmissionCard key={item.id} item={item} />)}
+        <Text className="mt-3 font-bold text-slate-400">Contoh pelamar</Text>
         {INITIAL.map((a) => {
           const applicationKey = `${a.jobId}:${a.id}`;
           const status = statuses[applicationKey] ?? a.initialStatus;
