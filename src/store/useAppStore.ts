@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import * as Location from 'expo-location';
 import { APPLICATION_STATUS_LABELS } from '@/types';
 import { removeResume } from '@/utils/resumeFile';
+import { skillProfile, type Skill } from '@/utils/skills';
 import type {
   ApplicationStatus,
   AppRating,
@@ -45,7 +46,7 @@ interface AppState {
   login: (user: AppUser) => void;
   logout: () => void;
   updateProfile: (partial: Partial<Omit<AppUser, 'role'>>) => void;
-  setSkills: (skills: string[]) => void;
+  setSkills: (items: Skill[]) => void;
   markNotificationsRead: (ids: string[]) => void;
   markChatRead: (id: string) => void;
   setLastActiveTabName: (name: string) => void;
@@ -154,7 +155,10 @@ export const useAppStore = create<AppState>()(
       updateProfile: (partial) =>
         set((s) => ({ user: s.user ? { ...s.user, ...partial } : s.user })),
 
-      setSkills: (skills) => set({ skills }),
+      setSkills: (items) => set(s => {
+        const { skills, skillRatings } = skillProfile(items);
+        return { skills, user: s.user ? { ...s.user, skillRatings } : null };
+      }),
 
       markNotificationsRead: (ids) =>
         set((s) => ({ readNotificationIds: Array.from(new Set([...s.readNotificationIds, ...ids])) })),

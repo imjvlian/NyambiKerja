@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { ProfileHistory } from '@/components/ProfileHistory';
 import { ProfileCertificates } from '@/components/ProfileCertificates';
 import { ProfileResume } from '@/components/ProfileResume';
+import { readSkills } from '@/utils/skills';
 import { formatRupiah } from '@/utils/format';
 import { profileCompletion, type ProfileField } from '@/utils/profileCompletion';
 
@@ -129,10 +130,15 @@ export default function ProfileScreen() {
         </View>
       )}
       <View className="mt-2 flex-row flex-wrap items-center gap-x-2 gap-y-1">
-        {skills.map((skill, index) => (
-          <View key={index} className="max-w-full rounded-full bg-slate-100 px-3 py-1.5 dark:bg-slate-800">
-            <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200">{skill}</Text>
-          </View>
+        {readSkills(skills, user?.skillRatings).map(({ name, level }) => (
+          <Pressable key={name} accessibilityRole="button" accessibilityHint="Edit keahlian"
+            onPress={() => edit('skills')} className="max-w-full min-h-[44px] justify-center">
+            <View className="rounded-full bg-slate-100 px-3 py-1.5 dark:bg-slate-800">
+              <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                {name}{level && <Text className="font-bold text-lime-800 dark:text-primary"> · {level}</Text>}
+              </Text>
+            </View>
+          </Pressable>
         ))}
         <Pressable accessibilityRole="button" accessibilityLabel="Edit keahlian" onPress={() => edit('skills')}
           className="min-h-[44px] min-w-[44px] flex-row items-center justify-center">

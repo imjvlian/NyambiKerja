@@ -13,7 +13,7 @@
 - [x] 02.2 Riwayat pendidikan dan pengalaman kerja
 - [x] 02.3 Sertifikat dan lisensi dengan masa berlaku dan tautan kredensial
 - [x] 02.4 Pilih, buka, ganti, dan hapus satu CV PDF hingga 5 MB di perangkat
-- [ ] 02.5 Keahlian dan tingkat penguasaan
+- [x] 02.5 Keahlian dan tingkat penguasaan opsional (Pemula, Menengah, Mahir, Ahli)
 - [ ] 02.6 Preferensi pekerjaan dan ekspektasi gaji
 - [ ] 02.7 Status ketersediaan bekerja
 - [ ] 02.8 Pratinjau profil publik

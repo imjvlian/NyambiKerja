@@ -1,3 +1,5 @@
+import type { Skill } from '../utils/skills';
+
 export type UserRole = 'job_seeker' | 'employer' | 'admin';
 
 export interface Resume {
@@ -25,6 +27,7 @@ export interface AppUser {
   noExperience?: boolean;
   certificates?: Certificate[];
   resume?: Resume;
+  skillRatings?: Skill[];
   experience?: { jabatan: string; perusahaan: string; tahun: string; selesai?: string; aktif?: boolean }[];
   education?: { sekolah: string; jurusan: string; lulus: string; mulai?: string; aktif?: boolean }[];
 }

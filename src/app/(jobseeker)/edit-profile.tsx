@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { useAppStore } from '@/store/useAppStore';
 import { validPeriod } from '@/utils/profileHistory';
+import { addSkills, readSkills } from '@/utils/skills';
+import { SkillEditor } from '@/components/SkillEditor';
 import { profileCompletion, profileLabels, type ProfileField } from '@/utils/profileCompletion';
 
 function PeriodFields({ work, start, end, active, onChange }: {
@@ -44,6 +46,8 @@ function PeriodFields({ work, start, end, active, onChange }: {
 export default function EditProfileScreen() {
   const { field } = useLocalSearchParams<{ field?: string }>();
   const section = field && Object.hasOwn(profileLabels, field) ? field as ProfileField : 'all';
+  const focused = useIsFocused();
+  if (!focused && (section === 'skills' || section === 'all')) return null;
   return <ProfileForm key={section} section={section} />;
 }
 
@@ -62,7 +66,8 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [photo, setPhoto] = useState(user?.photo ?? '');
   const [location, setLocation] = useState(() => useAppStore.getState().location);
-  const [skills, setSkills] = useState(() => useAppStore.getState().skills.join(', '));
+  const [skills, setSkills] = useState(() => readSkills(useAppStore.getState().skills, user?.skillRatings));
+  const [pendingSkills, setPendingSkills] = useState('');
   const [noExperience, setNoExperience] = useState(user?.noExperience ?? false);
   const [experience, setExperience] = useState(user?.experience ?? []);
   const [education, setEducation] = useState(() => user?.education?.length
@@ -97,7 +102,7 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
 
   const handleSave = () => {
     if (!user) return;
-    const nextSkills = skills.split(',').map((skill) => skill.trim()).filter(Boolean);
+    const nextSkills = addSkills(skills, pendingSkills);
     const draft = {
       name: name.trim(), email: email.trim(), phone: phone.trim() || undefined,
       photo: photo.trim() || undefined, noExperience,
@@ -106,7 +111,7 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
       education: education.filter(x => x.sekolah.trim() || x.jurusan.trim() || x.lulus.trim() || x.mulai?.trim() || x.aktif)
         .map(x => ({ ...x, mulai: x.mulai?.trim() ?? '', lulus: x.aktif ? '' : x.lulus.trim() })),
     };
-    const { fields } = profileCompletion({ ...user, ...draft }, nextSkills);
+    const { fields } = profileCompletion({ ...user, ...draft }, nextSkills.map(item => item.name));
     const valid = (key: ProfileField) => fields.some((item) => item.key === key && item.complete);
     if (show('name') && !valid('name')) return Alert.alert('Isi nama lengkap Anda.');
     if (show('email') && !valid('email')) return Alert.alert('Periksa kembali alamat email Anda.');
@@ -165,7 +170,8 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
             {show('email') && <Input label="Email" value={email} onChangeText={setEmail} placeholder="email@contoh.id" keyboardType="email-address" />}
             {show('phone') && <Input label="Nomor HP" value={phone} onChangeText={setPhone} placeholder="08xxxxxxxxxx" keyboardType="phone-pad" />}
             {section === 'all' && <Input label="Kota / lokasi" value={location} onChangeText={setLocation} placeholder="Jakarta" />}
-            {show('skills') && <Input label="Keahlian (pisah koma)" value={skills} onChangeText={setSkills} placeholder="React Native, Figma, Excel" />}
+            {show('skills') && <SkillEditor skills={skills} onChange={setSkills}
+              pending={pendingSkills} onPending={setPendingSkills} />}
           </View>
         )}
 
