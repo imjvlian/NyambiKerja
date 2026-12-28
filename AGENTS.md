@@ -1,5 +1,16 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Cara kerja Nyambi Kerja lintas sesi
+
+- Gunakan bahasa Indonesia. Saat memulai sesi, baca [HANDOFF.md](HANDOFF.md) dan [ROADMAP.md](ROADMAP.md). Jika pengguna mengatakan “lanjut”, ikuti pekerjaan yang sedang berjalan atau item berikutnya di sana. Utamakan arahan terbaru pengguna.
+- Periksa `git status -sb`, `git log -5 --oneline --decorate`, `git diff`, dan `git diff --cached`. Periksa juga file baru yang belum dilacak. Jika sesi terputus, pertahankan pekerjaan yang ada dan cocokkan dengan catatan sebelum meneruskan. Jangan menimpa perubahan pengguna.
+- Kerjakan per task. Audit fitur yang sudah ada dan perbarui desain halaman terkait dengan gaya aplikasi yang sama. Pertahankan navy, aksen lime, tema terang dan gelap, filter ringkas, serta area sentuh yang nyaman. Gunakan komponen bersama di `src/components/`.
+- Uji di HP Android fisik pengguna melalui USB sesuai panduan di HANDOFF.md. Gunakan data uji terpisah. Jangan mengirim lamaran, mengubah profil, membagikan dokumen, atau melakukan transaksi sungguhan untuk pengujian.
+- Untuk setiap task, jalankan pemeriksaan Expo di bawah dan `node --test tests/*.test.mjs`. Periksa tangkapan layar dan alur yang berubah. Sebutkan pemeriksaan yang terhambat atau belum terverifikasi.
+- Perbarui checklist di ROADMAP.md dan posisi lanjut di HANDOFF.md bersama perubahan setiap task. Catat juga progres saat pekerjaan panjang mencapai titik penting atau sebelum berhenti karena kendala.
+- Sesuai permintaan pemilik, **commit dan push ke `origin main` setiap selesai satu task**. Periksa branch, pilih file terkait secara eksplisit, tinjau perubahan staged dan jalankan `git diff --cached --check`. Verifikasi HEAD lokal sama dengan `git ls-remote origin refs/heads/main`. Jika push terhambat, laporkan hash lokal dan penyebabnya. Jangan force push.
+- Laporkan hasil singkat, checklist, hasil pengujian, hash commit, batasan, dan langkah berikutnya. Jangan simpan kredensial, data profil, identitas perangkat unik, atau isi dokumen pribadi di Git.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo SDK, Expo Services, or React Native API:

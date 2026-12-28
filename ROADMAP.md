@@ -1,5 +1,7 @@
 # Nyambi Kerja
 
+Panduan melanjutkan pekerjaan ada di [HANDOFF.md](HANDOFF.md). Ikuti [AGENTS.md](AGENTS.md) untuk aturan proyek.
+
 ## 01 — Pencarian dan penemuan lowongan
 
 - [x] Pencarian kata kunci, filter ringkas, lokasi, radius, gaji, pengalaman, pendidikan, dan pengurutan
@@ -35,9 +37,20 @@ Salinan CV di aplikasi dihapus saat keluar akun. File asli tetap berada di tempa
 
 Lamaran, salinan CV, dan respons tersimpan di perangkat yang sama. Akun employer di perangkat ini dapat meninjau lamaran lokal di tab Pelamar. Pengingat memerlukan izin notifikasi.
 
+## 04 — Pekerjaan sampingan dan freelance (rencana audit)
+
+- [ ] 04.1 Pencarian freelancer
+- [ ] 04.2 Paket layanan
+- [ ] 04.3 Pengajuan penawaran
+- [ ] 04.4 Negosiasi harga
+- [ ] 04.5 Kontrak pekerjaan
+- [ ] 04.6 Milestone dan progres pekerjaan
+- [ ] 04.7 Penyerahan hasil pekerjaan
+- [ ] 04.8 Revisi dan persetujuan
+- [ ] 04.9 Rating dan ulasan
+
 ## Tahap berikutnya yang perlu diaudit
 
-- [ ] 04 Pekerjaan sampingan dan freelance
 - [ ] 05 Komunikasi dan notifikasi
 - [ ] 06 Dompet dan transaksi
 - [ ] 07 Fitur employer
