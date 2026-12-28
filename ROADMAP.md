@@ -29,7 +29,7 @@ Salinan CV di aplikasi dihapus saat keluar akun. File asli tetap berada di tempa
 - [x] 03.3 Lini masa status lamaran
 - [x] 03.4 Riwayat lamaran
 - [x] 03.5 Penarikan lamaran
-- [ ] 03.6 Undangan wawancara
+- [x] 03.6 Undangan wawancara
 - [ ] 03.7 Jadwal dan pengingat wawancara
 - [ ] 03.8 Penawaran kerja
 

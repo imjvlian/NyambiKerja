@@ -3,6 +3,7 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge } from '@/components/ui/Badge';
+import { InterviewPanel } from '@/components/InterviewPanel';
 import { Card } from '@/components/ui/Card';
 import { useAppStore } from '@/store/useAppStore';
 import { isClosed, stageLabels, stageOf, timeline, type Submission } from '@/utils/recruitment';
@@ -53,6 +54,7 @@ export function SubmissionCard({ item }: { item: Submission }) {
             }}>
             <Text className="font-bold text-lime-800 dark:text-primary">Buka {item.attachment}</Text>
           </Pressable>}
+          {!isClosed(item) && <InterviewPanel item={item} employer={employer} />}
           {!employer && !isClosed(item) && (
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
               onPress={() => Alert.alert('Tarik lamaran?', 'Lamaran akan masuk ke Selesai. Anda tidak bisa melamar ulang untuk posisi ini.', [
@@ -64,7 +66,7 @@ export function SubmissionCard({ item }: { item: Submission }) {
               <Text className="font-semibold text-red-600 dark:text-red-400">Tarik lamaran</Text>
             </Pressable>
           )}
-          {employer && stage === 'viewed' && (
+          {employer && !isClosed(item) && stage !== 'submitted' && (
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
               onPress={() => Alert.alert('Tolak lamaran?', item.name, [
                 { text: 'Batal' }, { text: 'Tolak', style: 'destructive', onPress: () => { change(item.id, { type: 'rejected' }); } },

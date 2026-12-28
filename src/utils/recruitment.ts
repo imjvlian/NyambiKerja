@@ -5,10 +5,26 @@ export const stageLabels = {
   viewed: 'Dilihat',
   rejected: 'Tidak lolos',
   withdrawn: 'Ditarik',
+  invited: 'Undangan',
+  confirmed: 'Dikonfirmasi',
+  reschedule: 'Minta jadwal baru',
+  declined: 'Undangan ditolak',
 } as const;
 export type Stage = keyof typeof stageLabels;
 export interface StageEvent { stage: Stage; at: number }
-export type RecruitmentAction = { type: 'viewed' | 'rejected' | 'withdrawn' };
+export interface Interview { at: number; venue: string }
+export type RecruitmentAction =
+  | { type: 'viewed' | 'rejected' | 'withdrawn' | 'confirmed' | 'reschedule' | 'declined' }
+  | { type: 'invited'; interview: Interview };
+
+export function parseSchedule(date: string, time: string) {
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return NaN;
+  const [day, month, year] = date.split('/').map(Number);
+  const [hour, minute] = time.split(':').map(Number);
+  const value = new Date(year, month - 1, day, hour, minute);
+  return value.getFullYear() === year && value.getMonth() === month - 1 && value.getDate() === day
+    && value.getHours() === hour && value.getMinutes() === minute ? value.getTime() : NaN;
+}
 
 export function letterTemplate(job: Job, name: string, skills: string[]) {
   const expertise = skills.length ? ' Keahlian saya meliputi ' + skills.slice(0, 4).join(', ') + '.' : '';
@@ -24,6 +40,7 @@ export function updateLetter(drafts: Record<string, string> = {}, jobId: string,
 }
 
 export interface Submission {
+  interview?: Interview;
   events?: StageEvent[];
   id: string;
   owner: string;
@@ -47,7 +64,7 @@ export function stageOf(item: Submission): Stage {
 }
 
 export function isClosed(item: Submission) {
-  return ['rejected', 'withdrawn'].includes(stageOf(item));
+  return ['rejected', 'withdrawn', 'declined'].includes(stageOf(item));
 }
 
 export function historyFor(records: Submission[], owner: string | undefined, query = '') {
@@ -60,9 +77,23 @@ export function historyFor(records: Submission[], owner: string | undefined, que
 export function advance(item: Submission, action: RecruitmentAction, role: UserRole, now: number): Submission {
   const current = stageOf(item);
   if (isClosed(item)) return item;
-  if (action.type === 'withdrawn' ? role !== 'job_seeker' : role !== 'employer') return item;
-  if (action.type === 'viewed' && current !== 'submitted') return item;
-  return { ...item, events: [...(item.events ?? []), { stage: action.type, at: now }] };
+  const next = { ...item, events: [...(item.events ?? []), { stage: action.type, at: now }] };
+  if (role === 'job_seeker') {
+    if (action.type === 'withdrawn') return next;
+    if (!item.interview) return item;
+    if (action.type === 'reschedule' && (current === 'invited' || current === 'confirmed')) return next;
+    if (current !== 'invited') return item;
+    if (action.type === 'declined') return next;
+    if (action.type === 'confirmed' && item.interview.at > now) return next;
+    return item;
+  }
+  if (role !== 'employer') return item;
+  if (action.type === 'rejected' || (action.type === 'viewed' && current === 'submitted')) return next;
+  if (action.type === 'invited' && ['viewed', 'reschedule', 'invited', 'confirmed'].includes(current)) {
+    const { at, venue } = action.interview;
+    if (Number.isFinite(at) && at > now && venue.trim()) return { ...next, interview: { at, venue: venue.trim() } };
+  }
+  return item;
 }
 
 export function applicationError(user: AppUser | null, job: Job, duplicate: boolean, now = Date.now()) {

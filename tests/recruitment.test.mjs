@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { advance, stageOf, timeline, applicationError, letterTemplate, updateLetter, historyFor } from '../src/utils/recruitment.ts';
+import { parseSchedule, advance, stageOf, timeline, applicationError, letterTemplate, updateLetter, historyFor } from '../src/utils/recruitment.ts';
 
 test('riwayat per pelamar diurutkan dan dicari tanpa mengubah sumber', () => {
   const a = { owner: 'a', submittedAt: 1, company: 'Kafe', title: 'Kasir' };
@@ -45,4 +45,20 @@ test('lini masa memakai peristiwa aktual tanpa tahapan fiktif', () => {
   assert.equal(stageOf(rejected), 'rejected');
   assert.deepEqual(timeline(rejected).map(e => e.at), [10, 20, 40]);
   assert.equal(advance(rejected, { type: 'viewed' }, 'employer', 50), rejected);
+});
+
+const invite = { type: 'invited', interview: { at: 10000000, venue: 'Kantor' } };
+const invited = advance(viewed, invite, 'employer', 30);
+const confirmed = advance(invited, { type: 'confirmed' }, 'job_seeker', 40);
+test('jadwal valid, undangan, respons dan penjadwalan ulang', () => {
+  assert.ok(Number.isNaN(parseSchedule('31/02/2028', '10:00')));
+  assert.ok(Number.isNaN(parseSchedule('21/02/2028', '24:00')));
+  assert.equal(parseSchedule('29/02/2028', '14:30'), new Date(2028, 1, 29, 14, 30).getTime());
+  assert.equal(advance(viewed, invite, 'job_seeker', 30), viewed);
+  assert.equal(advance(viewed, invite, 'employer', 10000001), viewed);
+  assert.equal(stageOf(confirmed), 'confirmed');
+  assert.equal(stageOf(advance(invited, { type: 'declined' }, 'job_seeker', 40)), 'declined');
+  const request = advance(confirmed, { type: 'reschedule' }, 'job_seeker', 50);
+  assert.equal(stageOf(request), 'reschedule');
+  assert.equal(stageOf(advance(request, invite, 'employer', 60)), 'invited');
 });
