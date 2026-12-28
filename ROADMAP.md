@@ -31,7 +31,9 @@ Salinan CV di aplikasi dihapus saat keluar akun. File asli tetap berada di tempa
 - [x] 03.5 Penarikan lamaran
 - [x] 03.6 Undangan wawancara
 - [x] 03.7 Jadwal dan pengingat wawancara lokal 30 menit sebelumnya
-- [ ] 03.8 Penawaran kerja
+- [x] 03.8 Penawaran kerja, gaji bulanan, tanggal mulai, ketentuan, dan respons pelamar
+
+Lamaran, salinan CV, dan respons tersimpan di perangkat yang sama. Akun employer di perangkat ini dapat meninjau lamaran lokal di tab Pelamar. Pengingat memerlukan izin notifikasi.
 
 ## Tahap berikutnya yang perlu diaudit
 

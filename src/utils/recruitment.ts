@@ -9,11 +9,21 @@ export const stageLabels = {
   confirmed: 'Dikonfirmasi',
   reschedule: 'Minta jadwal baru',
   declined: 'Undangan ditolak',
+  offered: 'Penawaran',
+  hired: 'Diterima',
+  refused: 'Tawaran ditolak',
 } as const;
 export type Stage = keyof typeof stageLabels;
 export interface StageEvent { stage: Stage; at: number }
 export interface Interview { at: number; venue: string }
+export interface JobOffer {
+  salary: number;
+  startDate: string;
+  terms: string;
+}
 export type RecruitmentAction =
+  | { type: 'offered'; offer: JobOffer }
+  | { type: 'hired' | 'refused' }
   | { type: 'viewed' | 'rejected' | 'withdrawn' | 'confirmed' | 'reschedule' | 'declined' }
   | { type: 'invited'; interview: Interview };
 
@@ -40,6 +50,7 @@ export function updateLetter(drafts: Record<string, string> = {}, jobId: string,
 }
 
 export interface Submission {
+  offer?: JobOffer;
   reminderId?: string;
   interview?: Interview;
   events?: StageEvent[];
@@ -65,7 +76,16 @@ export function stageOf(item: Submission): Stage {
 }
 
 export function isClosed(item: Submission) {
-  return ['rejected', 'withdrawn', 'declined'].includes(stageOf(item));
+  return ['rejected', 'withdrawn', 'declined', 'hired', 'refused'].includes(stageOf(item));
+}
+
+export function offerError(offer: JobOffer, now: number) {
+  if (!Number.isSafeInteger(offer.salary) || offer.salary < 1 || offer.salary > 999999999999) {
+    return 'Masukkan gaji bulanan dalam rupiah, maksimal 12 digit.';
+  }
+  if (!(parseSchedule(offer.startDate, '23:59') + 60000 > now)) {
+    return 'Gunakan tanggal mulai yang valid, hari ini atau setelahnya.';
+  }
 }
 
 export function upcomingInterviews(items: Submission[], now: number) {
@@ -90,6 +110,10 @@ export function advance(item: Submission, action: RecruitmentAction, role: UserR
   const current = stageOf(item);
   if (isClosed(item)) return item;
   const next = { ...item, reminderId: undefined, events: [...(item.events ?? []), { stage: action.type, at: now }] };
+  if (current === 'offered') {
+    if (role !== 'job_seeker' || !item.offer) return item;
+    return action.type === 'hired' || action.type === 'refused' ? next : item;
+  }
   if (role === 'job_seeker') {
     if (action.type === 'withdrawn') return next;
     if (!item.interview) return item;
@@ -100,6 +124,9 @@ export function advance(item: Submission, action: RecruitmentAction, role: UserR
     return item;
   }
   if (role !== 'employer') return item;
+  if (action.type === 'offered' && (current === 'viewed' || current === 'confirmed') && !offerError(action.offer, now)) {
+    return { ...next, offer: { ...action.offer, terms: action.offer.terms.trim() } };
+  }
   if (action.type === 'rejected' || (action.type === 'viewed' && current === 'submitted')) return next;
   if (action.type === 'invited' && ['viewed', 'reschedule', 'invited', 'confirmed'].includes(current)) {
     const { at, venue } = action.interview;

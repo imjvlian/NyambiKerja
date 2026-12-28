@@ -4,6 +4,7 @@ import { File, Paths } from 'expo-file-system';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge } from '@/components/ui/Badge';
 import { InterviewPanel } from '@/components/InterviewPanel';
+import { OfferPanel } from '@/components/OfferPanel';
 import { Card } from '@/components/ui/Card';
 import { useAppStore } from '@/store/useAppStore';
 import { isClosed, stageLabels, stageOf, timeline, type Submission } from '@/utils/recruitment';
@@ -26,7 +27,7 @@ export function SubmissionCard({ item }: { item: Submission }) {
             <Text className="text-base font-bold text-slate-900 dark:text-white">{employer ? item.name : item.title}</Text>
             <Text className="text-sm text-slate-600 dark:text-slate-300">{employer ? item.title + ' · ' : ''}{item.company}</Text>
           </View>
-          <Badge label={stageLabels[stage]} variant={stage === 'rejected' ? 'error' : 'accent'} />
+          <Badge label={stageLabels[stage]} variant={stage === 'hired' ? 'success' : isClosed(item) ? 'neutral' : 'accent'} />
         </View>
         <View className="mt-3 flex-row items-center gap-2">
           {item.interview && ['invited', 'confirmed'].includes(stage) ?
@@ -58,8 +59,9 @@ export function SubmissionCard({ item }: { item: Submission }) {
             }}>
             <Text className="font-bold text-lime-800 dark:text-primary">Buka {item.attachment}</Text>
           </Pressable>}
-          {!isClosed(item) && <InterviewPanel item={item} employer={employer} />}
-          {!employer && !isClosed(item) && (
+          {!isClosed(item) && !item.offer && <InterviewPanel item={item} employer={employer} />}
+          <OfferPanel item={item} employer={employer} />
+          {!employer && !isClosed(item) && !item.offer && (
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
               onPress={() => Alert.alert('Tarik lamaran?', 'Lamaran akan masuk ke Selesai. Anda tidak bisa melamar ulang untuk posisi ini.', [
                 { text: 'Batal', style: 'cancel' },
@@ -70,7 +72,7 @@ export function SubmissionCard({ item }: { item: Submission }) {
               <Text className="font-semibold text-red-600 dark:text-red-400">Tarik lamaran</Text>
             </Pressable>
           )}
-          {employer && !isClosed(item) && stage !== 'submitted' && (
+          {employer && !isClosed(item) && !item.offer && stage !== 'submitted' && (
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
               onPress={() => Alert.alert('Tolak lamaran?', item.name, [
                 { text: 'Batal' }, { text: 'Tolak', style: 'destructive', onPress: () => { change(item.id, { type: 'rejected' }); } },

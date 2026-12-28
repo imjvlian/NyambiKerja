@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { reminderTime, upcomingInterviews } from '../src/utils/recruitment.ts';
+import { reminderTime, upcomingInterviews, isClosed, offerError } from '../src/utils/recruitment.ts';
 import { parseSchedule, advance, stageOf, timeline, applicationError, letterTemplate, updateLetter, historyFor } from '../src/utils/recruitment.ts';
 
 test('riwayat per pelamar diurutkan dan dicari tanpa mengubah sumber', () => {
@@ -51,6 +51,33 @@ test('lini masa memakai peristiwa aktual tanpa tahapan fiktif', () => {
 const invite = { type: 'invited', interview: { at: 10000000, venue: 'Kantor' } };
 const invited = advance(viewed, invite, 'employer', 30);
 const confirmed = advance(invited, { type: 'confirmed' }, 'job_seeker', 40);
+const offer = { salary: 5000000, startDate: '01/01/2030', terms: ' Lima hari kerja ' };
+const proposal = { type: 'offered', offer };
+test('penawaran hanya dapat dibuat perekrut dengan gaji dan tanggal mulai valid', () => {
+  assert.equal(advance(viewed, proposal, 'job_seeker', 50), viewed);
+  assert.equal(advance(record, proposal, 'employer', 50), record);
+  assert.equal(advance(invited, proposal, 'employer', 50), invited);
+  assert.ok(offerError({ ...offer, salary: 0 }, 50));
+  assert.ok(offerError({ ...offer, startDate: '30/02/2030' }, 50));
+  assert.ok(offerError(offer, new Date(2030, 0, 2).getTime()));
+  const sent = advance({ ...confirmed, reminderId: 'one' }, proposal, 'employer', 50);
+  assert.equal(sent.reminderId, undefined);
+  assert.equal(sent.offer.terms, 'Lima hari kerja');
+  assert.equal(stageOf(sent), 'offered');
+});
+test('pelamar memutuskan sekali dan keputusan tetap tercatat', () => {
+  const sent = advance(viewed, proposal, 'employer', 50);
+  assert.equal(advance(sent, proposal, 'employer', 60), sent);
+  assert.equal(advance(sent, { type: 'hired' }, 'employer', 60), sent);
+  for (const type of ['hired', 'refused']) {
+    const done = advance(sent, { type }, 'job_seeker', 60);
+    assert.ok(isClosed(done));
+    assert.equal(stageOf(done), type);
+    assert.equal(advance(done, { type: 'withdrawn' }, 'job_seeker', 70), done);
+    assert.equal(advance(done, proposal, 'employer', 70), done);
+    assert.deepEqual(timeline(done).map(x => x.stage), ['submitted','viewed','offered',type]);
+  }
+});
 test('jadwal terdekat, pengingat hanya untuk jadwal terkonfirmasi dan belum lewat', () => {
   const earlier = { ...confirmed, interview: { at: 9000000 } };
   assert.deepEqual(upcomingInterviews([invited, earlier, viewed], 0), [earlier, invited]);
