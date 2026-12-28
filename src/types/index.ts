@@ -1,5 +1,15 @@
 export type UserRole = 'job_seeker' | 'employer' | 'admin';
 
+export interface Certificate {
+  id: string;
+  name: string;
+  issuer: string;
+  issued: string;
+  expires: string;
+  credentialId: string;
+  url: string;
+}
+
 export interface AppUser {
   name: string;
   email: string;
@@ -7,6 +17,7 @@ export interface AppUser {
   phone?: string;
   photo?: string;
   noExperience?: boolean;
+  certificates?: Certificate[];
   experience?: { jabatan: string; perusahaan: string; tahun: string; selesai?: string; aktif?: boolean }[];
   education?: { sekolah: string; jurusan: string; lulus: string; mulai?: string; aktif?: boolean }[];
 }

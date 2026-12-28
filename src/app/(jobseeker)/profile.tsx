@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
 import { ProfileHistory } from '@/components/ProfileHistory';
+import { ProfileCertificates } from '@/components/ProfileCertificates';
 import { formatRupiah } from '@/utils/format';
 import { profileCompletion, type ProfileField } from '@/utils/profileCompletion';
 
@@ -166,6 +167,7 @@ export default function ProfileScreen() {
       </View>
 
       <ProfileHistory user={user} onEdit={edit} />
+      <ProfileCertificates certificates={user?.certificates ?? []} accent={accent} />
 
       <View className="mt-4 flex-row items-center justify-between">
         <Pressable accessibilityRole="button" onPress={() => router.push('/(jobseeker)/portfolio')}
