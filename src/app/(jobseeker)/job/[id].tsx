@@ -12,6 +12,7 @@ import { StarRating } from '@/components/ui/StarRating';
 import { JOB_TYPE_LABELS, JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
+import { letterTemplate, updateLetter } from '@/utils/recruitment';
 
 export default function JobDetailScreen() {
   const router = useRouter();
@@ -29,6 +30,8 @@ export default function JobDetailScreen() {
   const [reportVisible, setReportVisible] = useState(false);
   const [applyModalVisible, setApplyModalVisible] = useState(false);
   const [coverLetter, setCoverLetter] = useState('');
+  const [preview, setPreview] = useState(false);
+  const updateProfile = useAppStore(s => s.updateProfile);
   const job = JOBS.find((j) => j.id === id);
 
   if (!job) {
@@ -98,7 +101,8 @@ export default function JobDetailScreen() {
         className="mt-8"
         onPress={() => {
           if (applied) return;
-          setCoverLetter('');
+          setCoverLetter(user?.letterDrafts?.[job.id] ?? '');
+          setPreview(false);
           setAttach(false);
           setApplyModalVisible(true);
         }}
@@ -126,8 +130,30 @@ export default function JobDetailScreen() {
                   <Text className="flex-1 text-slate-800 dark:text-slate-100">Lampirkan salinan {user.resume.name}</Text>
                 </Pressable>
               ) : <Text className="text-sm text-slate-600 dark:text-slate-300">Tanpa CV · Tambahkan CV melalui Profil jika diperlukan.</Text>}
-              <Input label="Surat pengantar (opsional)" value={coverLetter} onChangeText={setCoverLetter}
-                placeholder="Ceritakan pengalaman yang relevan" multiline numberOfLines={4} />
+              {preview ? (
+                <Text className="rounded-xl bg-slate-100 p-3 text-sm leading-6 text-slate-800 dark:bg-slate-800 dark:text-white">{coverLetter.trim()}</Text>
+              ) : (
+                <Input label="Surat lamaran (opsional)" value={coverLetter} onChangeText={setCoverLetter}
+                  placeholder="Ceritakan pengalaman yang relevan" multiline numberOfLines={4} />
+              )}
+              <View className="flex-row flex-wrap items-center justify-between gap-2">
+                <Pressable accessibilityRole="button" className="min-h-[44px] justify-center" onPress={() => {
+                  if (coverLetter.trim()) setPreview(!preview);
+                  else setCoverLetter(letterTemplate(job, user?.name ?? '', skills));
+                }}>
+                  <Text className="font-bold text-lime-800 dark:text-primary">{!coverLetter.trim() ? 'Gunakan contoh' : preview ? 'Edit surat' : 'Pratinjau'}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
+                  disabled={sending || (!coverLetter.trim() && !user?.letterDrafts?.[job.id])}
+                  onPress={() => {
+                    updateProfile({ letterDrafts: updateLetter(user?.letterDrafts, job.id, coverLetter) });
+                    Alert.alert(coverLetter.trim() ? 'Draf tersimpan hingga Anda keluar akun.' : 'Draf dihapus.');
+                  }}>
+                  <Text className="font-bold text-slate-600 dark:text-slate-300">
+                    {!coverLetter.trim() && user?.letterDrafts?.[job.id] ? 'Hapus draf' : 'Simpan draf'}
+                  </Text>
+                </Pressable>
+              </View>
               <Text className="text-xs leading-5 text-slate-600 dark:text-slate-300">Simulasi lokal. Data di atas dan lampiran tersimpan setelah keluar dan bisa dilihat akun pemberi kerja di perangkat ini.</Text>
               <View className="flex-row gap-3">
                 <Button title="Batal" variant="outline" disabled={sending} onPress={() => setApplyModalVisible(false)} />
@@ -136,6 +162,7 @@ export default function JobDetailScreen() {
                   try {
                     const error = await applyJob(job, coverLetter, attach);
                     if (error) return Alert.alert('Lamaran belum terkirim', error);
+                    updateProfile({ letterDrafts: updateLetter(user?.letterDrafts, job.id, '') });
                     setApplyModalVisible(false);
                     setCoverLetter('');
                     router.push('/(jobseeker)/applications');

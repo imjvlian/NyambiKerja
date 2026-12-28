@@ -1,5 +1,18 @@
 import type { AppUser, Job } from '../types/index';
 
+export function letterTemplate(job: Job, name: string, skills: string[]) {
+  const expertise = skills.length ? ' Keahlian saya meliputi ' + skills.slice(0, 4).join(', ') + '.' : '';
+  return 'Yth. Tim Rekrutmen ' + job.company + ',\n\nSaya ingin melamar posisi ' + job.title + '.' + expertise
+    + ' Saya siap mendiskusikan bagaimana saya dapat berkontribusi dalam tim Anda.\n\nTerima kasih atas pertimbangannya.\n\nSalam,\n' + name;
+}
+
+export function updateLetter(drafts: Record<string, string> = {}, jobId: string, text: string) {
+  const next = { ...drafts };
+  if (text.trim()) next[jobId] = text.trim();
+  else delete next[jobId];
+  return next;
+}
+
 export interface Submission {
   id: string;
   owner: string;

@@ -37,6 +37,7 @@ export interface AppUser {
   skillRatings?: Skill[];
   jobPreferences?: JobPreferences;
   availability?: Availability;
+  letterDrafts?: Record<string, string>;
   experience?: { jabatan: string; perusahaan: string; tahun: string; selesai?: string; aktif?: boolean }[];
   education?: { sekolah: string; jurusan: string; lulus: string; mulai?: string; aktif?: boolean }[];
 }
