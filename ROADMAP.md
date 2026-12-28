@@ -17,7 +17,7 @@
 - [x] 02.6 Preferensi bidang, jenis pekerjaan, sistem kerja, dan gaji bulanan untuk rekomendasi Beranda
 - [x] 02.7 Status ketersediaan bekerja dengan opsi sembunyikan
 - [x] 02.8 Pratinjau profil publik lokal tanpa data kontak, gaji, atau file pribadi
-- [ ] 02.9 Generator CV dari profil
+- [x] 02.9 Buat CV PDF A4 dari profil, pilih kontak, pratinjau, simpan, atau bagikan
 
 Data profil masih tersimpan secara lokal. Sertifikat bersifat opsional dan tidak memengaruhi skor kelengkapan.
 Salinan CV di aplikasi dihapus saat keluar akun. File asli tetap berada di tempat penyimpanan awal.

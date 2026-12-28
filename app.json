@@ -15,7 +15,8 @@
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#84CC16"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true

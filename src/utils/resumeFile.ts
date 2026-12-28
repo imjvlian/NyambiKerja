@@ -12,7 +12,7 @@ export function removeResume(resume?: Resume) {
   if (file.exists) file.delete();
 }
 
-export async function importResume(uri: string, name: string) {
+export async function importResume(uri: string, name: string, keepSource = false) {
   const source = new File(uri);
   try {
     const size = source.size;
@@ -38,7 +38,7 @@ export async function importResume(uri: string, name: string) {
     }
   } finally {
     // Only discard the document picker's cache copy, never the original.
-    if (source.uri.startsWith(Paths.cache.uri.replace(/\/?$/, '/'))) {
+    if (!keepSource && source.uri.startsWith(Paths.cache.uri.replace(/\/?$/, '/'))) {
       try { source.delete(); } catch { /* The OS also clears its cache. */ }
     }
   }

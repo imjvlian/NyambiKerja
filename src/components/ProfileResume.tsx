@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { getDocumentAsync } from 'expo-document-picker';
 import { useAppStore } from '@/store/useAppStore';
-import { importResume, removeResume, resumeFile } from '@/utils/resumeFile';
+import { removeResume, resumeFile } from '@/utils/resumeFile';
+import { saveResume } from '@/store/saveResume';
 import { resumeSize } from '@/utils/resume';
 
 export function ProfileResume({ accent }: { accent: string }) {
+  const router = useRouter();
   const user = useAppStore(s => s.user);
   const updateProfile = useAppStore(s => s.updateProfile);
   const resume = user?.resume;
@@ -19,19 +22,8 @@ export function ProfileResume({ accent }: { accent: string }) {
       const result = await getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
       if (result.canceled) return;
       const { uri, name } = result.assets[0];
-      const next = await importResume(uri, name);
-      if (!next.resume) return Alert.alert('CV tidak dapat disimpan', next.error);
-      if (useAppStore.getState().user !== user) {
-        removeResume(next.resume);
-        return;
-      }
-      try {
-        removeResume(resume);
-      } catch (error) {
-        removeResume(next.resume);
-        throw error;
-      }
-      updateProfile({ resume: next.resume });
+      const error = await saveResume(user, uri, name);
+      if (error) Alert.alert('CV tidak dapat disimpan', error);
     } catch {
       Alert.alert('CV tidak dapat disimpan', 'Periksa file dan ruang penyimpanan perangkat, lalu coba lagi.');
     } finally {
@@ -72,7 +64,12 @@ export function ProfileResume({ accent }: { accent: string }) {
   return (
     <View className="mt-4">
       <View className="flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-slate-900 dark:text-white">CV saya</Text>
+        <Text className="flex-1 text-lg font-bold text-slate-900 dark:text-white">CV saya</Text>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={() => router.push('/create-resume')}
+          className="mr-4 min-h-[44px] flex-row items-center gap-1">
+          <Ionicons name="create-outline" size={17} color={accent} />
+          <Text className="font-bold text-lime-800 dark:text-primary">Buat CV</Text>
+        </Pressable>
         <Pressable accessibilityRole="button" disabled={busy} onPress={pick}
           className="min-h-[44px] flex-row items-center gap-1">
           <Ionicons name={resume ? 'swap-horizontal' : 'cloud-upload-outline'} size={17} color={accent} />
