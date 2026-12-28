@@ -64,7 +64,7 @@ Pesan dan draf tersimpan per akun pada perangkat. Balasan otomatis hanya simulas
 
 - [x] 06.1 Saldo dan riwayat per akun, imbalan iklan dan pembayaran tugas terverifikasi
 - [x] 06.2 Dompet kedua peran, ringkasan, filter ringkas dan detail transaksi
-- [ ] 06.3 Isi dan tarik saldo, validasi, tujuan tersamarkan dan konfirmasi
+- [x] 06.3 Isi dan tarik saldo, validasi, tujuan tersamarkan dan konfirmasi
 - [ ] 06.4 Antrean admin, persetujuan penarikan, penolakan dan pengembalian saldo
 
 ## Tahap berikutnya yang perlu diaudit

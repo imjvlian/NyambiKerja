@@ -1,3 +1,4 @@
+import { validTopUp, validWithdrawal } from '@/utils/walletInput';
 import { emptyWallet, migrateWallet, recordEntry, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
 import { bindNotificationAccount } from '@/store/notificationSettings';
 import type { Thread } from '@/utils/chats';
@@ -355,7 +356,7 @@ export const useAppStore = create<AppState>()(
 
       topUpBalance: (amount, method) => {
         const state = get();
-        if (!state.walletOwner || !method.trim()) return false;
+        if (!state.walletOwner || !validTopUp(amount, method, state.balance)) return false;
         const updates = recordEntry(state, { amount, kind: 'credit', method, description: 'Isi saldo' });
         if (!updates) return false;
         set(updates);
@@ -365,8 +366,8 @@ export const useAppStore = create<AppState>()(
 
       withdrawBalance: (amount, targetAccount) => {
         const state = get();
-        if (!state.walletOwner || !targetAccount.trim()) return false;
-        const updates = recordEntry(state, { amount, kind: 'debit', description: 'Tarik saldo' });
+        if (!state.walletOwner || !validWithdrawal(amount, targetAccount, state.balance)) return false;
+        const updates = recordEntry(state, { amount, kind: 'debit', description: 'Tarik saldo', target: targetAccount });
         if (!updates) return false;
         set(updates);
         void sendLocalNotification('Penarikan simulasi', 'Saldo dompet berkurang.', { type: 'wallet_withdraw' });
