@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { advance, stageOf, timeline, applicationError, letterTemplate, updateLetter } from '../src/utils/recruitment.ts';
+import { advance, stageOf, timeline, applicationError, letterTemplate, updateLetter, historyFor } from '../src/utils/recruitment.ts';
+
+test('riwayat per pelamar diurutkan dan dicari tanpa mengubah sumber', () => {
+  const a = { owner: 'a', submittedAt: 1, company: 'Kafe', title: 'Kasir' };
+  const list = [a, { ...a, submittedAt: 2, company: 'Hotel' }, { ...a, owner: 'b' }];
+  assert.deepEqual(historyFor(list, 'a', 'KASIR'), [list[1], a]);
+  assert.deepEqual(historyFor(list, 'a', 'kafe'), [a]);
+  assert.deepEqual(historyFor(list, undefined), []);
+});
 
 test('contoh surat memakai profil dan draf terpisah per lowongan', () => {
   const letter = letterTemplate({ title: 'Barista', company: 'Kafe' }, 'Ayu', ['Latte art']);

@@ -45,6 +45,17 @@ export function stageOf(item: Submission): Stage {
   return item.events?.at(-1)?.stage ?? 'submitted';
 }
 
+export function isClosed(item: Submission) {
+  return stageOf(item) === 'rejected';
+}
+
+export function historyFor(records: Submission[], owner: string | undefined, query = '') {
+  const term = query.trim().toLowerCase();
+  return records.filter(item => owner && item.owner === owner
+    && [item.title, item.company].some(value => value.toLowerCase().includes(term)))
+    .sort((a, b) => b.submittedAt - a.submittedAt);
+}
+
 export function advance(item: Submission, action: RecruitmentAction, role: UserRole, now: number): Submission {
   const current = stageOf(item);
   if (role !== 'employer' || current === 'rejected') return item;
