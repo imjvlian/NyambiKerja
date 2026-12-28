@@ -18,6 +18,19 @@ RLS membatasi pembacaan dan pembaruan ke pemilik. Pengguna hanya mendapat izin m
 
 Uji SQL di lingkungan pengembangan dengan `npx supabase db query --remote=<ref> --file supabase/tests/profiles.sql` setelah mencocokkan ref. Skrip membuat dua identitas sintetis dalam transaksi, memeriksa izin, lalu melakukan rollback. Periksa jumlah akun dan profil sebelum dan sesudah. Panduan [profil pengguna](https://supabase.com/docs/guides/auth/managing-user-data) dan [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
+## Email 08.3
+
+Proyek dev memakai konfirmasi email. Panjang OTP email sudah diubah dari 8 menjadi 6 digit sesuai permintaan pemilik dan diverifikasi lewat config diff. Rencana alur di Expo Go memakai kode yang diketik di aplikasi. Untuk kedua templat, CLI 3.8.0 hanya menampilkan perubahan subject di config diff untuk dua templat. Isi HTML di Git perlu dipasang di [Email Templates](https://supabase.com/dashboard/project/_/auth/templates) pada proyek nyambi-kerja-dev. Jangan mengirim config push hanya untuk mengubah judul.
+
+| Menu | Subject | Isi Body |
+| --- | --- | --- |
+| Confirm signup | Konfirmasi akun Nyambi Kerja | [confirmation.html](supabase/templates/confirmation.html) |
+| Reset password | Atur ulang kata sandi Nyambi Kerja | [recovery.html](supabase/templates/recovery.html) |
+
+Salin HTML mentah setiap file ke Body, pertahankan `{{ .Token }}` dan simpan masing-masing. Jangan membagikan kode email. Pengiriman default Supabase terbatas untuk alamat anggota tim proyek. Gunakan akun uji tim saat uji pengiriman sudah diizinkan. Sebelum membuka akses bagi pengguna lain, tentukan layanan SMTP bersama pemilik.
+
+Panduan [templat proyek terkelola](https://supabase.com/docs/guides/auth/auth-email-templates), [konfigurasi lokal](https://supabase.com/docs/guides/local-development/customizing-email-templates) dan [batas SMTP bawaan](https://supabase.com/docs/guides/auth/auth-smtp).
+
 ## Gambar di Cloudinary
 
 Semua gambar yang diunggah atau disajikan dari backend masuk Cloudinary, termasuk foto profil, logo, portofolio, sertifikat gambar, bukti tugas dan lampiran percakapan. Ikon aplikasi dan splash bawaan tetap dalam bundel. Dokumen seperti CV PDF masuk bucket privat Supabase Storage.
