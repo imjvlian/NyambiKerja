@@ -1,5 +1,7 @@
 import '../../global.css';
-import { useEffect, useRef } from 'react';
+import * as SplashScreen from 'expo-splash-screen';
+import { AppIcon, LaunchScreen } from '@/components/AppBrand';
+import { useEffect, useRef, useState } from 'react';
 import { useNotificationRoute } from '@/hooks/useNotificationRoute';
 import { useCatalogClock } from '@/hooks/useEmployer';
 import { useChatReplies } from '@/hooks/useChats';
@@ -17,11 +19,20 @@ import {
   sendAnnouncementNotification,
 } from '@/utils/notifications';
 
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
 export default function RootLayout() {
   const { status, retry, forget } = useSessionReady();
-  if (status === 'loading') return null;
+  const [opening, setOpening] = useState(true);
+  useEffect(() => {
+    SplashScreen.hide();
+    const timer = setTimeout(() => setOpening(false), 750);
+    return () => clearTimeout(timer);
+  }, []);
+  if (opening || status === 'loading') return <LaunchScreen />;
   if (status === 'failed') return (
     <View className="flex-1 justify-center gap-4 bg-slate-950 px-6">
+      <AppIcon size={64} />
       <Text className="text-xl font-black text-white">Sesi belum dapat diperiksa</Text>
       <Text className="text-slate-300">Periksa koneksi Anda, lalu coba lagi.</Text>
       <Button title="Coba lagi" onPress={retry} />

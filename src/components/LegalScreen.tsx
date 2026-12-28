@@ -1,3 +1,4 @@
+import { AppIcon } from './AppBrand';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -74,7 +75,7 @@ export default function LegalScreen({ document, sections }: {
               </View>
             </View>
             <View className="pr-20">
-              <Text className="text-xs font-bold uppercase tracking-widest text-primary">Nyambi Kerja</Text>
+              <View className="flex-row items-center gap-2"><AppIcon size={30} /><Text className="text-xs font-bold uppercase tracking-widest text-primary">Nyambi Kerja</Text></View>
               <Text accessibilityRole="header" className="mt-2 text-2xl font-black leading-8 text-white">
                 {current.title}
               </Text>

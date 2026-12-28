@@ -6,6 +6,8 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
+- Prioritas sebelum akun uji 08.9b dari pemilik. Landing, splash dan ikon aplikasi sudah diterapkan. Lanjut kosongkan data contoh sebelum pengguna membuat akun. Aset logo dari assets/icon/web/icon-512.png. Expo Go dapat menampilkan layar pembuka JS, konfirmasi splash dan ikon launcher native pada build rilis.
+
 - Tahap 01–07 selesai dalam simulasi lokal. Tahap 08.1–08.8 selesai di kode. Baca BACKEND.md dan ROADMAP.md. Pemilik mengonfirmasi pemasangan templat OTP 6 digit.
 - Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Cocokkan --remote=<ref> dengan .env.local. Login, registrasi, pemulihan dan sesi memakai Supabase. Sesi demo lama di HP dipertahankan sampai pemilik keluar sendiri. Jangan logout atau mengirim email untuk pengujian. Setelah logout perlu akun Supabase.
 - Typecheck, lint, 134 tes dan smoke Android lulus. Formulir diperiksa lewat rute sementara yang sudah dihapus. Supabase menerima satu permintaan OTP untuk akun uji pencari kerja tanpa kata sandi atas izin pemilik. Jangan kirim lagi tanpa izin baru. Login lintas perangkat dan pemulihan sesi belum diuji. Uji dengan akun khusus bila diizinkan.

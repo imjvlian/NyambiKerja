@@ -96,6 +96,8 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] 08.7 Chat, notifikasi dan sinkronisasi
 - [x] 08.8 Dompet simulasi, boost, moderasi dan otorisasi admin
 - [x] 08.9a Pengiriman OTP nyata melalui Brevo dan penerimaan enam digit dikonfirmasi pemilik
+- [x] Landing tamu, splash dan logo Nyambi Kerja di autentikasi, legal dan pengaturan
+- [ ] Kosongkan data contoh sebelum pendaftaran
 - [ ] 08.9b Verifikasi kode di aplikasi, integrasi lintas akun dan perangkat, isolasi data serta pemulihan
 
 ## Tahap berikutnya yang perlu diaudit

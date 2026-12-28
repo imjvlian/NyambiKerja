@@ -1,3 +1,4 @@
+import { AppIcon } from './AppBrand';
 import { useCallback, useState } from 'react';
 import { Alert, AppState, Platform, ScrollView, Text, View } from 'react-native';
 import { openSettings } from 'expo-linking';
@@ -133,7 +134,7 @@ export function SettingsScreen() {
       </Card>
       <NotificationPreferences />
       <Card>
-        <Text className="font-bold text-slate-900 dark:text-white">Tentang Nyambi Kerja</Text>
+        <View className="flex-row items-center gap-2"><AppIcon size={36} /><Text className="font-bold text-slate-900 dark:text-white">Tentang Nyambi Kerja</Text></View>
         <Text className="mt-1 text-sm leading-5 text-slate-600 dark:text-slate-300">
           Versi 1.0.0. Platform lowongan kerja, pekerjaan sampingan, dan tugas berhadiah untuk Android dan iOS.
         </Text>

@@ -1,3 +1,4 @@
+import { AppBrand } from './AppBrand';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -125,12 +126,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView key={stage} contentContainerClassName="grow justify-center gap-5 px-5 py-8" keyboardShouldPersistTaps="handled">
         <View className="gap-3">
-          <View className="flex-row items-center gap-3">
-            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-primary">
-              <Text className="text-lg font-black text-slate-950">NK</Text>
-            </View>
-            <Text className="font-black text-slate-900 dark:text-white">Nyambi Kerja</Text>
-          </View>
+          <AppBrand />
           <Text className="text-3xl font-black text-slate-950 dark:text-white">{title}</Text>
           <Text className="text-base text-slate-600 dark:text-slate-300">{subtitle}</Text>
         </View>
