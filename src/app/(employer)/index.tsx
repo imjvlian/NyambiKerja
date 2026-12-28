@@ -1,10 +1,10 @@
+import { useNotices } from '@/hooks/useNotices';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { NotificationBell } from '@/components/ui/NotificationBell';
-import { EMPLOYER_NOTIFICATIONS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
@@ -12,8 +12,7 @@ export default function EmployerHome() {
   const router = useRouter();
   const user = useAppStore((s) => s.user);
   const balance = useAppStore((s) => s.balance);
-  const readNotificationIds = useAppStore((s) => s.readNotificationIds);
-  const unreadCount = EMPLOYER_NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
+  const { unreadCount } = useNotices();
 
   return (
     <ScrollView className="flex-1 bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">

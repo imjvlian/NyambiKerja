@@ -6,9 +6,9 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–04 dan 05.1–05.2 selesai dalam simulasi lokal. Terakhir chat dari lowongan, lamaran, profil freelancer dan proyek dengan topik yang dapat dibuka kembali.
-- Typecheck, lint, 65 tes dan smoke Android lulus. Tombol Chat perusahaan terlihat di HP. Pencocokan topik dan pemisahan proyek diuji otomatis. Chat masih simulasi lokal.
-- **Berikutnya 05.3 — pusat notifikasi.** Baca ROADMAP.md dan periksa Git sebelum meneruskan.
+- Tahap 01–04 dan 05.1–05.3 selesai dalam simulasi lokal. Terakhir pusat notifikasi dan penghitung bersama untuk kedua peran, filter kategori serta status baca per akun.
+- Typecheck, lint, 68 tes dan smoke Android lulus. Pusat notifikasi terlihat di HP. Status baca chat mengikuti ruang percakapan.
+- **Berikutnya 05.4 — preferensi, izin dan navigasi notifikasi.** Baca ROADMAP.md dan periksa Git sebelum meneruskan.
 - Chat kedua peran menggunakan `src/hooks/useChats.ts`, `src/utils/chats.ts` dan `src/store/useAppStore.ts`. Jangan kirim pesan atau ubah data pengguna untuk menguji. Gunakan data terisolasi.
 - Proyek freelance tersedia dari Pelamar dan Sampingan. Tombol Simulasikan pihak lain hanya mengganti peran dalam proyek lokal. Lihat `tests/projectFlow.test.mjs` untuk alur dari paket hingga ulasan.
 

@@ -1,14 +1,14 @@
+import { useNotices } from '@/hooks/useNotices';
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
-import { useUnreadJobAlertCount } from '@/hooks/useJobAlerts';
 import { useRouter } from 'expo-router';
 import { AdTaskCard } from '@/components/AdTaskCard';
 import { GigCard } from '@/components/GigCard';
 import { JobCard } from '@/components/JobCard';
 import { NotificationBell } from '@/components/ui/NotificationBell';
-import { AD_TASKS, GIGS, JOBS, NOTIFICATIONS } from '@/data/mock';
+import { AD_TASKS, GIGS, JOBS } from '@/data/mock';
 import { useAppStore, useGpsLocation } from '@/store/useAppStore';
 import { matchPercent } from '@/utils/searchJobs';
 import { prioritizePreferences } from '@/utils/jobPreferences';
@@ -43,8 +43,7 @@ export default function JobseekerHome() {
       ),
     [boostedEntries, userLocation],
   );
-  const readNotificationIds = useAppStore((s) => s.readNotificationIds);
-  const unreadCount = useUnreadJobAlertCount() + NOTIFICATIONS.filter((n) => n.unread && !readNotificationIds.includes(n.id)).length;
+  const { unreadCount } = useNotices();
   const [locationOptionsVisible, setLocationOptionsVisible] = useState(false);
 
   const recommendations = useMemo(() => {

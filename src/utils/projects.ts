@@ -25,6 +25,7 @@ export interface Project {
   completedSteps?: number[];
   bids?: { by: Side; price: number; at: number }[];
   createdAt: number;
+  updatedAt?: number;
   status: 'pending' | 'declined' | 'agreed' | 'active' | 'submitted' | 'revision' | 'completed';
 }
 

@@ -3,7 +3,6 @@ import { AppState, Platform } from 'react-native';
 import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { JOBS } from '@/data/mock';
-import { useAppStore } from '@/store/useAppStore';
 import { useUserSearches } from '@/store/useSearchStore';
 import { searchJobs } from '@/utils/searchJobs';
 import { sendLocalNotification } from '@/utils/notifications';
@@ -66,9 +65,4 @@ export function useJobAlertItems() {
     const job = JOBS.find((item) => item.id === jobId);
     return job ? [{ id: `job-alert:${ownerKey}:${jobId}`, job }] : [];
   }), [ownerKey, alertJobIds]);
-}
-
-export function useUnreadJobAlertCount() {
-  const readIds = useAppStore((s) => s.readNotificationIds);
-  return useJobAlertItems().filter(({ id }) => !readIds.includes(id)).length;
 }

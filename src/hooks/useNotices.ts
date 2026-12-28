@@ -1,0 +1,33 @@
+import { useMemo } from 'react';
+import { EMPLOYER_NOTIFICATIONS, NOTIFICATIONS } from '@/data/mock';
+import { useChats } from '@/hooks/useChats';
+import { useJobAlertItems } from '@/hooks/useJobAlerts';
+import { useAppStore } from '@/store/useAppStore';
+import { buildNotices, readTargets, type Notice } from '@/utils/notices';
+import { ownerKey, statusLabels } from '@/utils/projects';
+import { stageLabels } from '@/utils/recruitment';
+
+export function useNotices() {
+  const { threads, employer, markRead: readChat } = useChats();
+  const alerts = useJobAlertItems();
+  const user = useAppStore(s => s.user);
+  const projects = useAppStore(s => s.projects);
+  const submissions = useAppStore(s => s.submissions);
+  const applicantKey = useAppStore(s => s.applicantKey);
+  const readIds = useAppStore(s => s.readNotificationIds);
+  const markNotificationsRead = useAppStore(s => s.markNotificationsRead);
+  const account = user && user.role !== 'admin' ? ownerKey(user) : '';
+  const items = useMemo(() => buildNotices({
+    account, employer, applicantKey, projects, submissions, alerts, threads, readIds,
+    examples: employer ? EMPLOYER_NOTIFICATIONS : NOTIFICATIONS,
+    projectLabels: statusLabels, stageLabels,
+  }), [account, employer, applicantKey, projects, submissions, alerts, threads, readIds]);
+
+  function markRead(selected: Notice[]) {
+    const { ids, threads: chats } = readTargets(selected);
+    if (ids.length) markNotificationsRead(ids);
+    chats.forEach(id => readChat(id));
+  }
+
+  return { items, unreadCount: items.filter(item => item.unread).length, markRead };
+}

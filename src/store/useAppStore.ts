@@ -120,7 +120,7 @@ export const useAppStore = create<AppState>()(
         if (!user || ownerKey(user) !== next.owner) return false;
         if (previous) {
           if (previous.id !== next.id || previous.owner !== next.owner || !projects.includes(previous)) return false;
-          set({ projects: projects.map(item => item === previous ? next : item) });
+          set({ projects: projects.map(item => item === previous ? { ...next, updatedAt: Date.now() } : item) });
         } else {
           if (!canAdd(projects, next)) return false;
           set({ projects: [next, ...projects] });
