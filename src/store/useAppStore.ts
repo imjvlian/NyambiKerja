@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import * as Location from 'expo-location';
 import { APPLICATION_STATUS_LABELS } from '@/types';
+import { removeResume } from '@/utils/resumeFile';
 import type {
   ApplicationStatus,
   AppRating,
@@ -141,7 +142,14 @@ export const useAppStore = create<AppState>()(
         });
       },
 
-      logout: () => set({ user: null }),
+      logout: () => {
+        try {
+          removeResume(get().user?.resume);
+        } catch {
+          console.warn('Salinan CV tidak dapat dibersihkan saat keluar.');
+        }
+        set({ user: null });
+      },
 
       updateProfile: (partial) =>
         set((s) => ({ user: s.user ? { ...s.user, ...partial } : s.user })),

@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
 import { ProfileHistory } from '@/components/ProfileHistory';
 import { ProfileCertificates } from '@/components/ProfileCertificates';
+import { ProfileResume } from '@/components/ProfileResume';
 import { formatRupiah } from '@/utils/format';
 import { profileCompletion, type ProfileField } from '@/utils/profileCompletion';
 
@@ -166,6 +167,7 @@ export default function ProfileScreen() {
         </View>
       </View>
 
+      <ProfileResume accent={accent} />
       <ProfileHistory user={user} onEdit={edit} />
       <ProfileCertificates certificates={user?.certificates ?? []} accent={accent} />
 
@@ -216,7 +218,9 @@ export default function ProfileScreen() {
         <MenuRow icon="lock-closed-outline" title="Kebijakan privasi" onPress={() => router.push('/(legal)/privacy')} />
       </InfoGroup>
       <Pressable accessibilityRole="button" className="mt-5 min-h-[48px] flex-row items-center justify-center gap-2 rounded-xl bg-red-50 dark:bg-red-500/10"
-        onPress={() => Alert.alert('Keluar dari akun?', 'Anda perlu masuk kembali untuk menggunakan aplikasi.', [
+        onPress={() => Alert.alert('Keluar dari akun?', user?.resume
+          ? 'Salinan CV di aplikasi akan dihapus. File asli tetap tersedia di perangkat Anda.'
+          : 'Anda perlu masuk kembali untuk menggunakan aplikasi.', [
           { text: 'Batal', style: 'cancel' }, { text: 'Keluar', style: 'destructive', onPress: logout },
         ])}>
         <Ionicons name="log-out-outline" size={20} color="#EF4444" />

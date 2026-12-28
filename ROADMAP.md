@@ -12,7 +12,7 @@
 - [x] 02.1 Kelengkapan profil dan indikator progres
 - [x] 02.2 Riwayat pendidikan dan pengalaman kerja
 - [x] 02.3 Sertifikat dan lisensi dengan masa berlaku dan tautan kredensial
-- [ ] 02.4 Unggah dan kelola CV
+- [x] 02.4 Pilih, buka, ganti, dan hapus satu CV PDF hingga 5 MB di perangkat
 - [ ] 02.5 Keahlian dan tingkat penguasaan
 - [ ] 02.6 Preferensi pekerjaan dan ekspektasi gaji
 - [ ] 02.7 Status ketersediaan bekerja
@@ -20,6 +20,7 @@
 - [ ] 02.9 Generator CV dari profil
 
 Data profil masih tersimpan secara lokal. Sertifikat bersifat opsional dan tidak memengaruhi skor kelengkapan.
+Salinan CV di aplikasi dihapus saat keluar akun. File asli tetap berada di tempat penyimpanan awal.
 
 ## Tahap berikutnya yang perlu diaudit
 
