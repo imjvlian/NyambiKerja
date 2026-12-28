@@ -43,7 +43,7 @@ Lamaran, salinan CV, dan respons tersimpan di perangkat yang sama. Akun employer
 - [x] 04.2 Paket layanan
 - [x] 04.3 Pengajuan penawaran
 - [x] 04.4 Negosiasi harga
-- [ ] 04.5 Kontrak pekerjaan
+- [x] 04.5 Kontrak pekerjaan
 - [ ] 04.6 Milestone dan progres pekerjaan
 - [ ] 04.7 Penyerahan hasil pekerjaan
 - [ ] 04.8 Revisi dan persetujuan

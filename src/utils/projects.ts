@@ -16,6 +16,9 @@ export interface Project {
   days: number;
   revisions: number;
   price: number;
+  signatures?: Partial<Record<Side, number>>;
+  startedAt?: number;
+  dueAt?: number;
   bids?: { by: Side; price: number; at: number }[];
   createdAt: number;
   status: 'pending' | 'declined' | 'agreed' | 'active' | 'submitted' | 'revision' | 'completed';
@@ -69,4 +72,11 @@ export function respond(project: Project, side: Side, action: 'agree' | 'decline
   const price = parsePrice(input);
   if (!price || price === project.price) return project;
   return { ...project, price, bids: [...bids, { by: side, price, at }] };
+}
+
+export function signProject(project: Project, side: Side, at = Date.now()): Project {
+  if (project.status !== 'agreed' || project.signatures?.[side] != null) return project;
+  const signatures = { ...project.signatures, [side]: at };
+  if (signatures[otherSide(side)] == null) return { ...project, signatures };
+  return { ...project, signatures, status: 'active', startedAt: at, dueAt: at + project.days * 86400000 };
 }

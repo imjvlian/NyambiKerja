@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { respond, bidHistory, canAdd, makeOffer, parsePrice, ownerKey } from '../src/utils/projects.ts';
+import { signProject, respond, bidHistory, canAdd, makeOffer, parsePrice, ownerKey } from '../src/utils/projects.ts';
 
 const user = { role: 'employer', name: 'Demo', email: ' Tes@example.com ' };
 const pkg = { id: 'pkg', title: 'Poster', scope: 'Satu poster', days: 2, revisions: 1 };
@@ -38,4 +38,16 @@ test('Penolakan menutup penawaran', () => {
   const rejected = respond(offer, 'worker', 'decline');
   assert.equal(rejected.status, 'declined');
   assert.equal(respond(rejected, 'worker', 'agree'), rejected);
+});
+
+test('Kontrak dimulai saat pihak kedua setuju dan tenggat tidak dapat digeser', () => {
+  assert.equal(signProject(offer, 'worker'), offer);
+  const agreed = respond(offer, 'worker', 'agree');
+  const first = signProject(agreed, 'worker', 2000);
+  assert.equal(first.status, 'agreed');
+  assert.equal(signProject(first, 'worker'), first);
+  const active = signProject(first, 'employer', 3000);
+  assert.equal(active.status, 'active');
+  assert.equal(active.dueAt, 3000 + 2 * 86400000);
+  assert.equal(signProject(active, 'employer'), active);
 });

@@ -1,3 +1,4 @@
+import { ProjectContract } from './ProjectContract';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Negotiation } from './Negotiation';
@@ -36,6 +37,7 @@ export function ProjectPanel({ project, side: initial, onChange }: PanelProps) {
           variant="outline" onPress={() => setSide(otherSide(side))} />
       </View>
       <Negotiation key={side} {...props} />
+      <ProjectContract key={side + 'ProjectContract'} {...props} />
     </View>
   );
 }
