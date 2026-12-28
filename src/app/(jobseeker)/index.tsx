@@ -11,6 +11,7 @@ import { NotificationBell } from '@/components/ui/NotificationBell';
 import { AD_TASKS, GIGS, JOBS, NOTIFICATIONS } from '@/data/mock';
 import { useAppStore, useGpsLocation } from '@/store/useAppStore';
 import { matchPercent } from '@/utils/searchJobs';
+import { prioritizePreferences } from '@/utils/jobPreferences';
 import { formatRupiah } from '@/utils/format';
 import { isBoostEffective, jobDistanceKm } from '@/utils/location';
 
@@ -58,8 +59,8 @@ export default function JobseekerHome() {
       return jobA - jobB || Number(boostedForMe.has(b.job.id)) - Number(boostedForMe.has(a.job.id));
     });
     const otherSorted = items.filter((i) => i.job.location.split('(')[0].trim().toLowerCase() !== userLocation.trim().toLowerCase()).sort((a, b) => b.percent - a.percent || Number(boostedForMe.has(b.job.id)) - Number(boostedForMe.has(a.job.id)));
-    return [...localSorted, ...otherSorted].slice(0, 3);
-  }, [skills, boostedForMe, userLocation]);
+    return prioritizePreferences([...localSorted, ...otherSorted], user?.jobPreferences).slice(0, 3);
+  }, [skills, boostedForMe, userLocation, user?.jobPreferences]);
 
   const premiumGigs = useMemo(() => [...GIGS].sort((a, b) => b.reward - a.reward).slice(0, 3), []);
 
@@ -146,7 +147,8 @@ export default function JobseekerHome() {
         </Pressable>
       </View>
       <Text className="mb-3 text-sm text-slate-600 dark:text-slate-400">
-        {skills.length ? `Berdasarkan lokasi di ${userLocation} dan keahlian Anda.` : `Diutamakan di sekitar ${userLocation}.`}
+        {user?.jobPreferences ? 'Lowongan yang sesuai preferensi Anda diutamakan.'
+          : skills.length ? `Berdasarkan lokasi di ${userLocation} dan keahlian Anda.` : `Diutamakan di sekitar ${userLocation}.`}
       </Text>
       {recommendations.map(({ job, percent, distance }) => (
         <JobCard

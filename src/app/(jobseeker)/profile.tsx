@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { ProfileHistory } from '@/components/ProfileHistory';
 import { ProfileCertificates } from '@/components/ProfileCertificates';
 import { ProfileResume } from '@/components/ProfileResume';
+import { JOB_TYPE_LABELS } from '@/data/mock';
 import { readSkills } from '@/utils/skills';
 import { formatRupiah } from '@/utils/format';
 import { profileCompletion, type ProfileField } from '@/utils/profileCompletion';
@@ -43,6 +44,8 @@ function InfoGroup({ title, children }: { title: string; children: React.ReactNo
 export default function ProfileScreen() {
   const router = useRouter();
   const user = useAppStore((s) => s.user);
+  const prefs = user?.jobPreferences;
+  const preferenceSummary = prefs && [...prefs.categories, ...prefs.types.map(t => JOB_TYPE_LABELS[t]), ...prefs.modes].join(' · ');
   const balance = useAppStore((s) => s.balance);
   const applied = useAppStore((s) => s.appliedJobIds.length);
   const claimed = useAppStore((s) => s.claimedGigIds.length);
@@ -173,6 +176,23 @@ export default function ProfileScreen() {
         </View>
       </View>
 
+      <Pressable accessibilityRole="button" onPress={() => router.push('/job-preferences')}
+        className="mt-4 flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <Ionicons name="options-outline" size={22} color={accent} />
+        <View className="flex-1 gap-1">
+          <Text className="text-base font-bold text-slate-900 dark:text-white">Preferensi pekerjaan</Text>
+          {!prefs && <Text className="text-sm text-slate-600 dark:text-slate-300">Atur bidang, sistem kerja, dan gaji.</Text>}
+          {!!preferenceSummary && <Text numberOfLines={2} className="text-sm text-slate-600 dark:text-slate-300">{preferenceSummary}</Text>}
+          {prefs && (prefs.minMonthly || prefs.maxMonthly) ? (
+            <Text className="text-sm font-semibold text-lime-800 dark:text-primary">
+              {prefs.minMonthly && prefs.maxMonthly
+                ? formatRupiah(prefs.minMonthly) + ' – ' + formatRupiah(prefs.maxMonthly)
+                : prefs.minMonthly ? 'Mulai ' + formatRupiah(prefs.minMonthly) : 'Hingga ' + formatRupiah(prefs.maxMonthly!)} / bulan
+            </Text>
+          ) : null}
+        </View>
+        <Ionicons name="chevron-forward" size={17} color="#8492A6" />
+      </Pressable>
       <ProfileResume accent={accent} />
       <ProfileHistory user={user} onEdit={edit} />
       <ProfileCertificates certificates={user?.certificates ?? []} accent={accent} />

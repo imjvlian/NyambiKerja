@@ -28,6 +28,7 @@ export interface AppUser {
   certificates?: Certificate[];
   resume?: Resume;
   skillRatings?: Skill[];
+  jobPreferences?: JobPreferences;
   experience?: { jabatan: string; perusahaan: string; tahun: string; selesai?: string; aktif?: boolean }[];
   education?: { sekolah: string; jurusan: string; lulus: string; mulai?: string; aktif?: boolean }[];
 }
@@ -39,6 +40,14 @@ export const EXPERIENCE_LEVELS = ['Tanpa pengalaman', '< 1 tahun', '1–2 tahun'
 export type Experience = typeof EXPERIENCE_LEVELS[number];
 export const WORK_MODES = ['Onsite', 'Hybrid', 'Remote'] as const;
 export type WorkMode = typeof WORK_MODES[number];
+
+export interface JobPreferences {
+  categories: string[];
+  types: JobType[];
+  modes: WorkMode[];
+  minMonthly?: number;
+  maxMonthly?: number;
+}
 
 export interface Job {
   id: string;

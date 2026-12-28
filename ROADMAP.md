@@ -14,7 +14,7 @@
 - [x] 02.3 Sertifikat dan lisensi dengan masa berlaku dan tautan kredensial
 - [x] 02.4 Pilih, buka, ganti, dan hapus satu CV PDF hingga 5 MB di perangkat
 - [x] 02.5 Keahlian dan tingkat penguasaan opsional (Pemula, Menengah, Mahir, Ahli)
-- [ ] 02.6 Preferensi pekerjaan dan ekspektasi gaji
+- [x] 02.6 Preferensi bidang, jenis pekerjaan, sistem kerja, dan gaji bulanan untuk rekomendasi Beranda
 - [ ] 02.7 Status ketersediaan bekerja
 - [ ] 02.8 Pratinjau profil publik
 - [ ] 02.9 Generator CV dari profil
