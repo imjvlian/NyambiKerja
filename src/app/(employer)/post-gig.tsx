@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -28,6 +28,10 @@ export default function PostGigScreen() {
   const { gigs, companyName, publishGig, toggleGig } = useEmployer();
   const balance = useAppStore(s => s.balance);
   const [mode, setMode] = useState<'edit' | 'preview' | 'list'>('edit');
+  const { view } = useLocalSearchParams<{ view?: string }>();
+  useFocusEffect(useCallback(() => {
+    if (view === 'list' || view === 'edit') setMode(view);
+  }, [view]));
   const [draft, setDraft] = useState(emptyGigDraft);
   const [checked, setChecked] = useState(false);
   const published = useRef(false);

@@ -35,11 +35,14 @@ export default function PostJobScreen() {
 type Props = Pick<ReturnType<typeof useEmployer>, 'draft' | 'companyName' | 'publishJob' | 'saveDraft'> & { previous?: Job };
 
 function Editor({ previous, draft, companyName, publishJob, saveDraft }: Props) {
-  const [form, setForm] = useState(() => previous ? jobDraft(companyName, previous) : draft ?? jobDraft(companyName));
+  const [fields, setForm] = useState(() => previous ? jobDraft(companyName, previous) : draft ?? jobDraft(companyName));
+  const [customName, setCustomName] = useState(!!previous || !!draft);
+  const form = customName ? fields : { ...fields, company: companyName };
   const [preview, setPreview] = useState<Job>();
   const submitted = useRef(false);
 
   function update(changes: Partial<JobDraft>) {
+    if (changes.company !== undefined) setCustomName(true);
     setForm(current => ({ ...current, ...changes }));
   }
 
@@ -64,7 +67,7 @@ function Editor({ previous, draft, companyName, publishJob, saveDraft }: Props) 
       return Alert.alert('Lowongan belum tersimpan', 'Periksa data lowongan dan coba lagi.');
     }
     if (previous) router.setParams({ editId: '' });
-    else setForm(jobDraft(companyName));
+    else { setCustomName(false); setForm(jobDraft(companyName)); }
     setPreview(undefined);
     router.replace('/(employer)/jobs');
   }
@@ -109,11 +112,13 @@ function Editor({ previous, draft, companyName, publishJob, saveDraft }: Props) 
           <View className="flex-row flex-wrap gap-2">
             <Button title="Simpan draf" variant="outline" onPress={() => {
               if (!saveDraft(form)) return Alert.alert('Draf gagal disimpan');
+              setForm(form);
+              setCustomName(true);
               Alert.alert('Draf tersimpan');
             }} />
             {!!draft && <Button title="Hapus draf" variant="outline" onPress={() => Alert.alert('Hapus draf?', 'Formulir akan dikosongkan.', [
               { text: 'Batal', style: 'cancel' },
-              { text: 'Hapus', style: 'destructive', onPress: () => { saveDraft(undefined); setForm(jobDraft(companyName)); } },
+              { text: 'Hapus', style: 'destructive', onPress: () => { saveDraft(undefined); setCustomName(false); setForm(jobDraft(companyName)); } },
             ])} />}
           </View>
         </View>

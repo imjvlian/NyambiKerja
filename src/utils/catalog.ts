@@ -1,7 +1,9 @@
+import type { Company } from './company';
 import type { Gig, Job } from '../types/index';
 import type { JobDraft } from './jobEditor';
 
 export interface Catalog {
+  companies?: Record<string, Company>;
   tasks?: { owner: string; gig: Gig; active: boolean }[];
   listings: { owner: string; job: Job }[];
   hidden: string[];

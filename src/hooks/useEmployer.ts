@@ -1,3 +1,4 @@
+import { normalizeCompany, companyError, type Company } from '@/utils/company';
 import { ownsGig, pendingProofs, publishTask, tasks } from '@/utils/tasks';
 import { create } from 'zustand';
 import { AppState } from 'react-native';
@@ -52,6 +53,7 @@ export function useEmployer() {
   const catalog = useAppStore(s => s.catalog);
   const now = useCatalogTime();
   const wallets = useAppStore(s => s.wallets);
+  const company = catalog.companies?.[owner];
   const proofs = pendingProofs(catalog, owner, wallets);
   const gigs = useTasks().filter(g => !g.id.startsWith('gig-') && ownsGig(catalog, owner, g.id));
   const boosts = useBoosts();
@@ -74,7 +76,7 @@ export function useEmployer() {
   }
 
   return {
-    gigs, proofs, proofCount: proofs.length,
+    gigs, proofs, proofCount: proofs.filter(p => !p.gigId.startsWith('gig-')).length,
     publishGig: (gig: Gig) => update(current => publishTask(current, owner, gig, useAppStore.getState().balance, Date.now())),
     toggleGig: (id: string, active: boolean) => update(current => {
       const gig = gigs.find(item => item.id === id);
@@ -82,7 +84,11 @@ export function useEmployer() {
         gig.remainingQuota * gig.reward > useAppStore.getState().balance))) return;
       return { ...current, tasks: current.tasks?.map(row => row.gig.id === id ? { ...row, active } : row) };
     }),
-    jobs, submissions, companyName: user?.name ?? '', draft: catalog.drafts[owner],
+    jobs, submissions, company, companyName: company?.name ?? user?.name ?? '', draft: catalog.drafts[owner],
+    saveCompany: (value: Company) => update(current => {
+      if (companyError(value)) return;
+      return { ...current, companies: { ...current.companies, [owner]: normalizeCompany(value) } };
+    }),
     saveDraft: (draft?: JobDraft) => update(current => ({ ...current, drafts: { ...current.drafts, [owner]: draft } })),
     publishJob: (job: Job) => update(current => publish(current, owner, job, Date.now())),
     toggleJob: (id: string, active: boolean) => {

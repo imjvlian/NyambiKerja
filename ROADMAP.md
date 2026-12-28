@@ -74,7 +74,11 @@ Dompet hanya simulasi pada satu perangkat. Isi saldo langsung menambah saldo ter
 - [x] 07.1 Buat, simpan draf, edit dan kelola lowongan, pencarian dan pelamar per lowongan
 - [x] 07.2 Terbitkan dan kelola tugas, kuota, klaim dan verifikasi bukti
 - [x] 07.3 Boost dari saldo simulasi, jangkauan dan masa berlaku
-- [ ] 07.4 Beranda, statistik dan profil perusahaan yang dapat diedit
+- [x] 07.4 Beranda, statistik dan profil perusahaan yang dapat diedit
+
+Publikasi dan profil perusahaan tersimpan per akun di perangkat yang sama. Data contoh dipakai bersama dan dikecualikan dari statistik perusahaan. Kuota tugas terpakai selama klaim aktif, verifikasi dan setelah disetujui. Anggaran diperiksa saat terbit tanpa menahan saldo. Pembayaran dilakukan saat bukti disetujui.
+
+Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Paket baru dapat dibeli setelah paket aktif berakhir. Boost lama tanpa tanggal akhir tidak dihitung sebagai paket aktif.
 
 ## Tahap berikutnya yang perlu diaudit
 
