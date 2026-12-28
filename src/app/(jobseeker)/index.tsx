@@ -1,4 +1,4 @@
-import { useGigs, useJobs } from '@/hooks/useEmployer';
+import { useBoosts, useGigs, useJobs } from '@/hooks/useEmployer';
 import { useNotices } from '@/hooks/useNotices';
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,7 +25,7 @@ export default function JobseekerHome() {
   const user = useAppStore((s) => s.user);
   const balance = useAppStore((s) => s.balance);
   const skills = useAppStore((s) => s.skills);
-  const boostedEntries = useAppStore((s) => s.boostedEntries);
+  const boostedEntries = useBoosts();
   const userLocation = useAppStore((s) => s.location);
   const setLocation = useAppStore((s) => s.setLocation);
   const { start: detectGps } = useGpsLocation();

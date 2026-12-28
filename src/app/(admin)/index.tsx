@@ -4,7 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
-import { JOBS } from '@/data/mock';
+import { useBoosts, useJobs } from '@/hooks/useEmployer';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
@@ -50,8 +50,8 @@ export default function AdminHome() {
   const pending = useAppStore(s => withdrawalQueue(s.wallets).filter(item => item.status === 'pending').length);
   const user = useAppStore((s) => s.user);
   const theme = useAppStore((s) => s.theme);
-  const boostedEntries = useAppStore((s) => s.boostedEntries);
-  const boostedJobs = JOBS.filter((j) => boostedEntries.some((e) => e.jobId === j.id));
+  const boostedEntries = useBoosts();
+  const boostedJobs = useJobs().filter((j) => boostedEntries.some((e) => e.jobId === j.id));
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">

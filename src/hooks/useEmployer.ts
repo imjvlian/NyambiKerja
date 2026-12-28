@@ -20,6 +20,12 @@ export function useCatalogClock() {
   }, []);
 }
 
+export function useBoosts() {
+  const entries = useAppStore(s => s.boostedEntries);
+  const now = useCatalogTime();
+  return useMemo(() => entries.filter(entry => entry.expiresAt > now), [entries, now]);
+}
+
 export function useJobs() {
   const catalog = useAppStore(s => s.catalog);
   const now = useCatalogTime();
@@ -48,7 +54,7 @@ export function useEmployer() {
   const wallets = useAppStore(s => s.wallets);
   const proofs = pendingProofs(catalog, owner, wallets);
   const gigs = useTasks().filter(g => !g.id.startsWith('gig-') && ownsGig(catalog, owner, g.id));
-  const boosts = useAppStore(s => s.boostedEntries);
+  const boosts = useBoosts();
   const records = useAppStore(s => s.submissions);
   const submissions = records.filter(record => ownsJob(catalog, owner, record.jobId));
   const mine = catalog.listings.filter(row => row.owner === owner).map(row => row.job);

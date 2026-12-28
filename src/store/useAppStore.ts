@@ -1,3 +1,4 @@
+import { buyBoost, type BoostEntry } from '@/utils/boost';
 import { ownsGig, tasks } from '@/utils/tasks';
 import { emptyCatalog, ownsJob, publicJobs, type Catalog } from '@/utils/catalog';
 import { GIGS, JOBS } from '@/data/mock';
@@ -53,7 +54,7 @@ interface AppState extends WalletSession {
   pushToken: string | null;
   setPushToken: (token: string | null) => void;
   location: string;
-  boostedEntries: { jobId: string; reach: BoostReach }[];
+  boostedEntries: BoostEntry[];
   ratings: AppRating[];
   reports: ContentReport[];
   login: (user: AppUser) => void;
@@ -67,7 +68,7 @@ interface AppState extends WalletSession {
   gpsLoading: boolean;
   setGpsLocation: (lat: number, lng: number, city: string) => void;
   requestLocationPermission: () => Promise<boolean>;
-  boostJob: (jobId: string, reach: BoostReach) => void;
+  boostJob: (jobId: string, reach: BoostReach, packageId: string) => boolean;
   addRating: (rating: Omit<AppRating, 'id' | 'date'>) => void;
   addReport: (report: Omit<ContentReport, 'id' | 'date' | 'status'>) => void;
   updateReportStatus: (id: string, status: ReportStatus) => void;
@@ -194,10 +195,12 @@ export const useAppStore = create<AppState>()(
         return !!current.granted;
       },
 
-      boostJob: (jobId, reach) =>
-        set((s) => ({
-          boostedEntries: [...s.boostedEntries.filter((e) => e.jobId !== jobId), { jobId, reach }],
-        })),
+      boostJob: (jobId, reach, packageId) => {
+        const next = buyBoost(get(), jobId, reach, packageId, Date.now());
+        if (!next) return false;
+        set(next);
+        return true;
+      },
 
       addRating: (rating) =>
         set((s) => ({

@@ -67,13 +67,13 @@ Pesan dan draf tersimpan per akun pada perangkat. Balasan otomatis hanya simulas
 - [x] 06.3 Isi dan tarik saldo, validasi, tujuan tersamarkan dan konfirmasi
 - [x] 06.4 Antrean admin, persetujuan penarikan, penolakan dan pengembalian saldo
 
-Dompet hanya simulasi pada satu perangkat. Isi saldo langsung menambah saldo tersedia. Penarikan minimal Rp10.000 memakai empat digit contoh. Saldo ditahan saat pengajuan dan dikembalikan jika ditolak. Admin melihat antrean dari transaksi lokal. Verifikasi bukti tugas lokal memindahkan imbalan dari dompet pemberi kerja ke pekerja. Pembayaran proyek freelance dan boost belum terhubung ke dompet.
+Dompet hanya simulasi pada satu perangkat. Isi saldo langsung menambah saldo tersedia. Penarikan minimal Rp10.000 memakai empat digit contoh. Saldo ditahan saat pengajuan dan dikembalikan jika ditolak. Admin melihat antrean dari transaksi lokal. Verifikasi bukti tugas lokal memindahkan imbalan dari dompet pemberi kerja ke pekerja. Pembayaran proyek freelance belum terhubung ke dompet.
 
 ## 07 — Fitur pemberi kerja (simulasi lokal)
 
 - [x] 07.1 Buat, simpan draf, edit dan kelola lowongan, pencarian dan pelamar per lowongan
 - [x] 07.2 Terbitkan dan kelola tugas, kuota, klaim dan verifikasi bukti
-- [ ] 07.3 Boost dari saldo simulasi, jangkauan dan masa berlaku
+- [x] 07.3 Boost dari saldo simulasi, jangkauan dan masa berlaku
 - [ ] 07.4 Beranda, statistik dan profil perusahaan yang dapat diedit
 
 ## Tahap berikutnya yang perlu diaudit

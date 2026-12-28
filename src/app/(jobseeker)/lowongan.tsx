@@ -1,4 +1,4 @@
-import { useJobs } from '@/hooks/useEmployer';
+import { useBoosts, useJobs } from '@/hooks/useEmployer';
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -17,7 +17,7 @@ export default function SearchScreen() {
   const jobs = useJobs();
   const categories = ['Semua', ...new Set(jobs.map(job => job.category))];
   const router = useRouter();
-  const boostedEntries = useAppStore((s) => s.boostedEntries);
+  const boostedEntries = useBoosts();
   const userLocation = useAppStore((s) => s.location);
   const { start: detectGps } = useGpsLocation();
 
