@@ -6,9 +6,9 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–07 selesai dalam simulasi lokal. Tahap 08.1 selesai. Baca BACKEND.md dan ROADMAP.md. Pemilik memilih Supabase terkelola dan Cloudinary untuk semua gambar. Supabase Storage untuk dokumen non-gambar.
-- Audit dan contoh konfigurasi saja. Belum memasang SDK, membuat proyek atau mengirim data. Typecheck, lint, 105 tes dan smoke Android halaman lowongan lulus pada aplikasi lokal.
-- **Berikutnya 08.2 menunggu koneksi Supabase dan penentuan proyek dev.** Pengguna meminta berhenti bila perlu setup dari pemilik. Jangan minta rahasia lewat chat. Setup Cloudinary saat 08.4.
+- Tahap 01–07 selesai dalam simulasi lokal. Tahap 08.1 dan 08.2a selesai. Baca BACKEND.md dan ROADMAP.md. Supabase terkelola, Cloudinary untuk semua gambar dan Supabase Storage untuk dokumen non-gambar.
+- SDK di src/lib/supabase.ts. Konfigurasi .env.local diabaikan Git. Pengaturan publik Auth merespons HTTP 200 di komputer dan HP fisik setelah Metro dimulai ulang. Email, pendaftaran dan konfirmasi aktif. Rute uji sudah dihapus. Typecheck, lint, 107 tes dan smoke Android lulus. Aplikasi masih menggunakan login demo. Belum ada migrasi atau data pengguna yang diunggah.
+- **Berikutnya 08.2b menunggu akses pengelolaan.** Referensi proyek .env.local tidak muncul di daftar proyek Supabase CLI. Setelah pemilik login ulang atau menghubungkan plugin, cocokkan target sebelum migrasi. Pengguna meminta berhenti bila perlu setup. Jangan minta rahasia lewat chat. Setup Cloudinary saat 08.4.
 - Dompet simulasi memakai `src/utils/wallet.ts` dan `src/store/useAppStore.ts`. Saldo aktif tersimpan di level atas dan diarsipkan per peran serta email login saat keluar. Jangan menguji transaksi pada akun pengguna.
 - Chat kedua peran menggunakan `src/hooks/useChats.ts`, `src/utils/chats.ts` dan `src/store/useAppStore.ts`. Jangan kirim pesan atau ubah data pengguna untuk menguji. Gunakan data terisolasi.
 - Proyek freelance tersedia dari Pelamar dan Sampingan. Tombol Simulasikan pihak lain hanya mengganti peran dalam proyek lokal. Lihat `tests/projectFlow.test.mjs` untuk alur dari paket hingga ulasan.

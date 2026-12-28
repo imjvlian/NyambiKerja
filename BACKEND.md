@@ -1,14 +1,14 @@
 # Tahap 08 — Supabase terkelola dan Cloudinary
 
-## Keputusan dan batas tahap 08.1
+## Keputusan dan status integrasi
 
-Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Aplikasi saat ini tetap memakai simulasi lokal. Belum ada SDK Supabase, migrasi, koneksi atau data yang dikirim ke layanan.
+Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Aplikasi saat ini tetap memakai simulasi lokal. Klien @supabase/supabase-js tersedia lewat getSupabase() di src/lib/supabase.ts. Inisialisasi ditunda sampai fitur terhubung memanggilnya. Sesi hanya ada di memori dan penyegaran otomatis dimatikan hingga 08.3 menyiapkan penyimpanan sesi dan siklus hidup aplikasi. Belum ada migrasi atau pemindahan data pengguna.
 
-## Prasyarat 08.2
+## Koneksi 08.2
 
-Hubungkan akun Supabase lewat plugin dan tentukan proyek pengembangan yang boleh dipakai. Rekomendasi untuk proyek baru adalah nyambi-kerja-dev di Singapore. Periksa biaya dan konfirmasi dengan pemilik sebelum mengaktifkan layanan berbayar. Pisahkan pengembangan dari produksi.
+Salin .env.example ke .env.local bila menyiapkan lingkungan baru. Buka Connect di [Dashboard](https://supabase.com/dashboard) dan isi kedua nilai publik. Muat ulang Metro setelah mengganti lingkungan. Verifikasi pengaturan publik Auth tanpa membuat akun. URL dan publishable key cukup untuk klien. Migrasi memerlukan akses pengelolaan tersendiri melalui plugin, CLI terautentikasi atau SQL Editor. Jangan kirim password database, token akses, service_role atau sb_secret ke chat, aplikasi, atau Git.
 
-Alternatif manual bila koneksi plugin tidak tersedia, buat proyek pengembangan di [Dashboard](https://supabase.com/dashboard), buka Connect dan salin dua nilai publik ke .env.local mengikuti .env.example. URL dan publishable key cukup untuk klien. Migrasi memerlukan akses pengelolaan tersendiri melalui plugin, CLI terautentikasi atau SQL Editor. Jangan kirim password database, token akses, service_role atau sb_secret ke chat, aplikasi, atau Git.
+Sebelum migrasi, jalankan `npx supabase projects list` dan cocokkan referensi proyek dengan subdomain URL di .env.local. Jika tidak cocok, gunakan [login CLI](https://supabase.com/docs/reference/cli/supabase-login) dengan akun yang memiliki akses ke proyek dev, atau hubungkan plugin ke organisasi yang sesuai. Jangan menerapkan migrasi ke proyek lain. Periksa skema dan riwayat migrasi tujuan sebelum membuat tabel profil dan menguji kebijakan akses.
 
 ## Gambar di Cloudinary
 
