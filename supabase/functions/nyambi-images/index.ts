@@ -62,10 +62,29 @@ export async function handle(request: Request) {
     const [profile] = await (await db('profiles?id=eq.' + owner + '&select=role,details')).json();
     if (!profile) return reply(403, 'Profile required');
     const purpose = request.headers.get('x-purpose') ?? '';
-    const delivery = deliveryFor(purpose, profile.role);
-    if (!delivery) return reply(403, 'Unsupported purpose');
     const cloud = env('CLOUDINARY_CLOUD_NAME');
     if (!/^[a-z0-9_-]+$/i.test(cloud)) throw Error('Invalid configuration');
+    const action = request.headers.get('x-action');
+    if (purpose === 'proof' && action === 'preview') {
+      const id = request.headers.get('x-image-id') ?? '';
+      if (!/^[a-f0-9-]{36}$/.test(id)) return reply(400, 'Invalid ID');
+      const [claim] = await (await db('task_claims?proof=eq.' + id + '&status=eq.submitted&select=worker,employer')).json();
+      if (!claim || ![claim.worker, claim.employer].includes(user.id)) return reply(403, 'Proof unavailable');
+      // Keep Cloudinary's signed delivery URL on the server. Return only the image.
+      const path = 'nyambi/proof/' + id;
+      const input = new TextEncoder().encode(path + env('CLOUDINARY_API_SECRET'));
+      const digest = await crypto.subtle.digest('SHA-1', input);
+      const signature = btoa(String.fromCharCode(...new Uint8Array(digest))).slice(0, 8).replaceAll('+', '-').replaceAll('/', '_');
+      const asset = await fetch('https://res.cloudinary.com/' + cloud + '/image/authenticated/s--' + signature + '--/' + path,
+        { redirect: 'error', signal: AbortSignal.timeout(20000) });
+      if (!asset.ok) return reply(502, 'Image unavailable');
+      const bytes = new Uint8Array(await asset.arrayBuffer());
+      const type = imageType(bytes);
+      if (!type) return reply(502, 'Invalid image');
+      return new Response(bytes, { headers: { 'Content-Type': type, 'Cache-Control': 'private, no-store' } });
+    }
+    const delivery = deliveryFor(purpose, profile.role);
+    if (!delivery) return reply(403, 'Unsupported purpose');
     const upload = (action: string, body: FormData) => fetch('https://api.cloudinary.com/v1_1/' + cloud + '/image/' + action, {
       method: 'POST', body, redirect: 'error', signal: AbortSignal.timeout(25000),
       headers: { Authorization: 'Basic ' + btoa(env('CLOUDINARY_API_KEY') + ':' + env('CLOUDINARY_API_SECRET')) },
@@ -78,7 +97,8 @@ export async function handle(request: Request) {
       const result = await upload('destroy', body);
       if (!result.ok || !['ok', 'not found'].includes((await result.json()).result)) throw Error('Deletion failed');
     };
-    if (request.headers.get('x-action') === 'discard') {
+    if (action === 'discard') {
+      if (purpose === 'proof') return reply(409, 'Proof retained');
       const id = request.headers.get('x-image-id') ?? '';
       if (!/^[0-9a-f-]{36}$/.test(id)) return reply(400, 'Invalid ID');
       const path = 'profile_images?owner_id=eq.' + owner + '&id=eq.' + id + '&purpose=eq.' + purpose;

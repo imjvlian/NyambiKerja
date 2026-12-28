@@ -51,7 +51,7 @@ Gambar publik mengikuti pilihan publikasi pemilik. Untuk bukti, sertifikat priva
 
 Migrasi 20261228225000 menambahkan profiles.details dan save_profile_fields(patch) untuk mengubah sebagian kolom profil pemilik. Bucket documents dibatasi ke PDF 5 MB dengan direktori pertama berupa ID Auth. Aturan izin ada di supabase/migrations dan uji transaksi di supabase/tests/profile_media.sql.
 
-Fungsi nyambi-images di nyambi-kerja-dev memeriksa token pengguna melalui /auth/v1/user sebelum membaca atau menulis data. Konfigurasi verify_jwt pada gateway dinonaktifkan untuk mendukung JWT asimetris. Pertahankan pemeriksaan identitas di handler. Gambar JPEG, PNG atau WebP maksimal 5 MB. Avatar, logo dan gambar karya memakai URL publik. Bukti tugas memakai tipe authenticated dan hanya mengembalikan ID. Hak baca pemberi kerja untuk bukti privat menunggu relasi tugas 08.6.
+Fungsi nyambi-images di nyambi-kerja-dev memeriksa token pengguna melalui /auth/v1/user sebelum membaca atau menulis data. Konfigurasi verify_jwt pada gateway dinonaktifkan untuk mendukung JWT asimetris. Pertahankan pemeriksaan identitas di handler. Gambar JPEG, PNG atau WebP maksimal 5 MB. Avatar, logo dan gambar karya memakai URL publik. Bukti tugas memakai tipe authenticated dan hanya mengembalikan ID. Relasi tugas 08.6a membatasi pembacaan bukti privat.
 
 ## Integrasi aplikasi 08.4b
 
@@ -66,6 +66,12 @@ Migrasi 20261228231000 dan 20261228231500 diterapkan di dev. jobs dan submission
 CV yang dipilih disalin ke bucket privat applications untuk lamaran terkait. Tautan pratinjau berlaku 60 detik. Menarik lamaran menghentikan akses baru perusahaan ke data dan PDF. Salinan yang sudah diunduh tidak dapat ditarik kembali. Rencanakan pembersihan salinan tanpa relasi jika pengiriman terputus.
 
 Jalankan supabase/tests/recruitment.sql dalam transaksi rollback. Empat identitas sintetis menguji isolasi, penutupan, duplikasi, revisi status, wawancara, tawaran dan penarikan. Uji Storage dan perpindahan antarperangkat melalui akun uji terpisah masih diperlukan.
+
+## Backend tugas 08.6a
+
+Migrasi 20261228232500 mengunci tugas saat klaim dan pengiriman bukti. Kuota menghitung klaim yang masih berlaku, bukti terkirim dan keputusan terverifikasi. Hanya perusahaan pemilik dapat menyetujui. task_payments mencatat pembayaran simulasi sekali per klaim. Batas sementara per perusahaan mengikuti saldo awal simulasi Rp12.500.000. Satukan pengisian, penarikan dan pengeluaran lain dalam ledger pada 08.8. Jangan gunakan untuk uang nyata.
+
+nyambi-images melayani pratinjau dengan x-action preview, x-purpose proof dan x-image-id. Gambar authenticated hanya dibaca untuk klaim submitted oleh pekerja atau perusahaan yang terkait. Tautan pengiriman tetap di server. Uji SQL di supabase/tests/tasks.sql memakai data sintetis dengan rollback. Uji paralel nyata, pengiriman Cloudinary dan pembersihan bukti tanpa relasi masih diperlukan.
 
 ## Peta migrasi dan kriteria penerimaan
 

@@ -48,3 +48,28 @@ test('Edge Function memakai identitas Auth dan menyimpan bukti tanpa URL publik'
   assert.equal(record.url, null);
   assert.deepEqual(await response.json(), { id: record.id, url: null });
 });
+
+test('Pratinjau bukti hanya untuk peserta tugas dan tidak membuka URL Cloudinary', async t => {
+  globalThis.Deno = { serve: () => {}, env: { get: key => key.endsWith('_KEYS') ? '{}' : 'demo' } };
+  t.after(() => { delete globalThis.Deno; });
+  const { handle } = await import('../supabase/functions/nyambi-images/index.ts');
+  let caller = 'other', reads = 0;
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url.endsWith('/user')) return Response.json({ id: caller, email_confirmed_at: 'today' });
+    if (url.includes('/profiles?')) return Response.json([{ role: 'employer' }]);
+    if (url.includes('/task_claims?') && url.includes('status=eq.submitted')) return Response.json([{ worker: 'worker', employer: 'firm' }]);
+    if (url.startsWith('https://res.cloudinary.com/demo/image/authenticated/s--')) {
+      reads++;
+      return new Response(png);
+    }
+    throw Error('Invalid request');
+  });
+  const request = new Request('https://example.test', { method: 'POST', headers: { authorization: 'Bearer fixture',
+    'x-purpose': 'proof', 'x-action': 'preview', 'x-image-id': '00000000-0000-4000-8000-000000000080' } });
+  assert.equal((await handle(request)).status, 403);
+  assert.equal(reads, 0);
+  caller = 'firm';
+  const response = await handle(request);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), png);
+});

@@ -90,7 +90,9 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] 08.4a Migrasi profil dan bucket PDF privat, Edge Function Cloudinary
 - [x] 08.4b Sinkronisasi profil, perusahaan, preferensi, gambar dan dokumen di aplikasi
 - [x] 08.5 Lowongan, pencarian, lamaran dan rekrutmen
-- [ ] 08.6 Tugas, kuota, bukti dan proyek freelance
+- [x] 08.6a Backend tugas, kuota, bukti Cloudinary privat dan pembayaran simulasi per klaim
+- [ ] 08.6b Integrasi aplikasi untuk tugas dan verifikasi bukti
+- [ ] 08.6c Proyek freelance lintas akun
 - [ ] 08.7 Chat, notifikasi dan sinkronisasi
 - [ ] 08.8 Dompet simulasi, boost, moderasi dan otorisasi admin
 - [ ] 08.9 Uji email dan OTP sungguhan, integrasi lintas akun dan perangkat, isolasi data dan pemulihan
