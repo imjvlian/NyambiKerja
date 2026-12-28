@@ -7,7 +7,8 @@ import { requestWithdrawal, resolveWithdrawal, withdrawalQueue } from '../src/ut
 
 const worker = { role: 'job_seeker', email: 'demo@example.org' };
 const admin = { role: 'admin', email: 'admin@example.org' };
-const initial = switchWallet({ ...emptyWallet(), wallets: {}, walletOwner: '' }, worker);
+const account = switchWallet({ ...emptyWallet(), wallets: {}, walletOwner: '' }, worker);
+const initial = { ...account, ...recordEntry(account, { amount: 65000, kind: 'credit', description: 'Fixture' }, 1) };
 const target = 'Bank BCA •••• 1234';
 const amount = 50000;
 const held = { ...initial, ...requestWithdrawal(initial, amount, target, 500) };

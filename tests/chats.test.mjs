@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CONVERSATIONS, EMPLOYER_CONVERSATIONS } from '../src/data/mock.ts';
+import { CONVERSATIONS, EMPLOYER_CONVERSATIONS } from './fixtures/catalog.ts';
 import { startThread, changeThread, initialThreads, updateInbox } from '../src/utils/chats.ts';
 
 test('Nama lawan bicara dan status baca mengikuti peran tanpa mengubah contoh', () => {

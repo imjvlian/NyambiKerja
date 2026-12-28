@@ -6,22 +6,22 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Prioritas sebelum akun uji 08.9b dari pemilik. Landing, splash dan ikon aplikasi sudah diterapkan. Lanjut kosongkan data contoh sebelum pengguna membuat akun. Aset logo dari assets/icon/web/icon-512.png. Expo Go dapat menampilkan layar pembuka JS, konfirmasi splash dan ikon launcher native pada build rilis.
+- Prioritas sebelum akun uji 08.9b dari pemilik. Landing, splash dan ikon aplikasi sudah diterapkan. Data contoh sudah dilepas dari aplikasi. Di HP fisik tombol Buat akun membuka pilihan peran dan formulir kosong. Aset logo dari assets/icon/web/icon-512.png. Expo Go dapat menampilkan layar pembuka JS, konfirmasi splash dan ikon launcher native pada build rilis.
 
 - Tahap 01–07 selesai dalam simulasi lokal. Tahap 08.1–08.8 selesai di kode. Baca BACKEND.md dan ROADMAP.md. Pemilik mengonfirmasi pemasangan templat OTP 6 digit.
-- Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Cocokkan --remote=<ref> dengan .env.local. Login, registrasi, pemulihan dan sesi memakai Supabase. Sesi demo lama di HP dipertahankan sampai pemilik keluar sendiri. Jangan logout atau mengirim email untuk pengujian. Setelah logout perlu akun Supabase.
+- Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Cocokkan --remote=<ref> dengan .env.local. Login, registrasi, pemulihan dan sesi memakai Supabase. Penyimpanan tamu terpisah dari sesi demo lama. Jangan logout atau mengirim email untuk pengujian. Setelah logout perlu akun Supabase.
 - Typecheck, lint, 134 tes dan smoke Android lulus. Formulir diperiksa lewat rute sementara yang sudah dihapus. Supabase menerima satu permintaan OTP untuk akun uji pencari kerja tanpa kata sandi atas izin pemilik. Jangan kirim lagi tanpa izin baru. Login lintas perangkat dan pemulihan sesi belum diuji. Uji dengan akun khusus bila diizinkan.
 - **Posisi lanjut 08.9b** — 08.9a selesai. Pemilik telah menghubungkan Brevo dan mengonfirmasi email berisi enam digit. Satu pendaftaran uji tanpa kata sandi, nol akun terverifikasi saat pengecekan. Tunggu pemilik menyiapkan akun uji pencari kerja dan perusahaan. Jangan meminta kode atau sandi. Baca panduan 08.9 di BACKEND.md.
-- Semua migrasi hingga 20261229002500 diterapkan di dev. Delapan skrip SQL lulus dalam transaksi rollback. Tidak ada admin nyata yang ditetapkan. Dompet dan boost tetap simulasi. Layar dompet dan moderasi diperiksa lewat HP fisik dengan data demo atau sintetis. Uji lintas perangkat, unggahan Cloudinary nyata, akses PDF privat serta pemulihan masih tertunda.
-- Profil, media, rekrutmen, tugas, proyek dan percakapan sudah terhubung. Untuk mode demo pertahankan data lokal. Periksa peran di server untuk setiap aksi sensitif.
+- Semua migrasi hingga 20261229005500 diterapkan di dev. Delapan skrip SQL lulus dalam transaksi rollback. Tidak ada admin nyata yang ditetapkan. Dompet dan boost tetap simulasi. Layar dompet dan moderasi diperiksa lewat HP fisik dengan data demo atau sintetis. Uji lintas perangkat, unggahan Cloudinary nyata, akses PDF privat serta pemulihan masih tertunda.
+- Profil, media, rekrutmen, tugas, proyek dan percakapan sudah terhubung. Akun baru bersaldo nol. Satu saldo otomatis tanpa aktivitas dihapus. Akun dan profil uji tetap ada. Periksa peran di server untuk setiap aksi sensitif.
 - Dompet simulasi memakai src/utils/wallet.ts dan src/store/useAppStore.ts. Cache akun terhubung dipisahkan menurut ID Auth dan peran. Jangan menguji transaksi pada akun pengguna.
 - Chat kedua peran menggunakan `src/hooks/useChats.ts`, `src/utils/chats.ts` dan `src/store/useAppStore.ts`. Jangan kirim pesan atau ubah data pengguna untuk menguji. Gunakan data terisolasi.
-- Proyek freelance tersedia dari Pelamar dan Sampingan. Tombol Simulasikan pihak lain hanya tersedia pada demo. Lihat `tests/projectFlow.test.mjs` untuk alur dari paket hingga ulasan.
+- Proyek freelance tersedia dari Pelamar dan Sampingan. Gunakan dua akun untuk pengujian. Lihat `tests/projectFlow.test.mjs` untuk alur dari paket hingga ulasan.
 
 ## Kondisi aplikasi
 
 - Expo SDK 58, React Native, Expo Router, NativeWind, Zustand dan AsyncStorage. Periksa versi aktual di `package.json`. Proyek menggunakan npm dan `package-lock.json`. Gunakan Node 24 untuk tes yang mengimpor TypeScript.
-- Sumber data contoh ada di `src/data/mock.ts`. Periksa `src/store/useAppStore.ts`, `src/types/index.ts`, dan `src/utils/recruitment.ts` untuk status dan aturan alur. Backend produksi belum tersedia.
+- Katalog contoh hanya untuk tes di `tests/fixtures/catalog.ts`. Periksa `src/store/useAppStore.ts`, `src/types/index.ts`, dan `src/utils/recruitment.ts` untuk status dan aturan alur. Backend produksi belum tersedia.
 - Lamaran lokal terlihat oleh akun employer di perangkat yang sama. Keluar akun menghapus profil sesi dan salinan CV profil. Jangan logout dari akun pengguna untuk mencoba peran lain.
 - Pemeriksaan terakhir Tahap 03 lulus typecheck, lint, 37 tes, dan smoke Android. Tampilan undangan dan penawaran diperiksa dengan data uji sementara yang sudah dihapus. Izin notifikasi Expo Go belum aktif saat diuji sehingga pengiriman pengingat belum terverifikasi. Berbagi PDF ke aplikasi lain juga belum diuji.
 

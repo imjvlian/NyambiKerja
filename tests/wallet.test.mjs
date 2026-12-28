@@ -5,17 +5,18 @@ import { emptyWallet, switchWallet, recordEntry, rewardAd, settleGig, migrateWal
 const initial = { ...emptyWallet(), wallets: {}, walletOwner: '' };
 const worker = { role: 'job_seeker', email: ' Demo@Example.org ' };
 const company = { ...worker, role: 'employer' };
-const session = switchWallet(initial, worker);
+const unfunded = switchWallet(initial, worker);
+const session = { ...unfunded, ...recordEntry(unfunded, { amount: 65000, kind: 'credit', description: 'Fixture' }) };
 const credit = { amount: 10000, kind: 'credit', description: 'Demo' };
 
 test('Saldo dan imbalan iklan bertahan setelah keluar dan terpisah antar akun serta peran', () => {
   const rewarded = { ...session, ...rewardAd(session, 'ad1', 100, 'Demo') };
   assert.equal(rewardAd(rewarded, 'ad1', 100, 'Demo'), undefined);
   const second = switchWallet(rewarded, { ...worker, email: 'other@example.org' });
-  assert.equal(second.balance, 65000);
+  assert.equal(second.balance, 0);
   assert.equal(second.watchedAdIds.length, 0);
   const employer = switchWallet(second, company);
-  assert.equal(employer.balance, 12500000);
+  assert.equal(employer.balance, 0);
   assert.equal(employer.transactions.reduce((total, item) =>
     total + (item.kind === 'credit' ? item.amount : -item.amount), 0), employer.balance);
   const guest = switchWallet(employer, null);
@@ -36,7 +37,8 @@ test('Nominal harus bulat, positif dan saldo akhir aman', () => {
 
 test('Verifikasi membayar pemilik sekali saja dan penolakan tidak mengubah saldo', () => {
   const claim = { status: 'submitted', reward: 25000, title: 'Demo', proofUrl: 'demo' };
-  const employer = switchWallet({ ...session, gigClaims: { gig: claim } }, company);
+  const account = switchWallet({ ...session, gigClaims: { gig: claim } }, company);
+  const employer = { ...account, ...recordEntry(account, { ...credit, amount: 50000 }) };
   const key = session.walletOwner;
   assert.equal(settleGig({ ...employer, balance: 1 }, key, 'gig', true), undefined);
   assert.equal(settleGig(employer, 'other', 'gig', true), undefined);

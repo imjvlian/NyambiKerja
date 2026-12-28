@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
-import { JOB_TYPE_LABELS } from '@/data/mock';
+import { JOB_TYPE_LABELS } from '@/data/options';
 import { useEmployer } from '@/hooks/useEmployer';
 import { EDUCATION_LEVELS, EXPERIENCE_LEVELS, WORK_MODES, type Job } from '@/types';
 import { formatRupiah } from '@/utils/format';

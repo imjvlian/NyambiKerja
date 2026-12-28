@@ -5,7 +5,7 @@ import { FilterChoices } from '@/components/FilterChoices';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
-import { BOOST_PACKAGES } from '@/data/mock';
+import { BOOST_PACKAGES } from '@/data/options';
 import { useBoosts, useCatalogTime, useEmployer } from '@/hooks/useEmployer';
 import { useAppStore } from '@/store/useAppStore';
 import { BOOST_REACH_LABELS, type BoostReach } from '@/types';

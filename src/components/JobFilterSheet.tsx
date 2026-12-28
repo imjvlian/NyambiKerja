@@ -7,10 +7,10 @@ import { FilterChoices } from '@/components/FilterChoices';
 import { EDUCATION_LEVELS, EXPERIENCE_LEVELS, WORK_MODES, type JobType } from '@/types';
 import { useAppStore } from '@/store/useAppStore';
 import { hasCityCoordinates } from '@/utils/location';
-import { JOBS, JOB_TYPE_LABELS } from '@/data/mock';
+import { JOB_TYPE_LABELS } from '@/data/options';
 import { salaryUnits, type JobFilters } from '@/utils/searchJobs';
 
-const units = [...new Set(JOBS.map((job) => job.salaryType))];
+import { payUnits as units } from '@/utils/jobEditor';
 
 interface Props {
   filters: JobFilters;

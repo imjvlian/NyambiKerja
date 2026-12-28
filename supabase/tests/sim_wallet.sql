@@ -13,6 +13,8 @@ declare
  tx uuid;
 begin
  perform set_config('request.jwt.claim.sub',company,true);
+  if exists(select from public.sim_entries where account=company::uuid) then raise exception 'Unexpected starting balance'; end if;
+  perform public.simulate_wallet('fixture','{"kind":"topup","amount":12500000,"method":"QRIS"}');
  job := public.save_job('{"title":"QA","company":"Uji","location":"Jakarta","deadline":"2099-01-01",
     "description":"Data sintetis","category":"Teknologi","salary":100,"salaryType":"bulan",
     "jobType":"full_time","workMode":"Remote","minimumEducation":"S1","experience":"Tanpa pengalaman",
@@ -20,6 +22,8 @@ begin
  perform public.simulate_wallet('boost1',jsonb_build_object('kind','boost','job',job.id,'plan','boost-3','reach','national'));
  if (select sum(delta) from public.sim_entries)<>12475000 then raise exception 'Boost charge'; end if;
  perform set_config('request.jwt.claim.sub',worker,true);
+ if exists(select from public.sim_entries where account=worker::uuid) then raise exception 'Worker seed'; end if;
+ perform public.simulate_wallet('fixture','{"kind":"topup","amount":65000,"method":"QRIS"}');
  perform public.simulate_wallet('test','{"kind":"topup","amount":10000,"method":"QRIS"}');
  perform public.simulate_wallet('test','{"kind":"topup","amount":10000,"method":"QRIS"}');
  perform public.simulate_wallet('test','{"kind":"ad","ad":"ad-1"}');

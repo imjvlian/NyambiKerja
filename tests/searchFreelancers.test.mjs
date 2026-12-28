@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FREELANCERS } from '../src/data/mock.ts';
+import { FREELANCERS } from './fixtures/catalog.ts';
 import { searchFreelancers } from '../src/utils/searchFreelancers.ts';
 
 const find = (...args) => searchFreelancers(FREELANCERS, ...args);

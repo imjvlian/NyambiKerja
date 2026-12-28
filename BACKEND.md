@@ -2,7 +2,7 @@
 
 ## Keputusan dan status integrasi
 
-Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Sesi demo lama yang aktif dipertahankan sampai pengguna keluar. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan rekrutmen memakai Supabase. Transaksi akun terhubung memakai saldo simulasi di Supabase. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
+Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Tamu memakai penyimpanan baru yang mengabaikan sesi demo lama. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan rekrutmen memakai Supabase. Transaksi akun terhubung memakai saldo simulasi di Supabase. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
 ## Koneksi 08.2
 
@@ -55,7 +55,7 @@ Fungsi nyambi-images di nyambi-kerja-dev memeriksa token pengguna melalui /auth/
 
 ## Integrasi aplikasi 08.4b
 
-Akun terhubung memuat profil saat sesi dibuka. useProfileSave menunggu konfirmasi save_profile_fields sebelum mengubah cache. Email mengikuti akun Auth. Avatar, logo dan karya gambar diunggah melalui nyambi-images. CV dan karya PDF memakai bucket documents dengan batas 5 MB dan tautan baca 60 detik. Salinan CV di perangkat dipisahkan berdasarkan akun dan waktu penyimpanan. Mode demo tetap lokal.
+Akun terhubung memuat profil saat sesi dibuka. useProfileSave menunggu konfirmasi save_profile_fields sebelum mengubah cache. Email mengikuti akun Auth. Avatar, logo dan karya gambar diunggah melalui nyambi-images. CV dan karya PDF memakai bucket documents dengan batas 5 MB dan tautan baca 60 detik. Salinan CV di perangkat dipisahkan berdasarkan akun dan waktu penyimpanan.
 
 Uji lanjutan dengan akun khusus perlu mencakup penggantian logo, unggah dan hapus karya, unduhan CV di perangkat kedua serta pemeriksaan sisa berkas jika koneksi putus antara unggahan dan penyimpanan profil.
 
@@ -93,14 +93,14 @@ Tes transaksi supabase/tests/conversations.sql memakai tiga pengguna sintetis da
 
 ## Dompet, boost dan moderasi 08.8
 
-Migrasi 20261229001500 menyatukan saldo simulasi, pembayaran tugas, iklan, pengisian, penarikan, pengembalian dan boost. Saldo awal simulasi mengikuti nominal demo Rp65.000 untuk pekerja dan Rp12.500.000 untuk perusahaan. Server menetapkan harga dan masa boost. Operasi ulang memakai token yang sama, imbalan iklan diberikan sekali per ID. Penarikan hanya menerima tujuan tersamarkan dengan empat digit. Tidak ada uang nyata atau integrasi pembayaran.
+Migrasi 20261229001500 menyatukan saldo simulasi, pembayaran tugas, iklan, pengisian, penarikan, pengembalian dan boost. Migrasi 20261229005500 menghapus pemicu saldo otomatis dan saldo contoh yang belum dipakai. Semua peran mulai dengan Rp0. Tes SQL mengisi saldo dalam transaksi yang dibatalkan. Server menetapkan harga dan masa boost. Operasi ulang memakai token yang sama, imbalan iklan diberikan sekali per ID. Penarikan hanya menerima tujuan tersamarkan dengan empat digit. Tidak ada uang nyata atau integrasi pembayaran.
 
 Migrasi 20261229002500 membatasi tinjauan laporan dan pemblokiran ke peran admin pada public.profiles. Membuka blokir tetap memerlukan pemilik menerbitkan ulang konten. Tidak ada promosi admin otomatis. Pengaturan tarif dan pengumuman masih pratinjau lokal. Gunakan supabase/tests/sim_wallet.sql dan moderation.sql di dev untuk memeriksa otorisasi dan rollback.
 
 ## Pengujian 08.9
 
 - Brevo mengirim email pendaftaran dengan enam digit menurut pemilik. Permintaan dilakukan tanpa kata sandi. Penerimaan kode belum menyelesaikan verifikasi Supabase. Jangan minta OTP atau kata sandi di chat.
-- Siapkan dua akun uji berbeda melalui aplikasi, satu pencari kerja dan satu perusahaan. Pemilik memasukkan kode langsung di aplikasi. Hindari akun pribadi. Setelah keluar dari demo, masuk kembali membutuhkan akun Supabase.
+- Siapkan dua akun uji berbeda melalui aplikasi, satu pencari kerja dan satu perusahaan. Pemilik memasukkan kode langsung di aplikasi. Hindari akun pribadi.
 - Gunakan gambar dan dokumen sintetis untuk menguji unggahan, akses privat, sinkronisasi chat, sambung ulang, notifikasi dan pergantian akun. Jangan mengirim lamaran sungguhan atau melakukan transaksi nyata.
 - Uji admin dengan akun khusus yang disetujui pemilik. Jangan mengubah peran akun aktif tanpa instruksi eksplisit.
 
@@ -115,7 +115,7 @@ Migrasi 20261229002500 membatasi tinjauan laporan dan pemblokiran ke peran admin
 | useChats dan useNotices mengolah percakapan serta notifikasi lokal. | Hanya anggota boleh membaca, menulis dan menerima pembaruan percakapan. Uji sambung ulang tanpa pesan ganda dan periksa izin saat membuka notifikasi. |
 | wallet, boost dan penarikan memakai saldo simulasi. | Tetap simulasi hingga keputusan pembayaran terpisah. Mutasi melalui transaksi server dengan ID operasi unik. Uji pengulangan permintaan, saldo tidak cukup, keputusan admin dan pengembalian satu kali. |
 
-Aktifkan Row Level Security pada tabel yang terpapar API sejak migrasi pertama. Uji aturan menggunakan akun uji terpisah untuk tamu, dua pekerja, dua perusahaan dan admin. Gunakan berkas sintetis. Pertahankan mode demo terpisah dan tampilkan galat bila koneksi mode terhubung gagal.
+Aktifkan Row Level Security pada tabel yang terpapar API sejak migrasi pertama. Uji aturan menggunakan akun uji terpisah untuk tamu, dua pekerja, dua perusahaan dan admin. Gunakan berkas sintetis. Tampilkan galat bila koneksi gagal.
 
 ## Panduan resmi
 

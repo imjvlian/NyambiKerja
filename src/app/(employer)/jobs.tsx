@@ -34,49 +34,42 @@ export default function EmployerJobsScreen() {
           </Pressable>
         ))}
       </ScrollView>
-      {[false, true].map(sample => {
-        const entries = visible.filter(job => job.sample === sample);
-        if (sample && !entries.length) return null;
-        return (
-          <View key={String(sample)} className="gap-3">
-            <Text className="text-base font-black text-slate-900 dark:text-white">{sample ? 'Contoh' : 'Milik saya'} · {entries.length}</Text>
-            {sample && <Text className={body}>Gunakan data contoh untuk mencoba fitur rekrutmen di perangkat ini.</Text>}
-            {!entries.length && <Card><Text className={body}>{filter === 'Semua' ? 'Anda belum menerbitkan lowongan.' : 'Tidak ada lowongan Anda dengan status ini.'}</Text></Card>}
-            {entries.map(job => {
-              const status = jobStatus(job);
-              return (
-                <Card key={job.id} className="gap-2">
-                  <View className="flex-row flex-wrap gap-2">
-                    <Badge label={status} variant={status === 'Aktif' ? 'success' : 'neutral'} />
-                    {job.boosted && status === 'Aktif' && <Badge label="Unggulan" variant="accent" />}
-                  </View>
-                  <Text className="text-lg font-black text-slate-900 dark:text-white">{job.title}</Text>
-                  <Text className={body}>{job.company} · {job.location}</Text>
-                  <Text className={body}>{formatRupiah(job.salary)}/{salaryUnits[job.salaryType]} · {job.workMode}</Text>
-                  <Text className={body}>Batas lamaran {job.deadline}</Text>
-                  {!job.expired && (
-                    <View className="min-h-11 flex-row items-center justify-between gap-3">
-                      <Text className={'flex-1 ' + body}>Tampilkan di pencarian</Text>
-                      <SwitchToggle value={job.active} accessibilityLabel={'Tampilkan ' + job.title + ' di pencarian'}
-                        onValueChange={async active => {
-                          if (!await toggleJob(job.id, active)) Alert.alert('Status belum berubah', 'Periksa kembali batas lamaran.');
-                        }} />
-                    </View>
-                  )}
-                  <View className="flex-row flex-wrap gap-2">
-                    <Button title={'Pelamar (' + job.applicantCount + ')'} variant="outline"
-                      onPress={() => router.push({ pathname: '/(employer)/applicants', params: { jobId: job.id } })} />
-                    {!sample && <Button title="Edit" variant="outline"
-                      onPress={() => router.push({ pathname: '/(employer)/post-job', params: { editId: job.id } })} />}
-                    {status === 'Aktif' && <Button title={job.boosted ? 'Kelola Boost' : 'Boost'}
-                      onPress={() => router.push({ pathname: '/(employer)/boost/[id]', params: { id: job.id } })} />}
-                  </View>
-                </Card>
-              );
-            })}
-          </View>
-        );
-      })}
+      <View className="gap-3">
+        <Text className="text-base font-black text-slate-900 dark:text-white">Milik saya · {visible.length}</Text>
+        {!visible.length && <Card><Text className={body}>{filter === 'Semua' ? 'Anda belum menerbitkan lowongan.' : 'Tidak ada lowongan Anda dengan status ini.'}</Text></Card>}
+        {visible.map(job => {
+          const status = jobStatus(job);
+          return (
+            <Card key={job.id} className="gap-2">
+              <View className="flex-row flex-wrap gap-2">
+                <Badge label={status} variant={status === 'Aktif' ? 'success' : 'neutral'} />
+                {job.boosted && status === 'Aktif' && <Badge label="Unggulan" variant="accent" />}
+              </View>
+              <Text className="text-lg font-black text-slate-900 dark:text-white">{job.title}</Text>
+              <Text className={body}>{job.company} · {job.location}</Text>
+              <Text className={body}>{formatRupiah(job.salary)}/{salaryUnits[job.salaryType]} · {job.workMode}</Text>
+              <Text className={body}>Batas lamaran {job.deadline}</Text>
+              {!job.expired && (
+                <View className="min-h-11 flex-row items-center justify-between gap-3">
+                  <Text className={'flex-1 ' + body}>Tampilkan di pencarian</Text>
+                  <SwitchToggle value={job.active} accessibilityLabel={'Tampilkan ' + job.title + ' di pencarian'}
+                    onValueChange={async active => {
+                      if (!await toggleJob(job.id, active)) Alert.alert('Status belum berubah', 'Periksa kembali batas lamaran.');
+                    }} />
+                </View>
+              )}
+              <View className="flex-row flex-wrap gap-2">
+                <Button title={'Pelamar (' + job.applicantCount + ')'} variant="outline"
+                  onPress={() => router.push({ pathname: '/(employer)/applicants', params: { jobId: job.id } })} />
+                <Button title="Edit" variant="outline"
+                  onPress={() => router.push({ pathname: '/(employer)/post-job', params: { editId: job.id } })} />
+                {status === 'Aktif' && <Button title={job.boosted ? 'Kelola Boost' : 'Boost'}
+                  onPress={() => router.push({ pathname: '/(employer)/boost/[id]', params: { id: job.id } })} />}
+              </View>
+            </Card>
+          );
+        })}
+  </View>
     </ScrollView>
   );
 }

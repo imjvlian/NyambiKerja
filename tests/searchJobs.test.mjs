@@ -10,7 +10,7 @@ const hook = registerHooks({
   },
 });
 const { searchJobs, emptyFilters } = await import('../src/utils/searchJobs.ts');
-const { JOBS } = await import('../src/data/mock.ts');
+const { JOBS } = await import('./fixtures/catalog.ts');
 hook.deregister();
 
 const search = (filters, context = {}) =>

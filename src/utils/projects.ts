@@ -53,7 +53,7 @@ export function makeOffer(user: AppUser, pkg: ServicePackage, freelancerId: stri
     id: 'project-' + now, owner: ownerKey(user), creator, createdAt: now,
     freelancerId: creator === 'worker' ? '' : freelancerId,
     worker: creator === 'worker' ? user.name : name,
-    employer: creator === 'employer' ? user.name : 'Studio Nusantara (demo)',
+    employer: creator === 'employer' ? user.name : name,
     packageId: pkg.id, title: pkg.title, scope: pkg.scope, days: pkg.days, revisions: pkg.revisions,
     brief: brief.trim(), price, status: 'pending',
   };

@@ -76,7 +76,7 @@ Dompet hanya simulasi pada satu perangkat. Isi saldo langsung menambah saldo ter
 - [x] 07.3 Boost dari saldo simulasi, jangkauan dan masa berlaku
 - [x] 07.4 Beranda, statistik dan profil perusahaan yang dapat diedit
 
-Publikasi dan profil perusahaan tersimpan per akun di perangkat yang sama. Data contoh dipakai bersama dan dikecualikan dari statistik perusahaan. Kuota tugas terpakai selama klaim aktif, verifikasi dan setelah disetujui. Anggaran diperiksa saat terbit tanpa menahan saldo. Pembayaran dilakukan saat bukti disetujui.
+Publikasi dan profil perusahaan tersimpan per akun di perangkat yang sama. Katalog contoh dipindahkan ke pengujian pada tahap 08. Kuota tugas terpakai selama klaim aktif, verifikasi dan setelah disetujui. Anggaran diperiksa saat terbit tanpa menahan saldo. Pembayaran dilakukan saat bukti disetujui.
 
 Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Paket baru dapat dibeli setelah paket aktif berakhir. Boost lama tanpa tanggal akhir tidak dihitung sebagai paket aktif.
 
@@ -97,7 +97,7 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] 08.8 Dompet simulasi, boost, moderasi dan otorisasi admin
 - [x] 08.9a Pengiriman OTP nyata melalui Brevo dan penerimaan enam digit dikonfirmasi pemilik
 - [x] Landing tamu, splash dan logo Nyambi Kerja di autentikasi, legal dan pengaturan
-- [ ] Kosongkan data contoh sebelum pendaftaran
+- [x] Kosongkan data contoh sebelum pendaftaran dan mulai akun dengan saldo Rp0
 - [ ] 08.9b Verifikasi kode di aplikasi, integrasi lintas akun dan perangkat, isolasi data serta pemulihan
 
 ## Tahap berikutnya yang perlu diaudit

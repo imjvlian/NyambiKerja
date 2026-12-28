@@ -8,7 +8,7 @@ import { ProfileHistory } from '@/components/ProfileHistory';
 import { ProfileCertificates } from '@/components/ProfileCertificates';
 import { ProfileResume } from '@/components/ProfileResume';
 import { WorkAvailability } from '@/components/WorkAvailability';
-import { JOB_TYPE_LABELS } from '@/data/mock';
+import { JOB_TYPE_LABELS } from '@/data/options';
 import { readSkills } from '@/utils/skills';
 import { formatRupiah } from '@/utils/format';
 import { profileCompletion, type ProfileField } from '@/utils/profileCompletion';

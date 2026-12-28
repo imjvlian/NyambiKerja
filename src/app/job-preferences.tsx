@@ -7,12 +7,12 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
-import { JOBS, JOB_TYPE_LABELS } from '@/data/mock';
+import { JOB_TYPE_LABELS } from '@/data/options';
 import { useAppStore } from '@/store/useAppStore';
 import { WORK_MODES, type JobType } from '@/types';
 import { emptyPreferences, parsePreferences, salaryInput } from '@/utils/jobPreferences';
 
-const categories = [...new Set(JOBS.map(job => job.category))];
+import { jobCategories as categories } from '@/utils/jobEditor';
 
 export default function JobPreferencesScreen() {
   const router = useRouter();

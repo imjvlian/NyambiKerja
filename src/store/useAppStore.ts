@@ -10,7 +10,6 @@ import { clientFor, ensureResume } from '@/lib/media';
 import { buyBoost, type BoostEntry } from '@/utils/boost';
 import { ownsGig, tasks } from '@/utils/tasks';
 import { emptyCatalog, ownsJob, publicJobs, type Catalog } from '@/utils/catalog';
-import { GIGS, JOBS } from '@/data/mock';
 import { requestWithdrawal, resolveWithdrawal } from '@/utils/withdrawals';
 import { validTopUp } from '@/utils/walletInput';
 import { emptyWallet, migrateWallet, recordEntry, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
@@ -132,29 +131,18 @@ export const useAppStore = create<AppState>()(
       submissions: [],
       applications: {},
       savedJobIds: [],
-      skills: ['React Native', 'TypeScript', 'Figma'],
+      skills: [],
       portfolios: [],
       readNotificationIds: [],
       inboxes: {},
       lastActiveTabName: null,
       pushToken: null,
-      location: 'Jakarta',
+      location: 'Semua lokasi',
       gpsLocation: null,
       gpsLoading: false,
       boostedEntries: [],
       ratings: [],
-      reports: [
-        {
-          id: 'seed-report-1',
-          targetKind: 'job',
-          targetId: 'job-3',
-          targetTitle: 'Content Writer — Media Nusantara',
-          reason: 'Spam',
-          description: 'Lowongan yang sama diterbitkan berulang kali dalam waktu singkat.',
-          date: '24 Des 2026',
-          status: 'pending',
-        },
-      ],
+      reports: [],
 
       logout: () => {
         try {
@@ -241,7 +229,7 @@ export const useAppStore = create<AppState>()(
       applyJob: async (job, letter, attach) => {
         const { user, skills, appliedJobIds, applicantKey } = get();
         const jobId = job.id;
-        const available = () => publicJobs(get().catalog, user?.authId ? [] : JOBS, Date.now()).some(item => item.id === job.id);
+        const available = () => publicJobs(get().catalog, [], Date.now()).some(item => item.id === job.id);
         if (!available()) return 'Lowongan sudah berubah atau ditutup.';
         const error = applicationError(user, job, appliedJobIds.includes(jobId));
         if (error || !user) return error ?? 'Silakan masuk kembali.';
@@ -355,7 +343,7 @@ export const useAppStore = create<AppState>()(
         if (state.user?.role !== 'job_seeker' || state.claimedGigIds.includes(gigId)) return false;
         const now = Date.now();
         if (state.user.authId) return changeTask('claim_task', { target: gigId });
-        const gig = tasks(state.catalog, GIGS, state.wallets, state, now).find(item => item.id === gigId);
+        const gig = tasks(state.catalog, [], state.wallets, state, now).find(item => item.id === gigId);
         if (!gig?.active || !gig.remainingQuota) return false;
         const claim: GigClaim = {
           status: 'claimed', startedAt: now, deadlineAt: now + (gig.timeLimitMinutes ?? 60) * 60000,
@@ -444,7 +432,8 @@ export const useAppStore = create<AppState>()(
 
     }),
     {
-      name: 'nyambi-kerja-store',
+      // Never hydrate the legacy demo store into a guest or a Supabase account.
+      name: 'nyambi-kerja-guest',
       version: 1,
       migrate: (saved, version) => {
         const state = saved as AppState;

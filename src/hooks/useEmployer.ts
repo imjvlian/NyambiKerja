@@ -4,7 +4,6 @@ import { ownsGig, pendingProofs, publishTask, tasks } from '@/utils/tasks';
 import { create } from 'zustand';
 import { AppState } from 'react-native';
 import { useEffect, useMemo } from 'react';
-import { GIGS, JOBS } from '@/data/mock';
 import { changeTask, refreshModeration, refreshWallet, refreshProjects, refreshTasks, refreshRecruitment, useAppStore } from '@/store/useAppStore';
 import type { Gig, Job } from '@/types';
 import type { JobDraft } from '@/utils/jobEditor';
@@ -39,10 +38,9 @@ export function useBoosts() {
 }
 
 export function useJobs() {
-  const connected = useAppStore(s => !!s.user?.authId);
   const catalog = useAppStore(s => s.catalog);
   const now = useCatalogTime();
-  return useMemo(() => publicJobs(catalog, connected ? [] : JOBS, now), [catalog, connected, now]);
+  return useMemo(() => publicJobs(catalog, [], now), [catalog, now]);
 }
 
 function useTasks() {
@@ -53,7 +51,7 @@ function useTasks() {
   const now = useCatalogTime();
   return useMemo(() => connected
     ? (catalog.tasks ?? []).map(row => ({ ...row.gig, active: row.active }))
-    : tasks(catalog, GIGS, wallets, { gigClaims }, now), [connected, catalog, wallets, gigClaims, now]);
+    : tasks(catalog, [], wallets, { gigClaims }, now), [connected, catalog, wallets, gigClaims, now]);
 }
 
 export function useGigs() {
@@ -76,7 +74,7 @@ export function useEmployer() {
   const records = useAppStore(s => s.submissions);
   const submissions = records.filter(record => ownsJob(catalog, owner, record.jobId));
   const mine = catalog.listings.filter(row => row.owner === owner).map(row => row.job);
-  const jobs = [...mine, ...(user?.authId ? [] : JOBS)].map(job => ({
+  const jobs = mine.map(job => ({
     ...job, active: !catalog.hidden.includes(job.id), expired: expired(job, now),
     sample: job.id.startsWith('job-'), boosted: boosts.some(entry => entry.jobId === job.id),
     applicantCount: submissions.filter(item => item.jobId === job.id).length,

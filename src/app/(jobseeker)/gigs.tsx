@@ -3,10 +3,8 @@ import { useGigs } from '@/hooks/useEmployer';
 import { Button } from '@/components/ui/Button';
 import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AdTaskCard } from '@/components/AdTaskCard';
 import { GigCard } from '@/components/GigCard';
 import { Card } from '@/components/ui/Card';
-import { AD_TASKS } from '@/data/mock';
 
 export default function GigsScreen() {
   const gigs = useGigs();
@@ -23,16 +21,6 @@ export default function GigsScreen() {
       <View className="mt-5">
         {gigs.map((gig) => (
           <GigCard key={gig.id} gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />
-        ))}
-      </View>
-
-      <Text className="mb-1 mt-3 text-lg font-black text-slate-900 dark:text-white">Tugas berhadiah</Text>
-      <Text className="mb-3 text-sm text-slate-500 dark:text-slate-300">
-        Kumpulkan poin tambahan dari tugas berikut.
-      </Text>
-      <View className="gap-3">
-        {AD_TASKS.map((ad) => (
-          <AdTaskCard key={ad.id} ad={ad} />
         ))}
       </View>
 

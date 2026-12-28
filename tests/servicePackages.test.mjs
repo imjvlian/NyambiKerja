@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FREELANCERS } from '../src/data/mock.ts';
+import { FREELANCERS } from './fixtures/catalog.ts';
 import { getPackages } from '../src/utils/servicePackages.ts';
 
 test('Semua layanan punya paket unik, tarif sesuai satuan, durasi, revisi dan hasil', () => {

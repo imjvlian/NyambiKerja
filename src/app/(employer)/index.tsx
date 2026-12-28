@@ -65,7 +65,6 @@ export default function EmployerHome() {
       <View className="gap-3">
         <View>
           <Text className="text-lg font-black text-slate-900 dark:text-white">Aktivitas perusahaan</Text>
-          <Text className="text-xs text-slate-600 dark:text-slate-400">Data contoh tidak ikut dihitung.</Text>
         </View>
         {rows.map(row => (
           <View key={row[0][1]} className="flex-row gap-3">

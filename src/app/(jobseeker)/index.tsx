@@ -5,11 +5,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { useRouter } from 'expo-router';
-import { AdTaskCard } from '@/components/AdTaskCard';
 import { GigCard } from '@/components/GigCard';
 import { JobCard } from '@/components/JobCard';
 import { NotificationBell } from '@/components/ui/NotificationBell';
-import { AD_TASKS } from '@/data/mock';
 import { useAppStore, useGpsLocation } from '@/store/useAppStore';
 import { matchPercent } from '@/utils/searchJobs';
 import { prioritizePreferences } from '@/utils/jobPreferences';
@@ -150,7 +148,7 @@ export default function JobseekerHome() {
         </Pressable>
       </View>
       <Text className="mb-3 text-sm text-slate-600 dark:text-slate-400">
-        {user?.jobPreferences ? 'Lowongan yang sesuai preferensi Anda diutamakan.'
+        {!jobs.length ? 'Belum ada lowongan aktif. Cek lagi nanti.' : user?.jobPreferences ? 'Lowongan yang sesuai preferensi Anda diutamakan.'
           : skills.length ? `Berdasarkan lokasi di ${userLocation} dan keahlian Anda.` : `Diutamakan di sekitar ${userLocation}.`}
       </Text>
       {recommendations.map(({ job, percent, distance }) => (
@@ -176,11 +174,6 @@ export default function JobseekerHome() {
         </Pressable>
       ) : null}
 
-      {/* Ad Tasks */}
-      <View className="mt-2">
-        <AdTaskCard ad={AD_TASKS[0]} />
-      </View>
-
       {/* Gigs */}
       <View className="mb-1 mt-4 min-h-[44px] flex-row items-center gap-2">
         <Text className="flex-1 text-lg font-bold text-slate-900 dark:text-white">Sampingan pilihan</Text>
@@ -189,6 +182,7 @@ export default function JobseekerHome() {
         </Pressable>
       </View>
       <View>
+        {!premiumGigs.length && <Text className="text-slate-600 dark:text-slate-300">Belum ada tugas yang bisa diambil.</Text>}
         {premiumGigs.map((gig) => (
           <View key={gig.id} className="w-full shrink-0">
             <GigCard gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />
@@ -196,7 +190,7 @@ export default function JobseekerHome() {
         ))}
       </View>
 
-      {/* Latest Jobs */}
+      {!!jobs.length && <>
       <View className="mb-1 mt-4 min-h-[44px] flex-row items-center gap-2">
         <Text className="flex-1 text-lg font-bold text-slate-900 dark:text-white">Lowongan terbaru</Text>
         <Pressable onPress={() => router.push('/(jobseeker)/lowongan')}>
@@ -222,6 +216,7 @@ export default function JobseekerHome() {
             </View>
           ))}
       </View>
+      </>}
     </ScrollView>
   );
 }

@@ -1,4 +1,4 @@
-import type { AdTask, Freelancer, Gig, Job } from '@/types';
+import type { Freelancer, Job } from '../../src/types/index';
 
 // Relative dates keep all publication windows testable on any demo day.
 const demoNow = Date.now();
@@ -289,85 +289,6 @@ export const JOBS: Job[] = [
     deadline: closesIn(21),
   },
 ];
-
-export const GIGS: Gig[] = [
-  {
-    id: 'gig-1',
-    title: 'Ikuti Instagram & Sukai 3 Postingan',
-    description: 'Ikuti akun merek dan sukai 3 postingan terbaru mereka.',
-    platform: 'instagram',
-    reward: 2500,
-    quota: 100,
-    remainingQuota: 42,
-    employerName: 'Kopi Nusantara',
-    employerRating: 4.8,
-    employerRatingCount: 41,
-    proofRequired: 'Tangkapan layar profil yang telah diikuti',
-    steps: ['Buka tautan Instagram merek', 'Ketuk Ikuti', 'Sukai 3 postingan terbaru', 'Lampirkan tangkapan layar sebagai bukti'],
-    timeLimitMinutes: 60,
-  },
-  {
-    id: 'gig-2',
-    title: 'Ulasan Google Maps (5 Bintang)',
-    description: 'Berikan ulasan jujur di Google Maps untuk kafe mitra.',
-    platform: 'google_maps',
-    reward: 5000,
-    quota: 50,
-    remainingQuota: 13,
-    employerName: 'Kafe Senja',
-    employerRating: 4.9,
-    employerRatingCount: 63,
-    proofRequired: 'Tangkapan layar ulasan yang telah terkirim',
-    steps: ['Buka lokasi di Google Maps', 'Berikan penilaian 5 bintang', 'Tulis ulasan singkat', 'Lampirkan tangkapan layar sebagai bukti'],
-    timeLimitMinutes: 45,
-  },
-  {
-    id: 'gig-3',
-    title: 'Sukai Video TikTok',
-    description: 'Tonton video hingga selesai, kemudian ketuk Suka.',
-    platform: 'tiktok',
-    reward: 1500,
-    quota: 200,
-    remainingQuota: 87,
-    employerName: 'Studio Kreasi',
-    employerRating: 4.7,
-    employerRatingCount: 29,
-    proofRequired: 'Tangkapan layar video yang telah disukai',
-    steps: ['Buka video TikTok', 'Tonton sampai selesai', 'Ketuk tombol Suka', 'Lampirkan tangkapan layar sebagai bukti'],
-    timeLimitMinutes: 30,
-  },
-];
-
-export const AD_TASKS: AdTask[] = [
-  { id: 'ad-1', title: 'Tonton Video Iklan (30 detik)', format: 'Video', points: 100 },
-  { id: 'ad-2', title: 'Klik Banner Promo', format: 'Banner', points: 50 },
-  { id: 'ad-3', title: 'Iklan Layar Penuh', format: 'Layar penuh', points: 200 },
-];
-
-export const NOTIFICATIONS = [
-  { id: 'n1', title: 'Lamaran diterima', desc: 'Selamat! Lamaran Graphic Designer di Kreasi Visual diterima.', time: 'Baru saja', unread: true },
-  { id: 'n2', title: 'Imbalan sampingan telah masuk', desc: 'Rp5.000 dari tugas Ulasan Google Maps telah masuk ke saldo.', time: '1 jam lalu', unread: true },
-  { id: 'n3', title: 'Tugas baru di dekat Anda', desc: 'Ada 12 pekerjaan sampingan baru di kota Anda.', time: 'Hari ini', unread: false },
-];
-
-export const EMPLOYER_NOTIFICATIONS = [
-  { id: 'e1', title: 'Pelamar baru', desc: 'Budi Santoso melamar sebagai Mobile App Developer.', time: 'Baru saja', unread: true },
-  { id: 'e2', title: 'Bukti tugas menunggu verifikasi', desc: '8 bukti pekerjaan sampingan menunggu persetujuan Anda.', time: '2 jam lalu', unread: true },
-  { id: 'e3', title: 'Pengisian saldo berhasil', desc: 'Saldo perusahaan telah terisi sebesar Rp1.000.000.', time: 'Kemarin', unread: false },
-];
-
-export const BOOST_PACKAGES = [
-  { id: 'boost-3', days: 3, price: 25000, popular: false },
-  { id: 'boost-7', days: 7, price: 75000, popular: true },
-  { id: 'boost-30', days: 30, price: 150000, popular: false },
-];
-
-export const JOB_TYPE_LABELS: Record<string, string> = {
-  full_time: 'Full time',
-  part_time: 'Part time',
-  freelance: 'Freelance',
-  contract: 'Contract',
-};
 
 export const FREELANCERS: Freelancer[] = [
   {

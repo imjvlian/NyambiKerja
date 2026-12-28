@@ -14,6 +14,8 @@ declare
   task uuid;
 begin
   perform set_config('request.jwt.claim.sub',company,true);
+  if exists(select from public.sim_entries where account=company::uuid) then raise exception 'Unexpected starting balance'; end if;
+  perform public.simulate_wallet('fixture','{"kind":"topup","amount":12500000,"method":"QRIS"}');
   task := public.post_task('{"title":"Uji","employerName":"Uji","platform":"other","steps":["uji"],
     "proofRequired":"gambar","description":"Tugas sintetis","reward":100,"quota":1,"timeLimitMinutes":60}');
   perform set_config('request.jwt.claim.sub',worker,true);

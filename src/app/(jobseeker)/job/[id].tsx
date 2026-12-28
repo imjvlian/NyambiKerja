@@ -11,7 +11,7 @@ import BackButton from '@/components/BackButton';
 import { Input } from '@/components/ui/Input';
 import { ReportModal } from '@/components/ui/ReportModal';
 import { StarRating } from '@/components/ui/StarRating';
-import { JOB_TYPE_LABELS } from '@/data/mock';
+import { JOB_TYPE_LABELS } from '@/data/options';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 import { letterTemplate, updateLetter } from '@/utils/recruitment';

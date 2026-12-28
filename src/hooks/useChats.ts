@@ -4,19 +4,14 @@ import { clientFor } from '@/lib/media';
 import { getSupabase } from '@/lib/supabase';
 import { sendLocalNotification } from '@/utils/notifications';
 import { useCallback, useEffect } from 'react';
-import { CONVERSATIONS, EMPLOYER_CONVERSATIONS } from '@/data/mock';
 import { refreshModeration, refreshWallet, refreshProjects, refreshRecruitment, refreshTasks, useAppStore } from '@/store/useAppStore';
-import { initialThreads, startThread, type Topic, updateInbox, type ChatAction, type Thread } from '@/utils/chats';
+import { startThread, type Topic, updateInbox, type ChatAction, type Thread } from '@/utils/chats';
 import { ownerKey } from '@/utils/projects';
 
-const examples = {
-  employer: initialThreads(EMPLOYER_CONVERSATIONS),
-  job_seeker: initialThreads(CONVERSATIONS),
-  admin: [] as Thread[],
-};
+const emptyThreads: Thread[] = [];
 
 function inbox(state: ReturnType<typeof useAppStore.getState>) {
-  return state.user ? state.inboxes[ownerKey(state.user)] ?? (state.user.authId ? examples.admin : examples[state.user.role]) : examples.admin;
+  return state.user ? state.inboxes[ownerKey(state.user)] ?? emptyThreads : emptyThreads;
 }
 
 function dispatch(owner: string, id: string, action: ChatAction) {

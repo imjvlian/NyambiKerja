@@ -7,13 +7,11 @@ import { Input } from '@/components/ui/Input';
 import { historyFor, isClosed, upcomingInterviews } from '@/utils/recruitment';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { SubmissionCard } from '@/components/SubmissionCard';
-import { JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function ApplicationsScreen() {
   const records = useAppStore(s => s.submissions);
   const owner = useAppStore(s => s.applicantKey);
-  const ids = useAppStore(s => s.appliedJobIds);
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('Semua');
@@ -23,15 +21,12 @@ export default function ApplicationsScreen() {
     return () => clearInterval(timer);
   }, []);
   const all = historyFor(records, owner);
-  const legacy = JOBS.filter(job => ids.includes(job.id) && !all.some(x => x.jobId === job.id));
   const found = historyFor(all, owner, query);
   const schedule = upcomingInterviews(found, now);
   const active = found.filter(x => !isClosed(x));
   const closed = found.filter(isClosed);
-  const old = legacy.filter(job => (job.title + ' ' + job.company).toLowerCase().includes(query.trim().toLowerCase()));
   const items = tab === 'Jadwal' ? schedule : tab === 'Semua' ? found : tab === 'Aktif' ? active : closed;
-  const showOld = (tab === 'Semua' || tab === 'Aktif') && old.length > 0;
-  const counts = { Semua: found.length + old.length, Aktif: active.length + old.length, Selesai: closed.length };
+  const counts = { Semua: found.length, Aktif: active.length, Selesai: closed.length };
   return (
     <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <ScreenHeading title="Lamaran saya" />
@@ -50,8 +45,7 @@ export default function ApplicationsScreen() {
       </View>
       <View className="mt-4 gap-3">
         {items.map(item => <SubmissionCard key={item.id} item={item} />)}
-        {showOld && old.map(job => <Text key={job.id} className="text-slate-700 dark:text-slate-200">{job.title} · Terkirim sebelum pembaruan</Text>)}
-        {!items.length && !showOld && (
+        {!items.length && (
           <View className="items-center gap-2 rounded-2xl border border-dashed border-slate-300 px-4 py-8 dark:border-slate-700">
             <Ionicons name="documents-outline" size={34} color="#8492A6" />
             <Text className="text-center font-bold text-slate-900 dark:text-white">

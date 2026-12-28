@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FREELANCERS } from '../src/data/mock.ts';
+import { FREELANCERS } from './fixtures/catalog.ts';
 import { getPackages } from '../src/utils/servicePackages.ts';
 import { makeOffer, respond, signProject } from '../src/utils/projects.ts';
 import { toggleMilestone } from '../src/utils/milestones.ts';

@@ -7,7 +7,7 @@ import { SwitchToggle } from '@/components/ui/SwitchToggle';
 import { searchKey, searchName, useUserSearches, type SearchInput } from '@/store/useSearchStore';
 import { searchJobs, type JobSort } from '@/utils/searchJobs';
 import { useJobs } from '@/hooks/useEmployer';
-import { JOB_TYPE_LABELS } from '@/data/mock';
+import { JOB_TYPE_LABELS } from '@/data/options';
 import { formatRupiah } from '@/utils/format';
 
 export const sortLabels: Record<JobSort, string> = {

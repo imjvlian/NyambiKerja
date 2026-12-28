@@ -73,7 +73,6 @@ export function closeAccount() {
 
 export async function restoreAccount() {
   const cached = useAppStore.getState().user;
-  if (cached && !cached.authId && cached.role !== 'admin') return;
   if (cached) useAppStore.getState().logout();
   const token = await SecureStore.getItemAsync(key);
   if (!token) return;

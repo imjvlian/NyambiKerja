@@ -1,4 +1,3 @@
-import { JOBS } from '@/data/mock';
 import { useJobs } from '@/hooks/useEmployer';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -52,7 +51,7 @@ export default function SavedJobsScreen() {
             <View key={id} className="mt-3 flex-row items-center gap-3 rounded-2xl bg-slate-100 p-4 dark:bg-slate-900">
               <View className="flex-1">
                 <Text className="font-bold text-slate-900 dark:text-white">
-                  {listings.find(row => row.job.id === id)?.job.title ?? JOBS.find(job => job.id === id)?.title ?? 'Lowongan'}
+                  {listings.find(row => row.job.id === id)?.job.title ?? 'Lowongan'}
                 </Text>
                 <Text className="text-slate-500 dark:text-slate-300">Tidak tersedia</Text>
               </View>

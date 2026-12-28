@@ -14,29 +14,6 @@ export interface WalletSession extends Wallet {
   wallets: Record<string, Wallet>;
 }
 
-function seedFor(user: AppUser): Pick<Wallet, 'balance' | 'transactions'> {
-  if (user.role === 'admin') {
-    return { balance: 0, transactions: [] };
-  }
-  if (user.role === 'employer') {
-    return {
-      balance: 12500000,
-      transactions: [
-        { id: 'seed-e1', amount: 5000000, description: 'Pengisian saldo perusahaan', date: '25 Des 2026', kind: 'credit' },
-        { id: 'seed-e2', amount: 200000, description: 'Bayar pekerjaan sampingan (batch)', date: '24 Des 2026', kind: 'debit' },
-        { id: 'seed-e0', amount: 7700000, description: 'Saldo awal simulasi', date: '23 Des 2026', kind: 'credit' },
-      ],
-    };
-  }
-  return {
-    balance: 65000,
-    transactions: [
-      { id: 'seed-s1', amount: 50000, description: 'Gaji Mobile App Developer', date: '20 Des 2026', kind: 'credit' },
-      { id: 'seed-s2', amount: 15000, description: 'Pekerjaan sampingan: mengikuti Instagram', date: '19 Des 2026', kind: 'credit' },
-    ],
-  };
-}
-
 export function emptyWallet(): Wallet {
   return { balance: 0, transactions: [], watchedAdIds: [], claimedGigIds: [], gigClaims: {} };
 }
@@ -48,7 +25,7 @@ export function switchWallet(state: WalletSession, user: AppUser | null): Wallet
   if (state.walletOwner) wallets[state.walletOwner] = { balance, transactions, watchedAdIds, claimedGigIds, gigClaims };
   if (!user || user.role === 'admin') return { ...emptyWallet(), walletOwner: '', wallets };
   const walletOwner = ownerKey(user);
-  const wallet = wallets[walletOwner] ?? { ...emptyWallet(), ...seedFor(user) };
+  const wallet = wallets[walletOwner] ?? emptyWallet();
   delete wallets[walletOwner];
   return { ...wallet, walletOwner, wallets };
 }

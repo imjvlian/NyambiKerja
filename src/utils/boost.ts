@@ -1,4 +1,4 @@
-import { BOOST_PACKAGES, JOBS } from '../data/mock.ts';
+import { BOOST_PACKAGES } from '../data/options.ts';
 import type { AppUser, BoostReach, Job } from '../types/index';
 import { expired, ownsJob, publicJobs, type Catalog } from './catalog.ts';
 import { isBoostEffective } from './location.ts';
@@ -35,7 +35,7 @@ export function boostEnd(days: number, now: number) {
 export function buyBoost(state: BoostState, jobId: string, reach: BoostReach, packageId: string, now: number) {
   const { user, walletOwner, catalog, boostedEntries } = state;
   if (user?.role !== 'employer' || !walletOwner || !ownsJob(catalog, walletOwner, jobId)) return;
-  const job = publicJobs(catalog, JOBS, now).find(item => item.id === jobId);
+  const job = publicJobs(catalog, [], now).find(item => item.id === jobId);
   const plan = BOOST_PACKAGES.find(item => item.id === packageId);
   if (!job || !plan || !availableReaches(job).includes(reach)) return;
   const expiresAt = boostEnd(plan.days, now);

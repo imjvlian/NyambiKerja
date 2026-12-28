@@ -1,7 +1,6 @@
 import { syncReads } from '@/lib/conversations';
 import { ownsJob } from '@/utils/catalog';
 import { useMemo } from 'react';
-import { EMPLOYER_NOTIFICATIONS, NOTIFICATIONS } from '@/data/mock';
 import { useChats } from '@/hooks/useChats';
 import { useJobAlertItems } from '@/hooks/useJobAlerts';
 import { useAppStore } from '@/store/useAppStore';
@@ -26,9 +25,9 @@ export function useNotices() {
   const account = user && user.role !== 'admin' ? ownerKey(user) : '';
   const items = useMemo(() => buildNotices({
     account, employer, applicantKey, transactions, projects, submissions, alerts, threads, readIds,
-    examples: user?.authId ? [] : employer ? EMPLOYER_NOTIFICATIONS : NOTIFICATIONS,
+    examples: [],
     projectLabels: statusLabels, stageLabels,
-  }), [user?.authId, account, employer, applicantKey, transactions, projects, submissions, alerts, threads, readIds]);
+  }), [account, employer, applicantKey, transactions, projects, submissions, alerts, threads, readIds]);
 
   function markRead(selected: Notice[]) {
     const { ids, threads: chats } = readTargets(selected);

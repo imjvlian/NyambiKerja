@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { SwitchToggle } from '@/components/ui/SwitchToggle';
-import { BOOST_PACKAGES } from '@/data/mock';
+import { BOOST_PACKAGES } from '@/data/options';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function AdminSettingsScreen() {

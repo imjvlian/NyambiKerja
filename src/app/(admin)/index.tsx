@@ -9,10 +9,10 @@ import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
 const STATS: { label: string; value: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { label: 'Total Pengguna', value: '12.480', icon: 'people-outline' },
-  { label: 'Lowongan Aktif', value: '1.284', icon: 'briefcase-outline' },
+  { label: 'Total Pengguna', value: '', icon: 'people-outline' },
+  { label: 'Lowongan Aktif', value: '', icon: 'briefcase-outline' },
   { label: 'Penarikan Menunggu', value: '', icon: 'cash-outline' },
-  { label: 'Pendapatan Boost', value: 'Rp8.450.000', icon: 'rocket-outline' },
+  { label: 'Pendapatan Boost', value: '', icon: 'rocket-outline' },
 ];
 
 function MenuCard({
@@ -51,7 +51,7 @@ export default function AdminHome() {
   const user = useAppStore((s) => s.user);
   const theme = useAppStore((s) => s.theme);
   const dashboard = useAppStore(s => s.dashboard);
-  const stats = !user?.authId ? STATS : STATS.map((item,index) => ({ ...item, value: [
+  const stats = STATS.map((item,index) => ({ ...item, value: [
     dashboard?.accounts.toString(), dashboard?.items.filter(row => row.kind === 'job' && row.active).length.toString(),
     String(pending), dashboard ? formatRupiah(dashboard.boosts) : undefined,
   ][index] ?? '—' }));
