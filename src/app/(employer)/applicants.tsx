@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import BackButton from '@/components/BackButton';
+import { FreelancerCard } from '@/components/FreelancerCard';
 import { RatingModal } from '@/components/ui/RatingModal';
 import { StarRating } from '@/components/ui/StarRating';
 import { useAppStore } from '@/store/useAppStore';
@@ -57,17 +57,23 @@ export default function ApplicantsScreen() {
   const [ratingTarget, setRatingTarget] = useState<string | null>(null);
 
   return (
-    <ScrollView className="flex-1 bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">
-      <BackButton className="mb-4" />
-      <Text className="text-2xl font-black text-slate-100">Pelamar</Text>
-      <Text className="mt-1 text-sm text-slate-400">
-        Tinjau lamaran masuk dan majukan statusnya: Terkirim, Dilihat, Wawancara, hingga keputusan akhir.
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        <Text className="text-2xl font-black text-slate-900 dark:text-white">Pelamar</Text>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/(employer)/freelancers')}
+          className="min-h-11 flex-row items-center gap-2 rounded-full bg-primary px-4">
+          <Ionicons name="search" size={16} color="#020617" />
+          <Text className="font-bold text-slate-950">Cari freelancer</Text>
+        </Pressable>
+      </View>
+      <Text className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        Tinjau lamaran masuk dan perbarui status seleksi.
       </Text>
 
       <View className="mt-6 gap-3">
-        <Text className="font-bold text-slate-100">Lamaran perangkat ini ({submissions.length})</Text>
+        <Text className="font-bold text-slate-900 dark:text-slate-100">Lamaran perangkat ini ({submissions.length})</Text>
         {submissions.map(item => <SubmissionCard key={item.id} item={item} />)}
-        <Text className="mt-3 font-bold text-slate-400">Contoh pelamar</Text>
+        <Text className="mt-3 font-bold text-slate-600 dark:text-slate-400">Contoh pelamar</Text>
         {INITIAL.map((a) => {
           const applicationKey = `${a.jobId}:${a.id}`;
           const status = statuses[applicationKey] ?? a.initialStatus;
@@ -81,12 +87,12 @@ export default function ApplicantsScreen() {
                 className="flex-row items-start justify-between gap-3"
               >
                 <View className="flex-1">
-                  <Text className="font-bold text-slate-100 leading-tight">{a.name}</Text>
-                  <Text className="mt-0.5 text-sm text-slate-400">{a.jobTitle}</Text>
+                  <Text className="font-bold text-slate-900 dark:text-slate-100 leading-tight">{a.name}</Text>
+                  <Text className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">{a.jobTitle}</Text>
                   <Text className="mt-1 text-xs text-slate-500">{a.date}</Text>
                   <View className="mt-1.5 flex-row items-center gap-1.5">
                     <StarRating value={a.ratingAvg} size={13} showValue />
-                    <Text className="text-xs text-slate-400">({a.ratingCount} ulasan)</Text>
+                    <Text className="text-xs text-slate-600 dark:text-slate-400">({a.ratingCount} ulasan)</Text>
                   </View>
                 </View>
                 <Badge label={APPLICATION_STATUS_LABELS[status]} variant={STATUS_VARIANTS[status]} />
@@ -115,73 +121,9 @@ export default function ApplicantsScreen() {
         })}
       </View>
 
-      {/* ============ REKOMENDASI FREELANCER ============ */}
       <View className="mt-8 gap-3">
-        <Text className="text-sm font-bold text-slate-300 uppercase tracking-wider">
-          Rekomendasi Freelancer
-        </Text>
-        <View className="space-y-3">
-          {FREELANCERS.map((freelancer) => (
-            <Pressable
-              key={freelancer.id}
-              onPress={() =>
-                router.push(`/(employer)/freelancer/${freelancer.id}` as any)
-              }
-              className="active:opacity-60 w-full"
-            >
-              <Card className="p-4">
-                <View className="flex-row items-center gap-3">
-                  <View className="h-11 w-11 items-center justify-center rounded-full bg-primary border-2 border-slate-700">
-                    <Text className="text-2xl font-black text-slate-950">
-                      {freelancer.name.charAt(0).toUpperCase()}
-                    </Text>
-                  </View>
-                  <View className="flex-1 min-w-0">
-                    <Text className="font-bold text-slate-100 leading-tight">
-                      {freelancer.name}
-                    </Text>
-                    <Text className="mt-0.5 text-sm text-slate-400">
-                      {freelancer.location}
-                    </Text>
-                  </View>
-                  <View className="flex-row items-center gap-1">
-                    <Ionicons name="star" size={16} color="#D4FF00" />
-                    <Text className="text-xs font-bold text-slate-300">
-                      {freelancer.ratingAvg.toFixed(1)}
-                    </Text>
-                    <Text className="text-xs text-slate-500">({freelancer.ratingCount})</Text>
-                  </View>
-                </View>
-                <View className="mt-3 flex-row flex-wrap gap-1.5">
-                  {freelancer.skills.slice(0, 4).map((skill: string) => (
-                    <Pressable
-                      key={skill}
-                      className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700"
-                    >
-                      <Text className="text-xs text-slate-300 capitalize">
-                        {skill}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-                <View className="mt-3 flex-row items-center justify-between">
-                  <View className="flex-row items-center gap-1">
-                    <Ionicons name="briefcase-outline" size={14} color="#94A3B8" />
-                    <Text className="text-xs text-slate-400">
-                      {freelancer.portfolios.length} portofolio
-                    </Text>
-                  </View>
-                  <View className="flex-row items-center gap-1">
-                    <Ionicons name="construct-outline" size={14} color="#94A3B8" />
-                    <Text className="text-xs text-slate-400">
-                      {freelancer.services.length} layanan
-                    </Text>
-                  </View>
-                </View>
-              </Card>
-            </Pressable>
-          ))}
-        </View>
+        <Text className="text-lg font-bold text-slate-900 dark:text-white">Rekomendasi freelancer</Text>
+        {FREELANCERS.slice(0, 3).map(person => <FreelancerCard key={person.id} person={person} />)}
       </View>
 
       <RatingModal

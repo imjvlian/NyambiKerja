@@ -39,7 +39,7 @@ Lamaran, salinan CV, dan respons tersimpan di perangkat yang sama. Akun employer
 
 ## 04 — Pekerjaan sampingan dan freelance (rencana audit)
 
-- [ ] 04.1 Pencarian freelancer
+- [x] 04.1 Pencarian freelancer dengan filter kota, rating minimum, tarif layanan dan profil (data lokal)
 - [ ] 04.2 Paket layanan
 - [ ] 04.3 Pengajuan penawaran
 - [ ] 04.4 Negosiasi harga

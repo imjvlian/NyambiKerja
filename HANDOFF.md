@@ -6,8 +6,9 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–03 selesai dalam lingkup simulasi lokal. Fitur terakhir adalah 03.8 Penawaran kerja di commit `ffabc4a`. Tidak ada implementasi Tahap 04 yang sedang berjalan saat catatan ini dibuat.
-- **Berikutnya 04.1 — audit dan lengkapi pencarian freelancer.** Periksa alur dari tab Pelamar milik employer ke daftar dan detail freelancer. Bandingkan fungsi yang benar-benar berjalan dengan data contoh. Pertahankan fitur yang sudah berfungsi dan rapikan halaman terkait. Lanjutkan ke paket layanan setelah task pertama selesai.
+- Tahap 01–03 dan 04.1 selesai dalam simulasi lokal. Tab Pelamar memiliki akses pencarian freelancer dengan filter kota dan rating. Kartu menampilkan tarif layanan yang sesuai. Profil menampilkan layanan dan portofolio.
+- Typecheck, lint, 42 tes dan smoke Android lulus. Pencarian, filter, hasil kosong, reset dan detail diperiksa di HP melalui rute sementara yang sudah dihapus. Navigasi penuh dari akun employer dan tema terang belum diuji di HP.
+- **Berikutnya 04.2 — paket layanan.** Audit data layanan di `src/data/mock.ts`, tipe dan profil freelancer. Pertahankan kecocokan layanan dan harga di `src/utils/searchFreelancers.ts`. Bedakan satuan harga sebelum membandingkan paket. Pengajuan penawaran masuk 04.3.
 - Referensi awal ada di `src/app/(employer)/applicants.tsx`, `src/app/(employer)/freelancers.tsx`, `src/app/(employer)/freelancer/[id].tsx`, `src/app/(employer)/post-gig.tsx`, `src/app/(jobseeker)/gigs.tsx`, dan `src/app/(jobseeker)/gig/[id].tsx`. Di PowerShell gunakan `Get-Content -LiteralPath` untuk nama file dengan kurung siku.
 - Checklist utama dan urutan tahap ada di [ROADMAP.md](ROADMAP.md). Daftar pekerjaan Tahap 04 masih perlu divalidasi lewat audit.
 

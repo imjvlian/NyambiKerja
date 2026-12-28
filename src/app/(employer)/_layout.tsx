@@ -39,6 +39,7 @@ export default function EmployerLayout() {
       <Tabs.Screen name="notifications" options={{ href: null }} />
       <Tabs.Screen name="boost/[id]" options={{ href: null }} />
       <Tabs.Screen name="pelamar/[id]" options={{ href: null }} />
+      <Tabs.Screen name="freelancers" options={{ href: null }} />
       <Tabs.Screen name="freelancer/[id]" options={{ href: null }} />
     </Tabs>
   );

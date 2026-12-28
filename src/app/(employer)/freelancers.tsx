@@ -1,113 +1,76 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import BackButton from '@/components/BackButton';
+import { useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { FilterChoices } from '@/components/FilterChoices';
+import { FreelancerCard } from '@/components/FreelancerCard';
+import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { FREELANCERS } from '@/data/mock';
+import { searchFreelancers } from '@/utils/searchFreelancers';
+
+const cities = [...new Set(FREELANCERS.map(person => person.location))].sort();
 
 export default function FreelancersScreen() {
-  const router = useRouter();
+  const [query, setQuery] = useState('');
+  const [expanded, setExpanded] = useState(false);
+  const [locations, setLocations] = useState<string[]>([]);
+  const [rating, setRating] = useState<number[]>([]);
+  const count = locations.length + rating.length;
+  const results = searchFreelancers(FREELANCERS, query, locations, rating[0]);
+
+  function reset() {
+    setQuery('');
+    setLocations([]);
+    setRating([]);
+  }
 
   return (
-    <ScrollView
-      className="flex-1 bg-slate-950"
-      contentContainerClassName="px-5 pb-16 pt-6"
-    >
-      <BackButton className="mb-4" />
-      <View className="flex-row items-center justify-between mb-6">
-        <View>
-          <Text className="text-2xl font-black text-slate-100">Temukan Freelancer</Text>
-          <Text className="mt-0.5 text-sm text-slate-400">
-            Cari talenta tersedia untuk proyek Anda
-          </Text>
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag" contentContainerClassName="px-5 pb-16 pt-6">
+      <ScreenHeading title="Cari freelancer" />
+      <View className="mt-2 flex-row gap-2">
+        <View className="flex-1 flex-row items-center gap-2 rounded-2xl border border-slate-200 bg-white pl-3 dark:border-slate-800 dark:bg-slate-900">
+          <Ionicons name="search" size={19} color="#94a3b8" />
+          <TextInput accessibilityLabel="Cari freelancer" placeholder="Nama, keahlian, layanan"
+            placeholderTextColor="#8491a5" autoCorrect={false} returnKeyType="search"
+            className="min-h-12 flex-1 text-sm text-slate-900 dark:text-white"
+            value={query} onChangeText={setQuery} />
+          {!!query && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Hapus kata pencarian"
+              onPress={() => setQuery('')} className="h-11 w-11 items-center justify-center">
+              <Ionicons name="close-circle" size={20} color="#94a3b8" />
+            </Pressable>
+          )}
         </View>
-        <Button
-          title="Filter"
-          variant="outline"
-          className="px-4 py-1.5 text-xs border-red-500 text-red-500 dark:text-red-400"
-          onPress={() => {}}
-        />
+        <Pressable accessibilityRole="button" accessibilityLabel={`Filter, ${count} aktif`}
+          accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)}
+          className="flex-row items-center gap-1 rounded-2xl bg-primary px-4">
+          <Ionicons name="options-outline" size={22} color="#020617" />
+          {count > 0 && <Text className="font-bold text-slate-950">{count}</Text>}
+        </Pressable>
       </View>
-
-      <View className="space-y-3">
-        {FREELANCERS.map((freelancer) => (
-          <Pressable
-            key={freelancer.id}
-            onPress={() =>
-              router.push(`/(employer)/freelancer/${freelancer.id}` as any)
-            }
-            className="active:opacity-60"
-          >
-            <Card className="p-4">
-              <View className="flex-row items-start gap-3">
-                {freelancer.photo ? (
-                  <View
-                    className="h-20 w-20 items-center justify-center rounded-full bg-primary border-2 border-slate-700 overflow-hidden"
-                  >
-                    <Text className="text-3xl font-black text-slate-950">
-                      {freelancer.name.charAt(0).toUpperCase()}
-                    </Text>
-                  </View>
-                ) : (
-                  <View
-                    className="h-20 w-20 items-center justify-center rounded-full bg-primary border-2 border-slate-700"
-                  >
-                    <Text className="text-3xl font-black text-slate-950">
-                      {freelancer.name.charAt(0).toUpperCase()}
-                    </Text>
-                  </View>
-                )}
-                <View className="flex-1 min-w-0">
-                  <Text className="font-bold text-slate-100 leading-tight">
-                    {freelancer.name}
-                  </Text>
-                  <Text className="mt-0.5 text-sm text-slate-400">
-                    {freelancer.location}
-                  </Text>
-                  <View className="mt-2 flex-row flex-wrap gap-1.5">
-                    {freelancer.skills.slice(0, 3).map((skill: string) => (
-                      <Pressable
-                        key={skill}
-                        className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700"
-                      >
-                        <Text className="text-xs text-slate-300 capitalize">
-                          {skill}
-                        </Text>
-                      </Pressable>
-                    ))}
-                    {freelancer.skills.length > 3 ? (
-                      <Pressable className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700">
-                        <Text className="text-xs text-slate-400">+{freelancer.skills.length - 3}</Text>
-                      </Pressable>
-                    ) : null}
-                  </View>
-                </View>
-                <View className="flex-row items-center gap-1">
-                  <Ionicons name="star" size={16} color="#D4FF00" />
-                  <Text className="text-xs font-bold text-slate-300">
-                    {freelancer.ratingAvg.toFixed(1)}
-                  </Text>
-                  <Text className="text-xs text-slate-500">({freelancer.ratingCount})</Text>
-                </View>
-              </View>
-              <View className="mt-3 flex-row items-center justify-between">
-                <View className="flex-row items-center gap-1">
-                  <Ionicons name="briefcase-outline" size={14} color="#94A3B8" />
-                  <Text className="text-xs text-slate-400">
-                    {freelancer.portfolios.length} portofolio
-                  </Text>
-                </View>
-                <View className="flex-row items-center gap-1">
-                  <Ionicons name="construct-outline" size={14} color="#94A3B8" />
-                  <Text className="text-xs text-slate-400">
-                    {freelancer.services.length} layanan
-                  </Text>
-                </View>
-              </View>
-            </Card>
+      {expanded && (
+        <View>
+          <FilterChoices title="Kota" options={cities} value={locations} onChange={setLocations} />
+          <FilterChoices title="Rating minimum" options={[4.5, 4.8, 4.9]} single value={rating} onChange={setRating} />
+        </View>
+      )}
+      <View className="min-h-14 flex-row items-center justify-between">
+        <Text accessibilityLiveRegion="polite" className="font-bold text-slate-700 dark:text-slate-300">
+          {results.length} freelancer
+        </Text>
+        {!!(count || query) && (
+          <Pressable accessibilityRole="button" onPress={reset} className="min-h-11 justify-center">
+            <Text className="font-bold text-lime-800 dark:text-primary">Reset semua</Text>
           </Pressable>
-        ))}
+        )}
+      </View>
+      <View className="gap-3">
+        {results.map(({ person, service }) => <FreelancerCard key={person.id} person={person} service={service} />)}
+        {!results.length && (
+          <Text className="py-10 text-center text-slate-600 dark:text-slate-300">
+            Tidak ada freelancer yang cocok. Coba kata lain atau kurangi filter.
+          </Text>
+        )}
       </View>
     </ScrollView>
   );
