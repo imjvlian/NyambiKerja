@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +16,10 @@ import { formatRupiah } from '@/utils/format';
 export default function JobDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const user = useAppStore(s => s.user);
+  const skills = useAppStore(s => s.skills);
+  const [attach, setAttach] = useState(false);
+  const [sending, setSending] = useState(false);
   const applyJob = useAppStore((s) => s.applyJob);
   const appliedJobIds = useAppStore((s) => s.appliedJobIds);
   const savedJobIds = useAppStore((s) => s.savedJobIds);
@@ -89,12 +93,13 @@ export default function JobDetailScreen() {
       </Text>
 
       <Button
-        title={applied ? 'Sudah Dilamar' : 'Masukkan Lamaran'}
+        title={applied ? 'Sudah Dilamar' : 'Lamar cepat'}
         disabled={applied}
         className="mt-8"
         onPress={() => {
           if (applied) return;
           setCoverLetter('');
+          setAttach(false);
           setApplyModalVisible(true);
         }}
       />
@@ -103,48 +108,47 @@ export default function JobDetailScreen() {
       </Pressable>
       <Button title="Laporkan Lowongan" variant="outline" className="mt-1" onPress={() => setReportVisible(true)} />
 
-      <Modal visible={applyModalVisible} transparent animationType="slide" onRequestClose={() => setApplyModalVisible(false)}>
-        <Pressable onPress={() => setApplyModalVisible(false)} className="flex-1 justify-end bg-black/50">
-          <Pressable onPress={() => {}} className="rounded-t-3xl bg-white px-5 pb-8 pt-5 dark:bg-slate-950 shadow-2xl">
-            <View className="items-center">
-              <View className="h-1.5 w-12 rounded-full bg-slate-200 dark:bg-slate-800" />
-            </View>
-            <Text className="mt-4 text-xl font-black text-slate-900 dark:text-white">Masukkan Lamaran</Text>
-            <Text className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400 text-center px-4">
-              Kirim surat pengantar Anda kepada {job.company} untuk lowongan {job.title}. Pemberi kerja akan meninjau lamaran Anda.
-            </Text>
-
-            <View className="mt-5">
-              <Input
-                label="Surat Pengantar"
-                value={coverLetter}
-                onChangeText={setCoverLetter}
-                placeholder="Ceritakan singkat mengapa Anda cocok untuk lowongan ini..."
-                multiline
-                numberOfLines={4}
-              />
-            </View>
-
-            <View className="mt-6 flex-row gap-3">
-              <Button title="Batal" variant="outline" className="flex-1" onPress={() => setApplyModalVisible(false)} />
-              <Button
-                title="Kirim Lamaran"
-                className="flex-1"
-                onPress={() => {
-                  if (!job) return;
-                  applyJob(job.id);
-                  setApplyModalVisible(false);
-                  setCoverLetter('');
-                  Alert.alert(
-                    'Lamaran Terkirim',
-                    'Lamaran Anda telah diterima dan dapat ditinjau oleh pemberi kerja.',
-                    [{ text: 'OK', onPress: () => router.push('/(jobseeker)/applications') }],
-                  );
-                }}
-              />
-            </View>
-          </Pressable>
-        </Pressable>
+      <Modal visible={applyModalVisible} transparent animationType="slide" onRequestClose={() => { if (!sending) setApplyModalVisible(false); }}>
+        <KeyboardAvoidingView behavior="padding" className="flex-1 justify-end bg-black/60">
+          <View className="max-h-[90%] rounded-t-3xl bg-white dark:bg-slate-900">
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3 px-5 pb-10 pt-5">
+              <Text className="text-xl font-black text-slate-900 dark:text-white">Lamar cepat</Text>
+              <Text className="font-bold text-slate-900 dark:text-white">{job.title} · {job.company}</Text>
+              <View className="gap-1 rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
+                <Text className="font-bold text-slate-900 dark:text-white">{user?.name}</Text>
+                <Text className="text-sm text-slate-600 dark:text-slate-300">{user?.email}</Text>
+                {!!skills.length && <Text className="text-sm text-slate-600 dark:text-slate-300">{skills.join(' · ')}</Text>}
+              </View>
+              {user?.resume ? (
+                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: attach }} onPress={() => setAttach(!attach)}
+                  className="min-h-[44px] flex-row items-center gap-2">
+                  <Ionicons name={attach ? 'checkbox' : 'square-outline'} size={22} color="#65A30D" />
+                  <Text className="flex-1 text-slate-800 dark:text-slate-100">Lampirkan salinan {user.resume.name}</Text>
+                </Pressable>
+              ) : <Text className="text-sm text-slate-600 dark:text-slate-300">Tanpa CV · Tambahkan CV melalui Profil jika diperlukan.</Text>}
+              <Input label="Surat pengantar (opsional)" value={coverLetter} onChangeText={setCoverLetter}
+                placeholder="Ceritakan pengalaman yang relevan" multiline numberOfLines={4} />
+              <Text className="text-xs leading-5 text-slate-600 dark:text-slate-300">Simulasi lokal. Data di atas dan lampiran tersimpan setelah keluar dan bisa dilihat akun pemberi kerja di perangkat ini.</Text>
+              <View className="flex-row gap-3">
+                <Button title="Batal" variant="outline" disabled={sending} onPress={() => setApplyModalVisible(false)} />
+                <Button title={sending ? 'Memproses…' : 'Kirim lamaran'} disabled={sending} className="flex-1" onPress={async () => {
+                  setSending(true);
+                  try {
+                    const error = await applyJob(job, coverLetter, attach);
+                    if (error) return Alert.alert('Lamaran belum terkirim', error);
+                    setApplyModalVisible(false);
+                    setCoverLetter('');
+                    router.push('/(jobseeker)/applications');
+                  } catch {
+                    Alert.alert('Gagal menyimpan lamaran');
+                  } finally {
+                    setSending(false);
+                  }
+                }} />
+              </View>
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       <Card className="mt-8 p-6 shadow-sm">

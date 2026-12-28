@@ -22,9 +22,19 @@
 Data profil masih tersimpan secara lokal. Sertifikat bersifat opsional dan tidak memengaruhi skor kelengkapan.
 Salinan CV di aplikasi dihapus saat keluar akun. File asli tetap berada di tempat penyimpanan awal.
 
+## 03 — Lamaran dan rekrutmen (simulasi lokal)
+
+- [x] 03.1 Lamaran cepat dengan profil dan CV opsional
+- [ ] 03.2 Surat lamaran
+- [ ] 03.3 Lini masa status lamaran
+- [ ] 03.4 Riwayat lamaran
+- [ ] 03.5 Penarikan lamaran
+- [ ] 03.6 Undangan wawancara
+- [ ] 03.7 Jadwal dan pengingat wawancara
+- [ ] 03.8 Penawaran kerja
+
 ## Tahap berikutnya yang perlu diaudit
 
-- [ ] 03 Lamaran dan rekrutmen
 - [ ] 04 Pekerjaan sampingan dan freelance
 - [ ] 05 Komunikasi dan notifikasi
 - [ ] 06 Dompet dan transaksi

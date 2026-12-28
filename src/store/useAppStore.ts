@@ -5,6 +5,10 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import * as Location from 'expo-location';
 import { APPLICATION_STATUS_LABELS } from '@/types';
 import { removeResume } from '@/utils/resumeFile';
+import { applicationError, type Submission } from '@/utils/recruitment';
+import { resumeFile } from '@/utils/resumeFile';
+import { File, Paths } from 'expo-file-system';
+import type { Job } from '@/types';
 import { skillProfile, type Skill } from '@/utils/skills';
 import type {
   ApplicationStatus,
@@ -26,6 +30,8 @@ interface AppState {
   theme: ThemeMode;
   balance: number;
   appliedJobIds: string[];
+  submissions: Submission[];
+  applicantKey?: string;
   claimedGigIds: string[];
   gigClaims: Record<string, GigClaim>;
   applications: Record<string, ApplicationStatus>;
@@ -61,7 +67,7 @@ interface AppState {
   updateReportStatus: (id: string, status: ReportStatus) => void;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
-  applyJob: (jobId: string) => void;
+  applyJob: (job: Job, letter: string, attach: boolean) => Promise<string | undefined>;
   updateApplicationStatus: (jobId: string, applicantId: string, newStatus: ApplicationStatus) => void;
   saveJob: (jobId: string) => void;
   unsaveJob: (jobId: string) => void;
@@ -104,6 +110,7 @@ export const useAppStore = create<AppState>()(
       theme: 'light',
       balance: 0,
       appliedJobIds: [],
+      submissions: [],
       claimedGigIds: [],
       gigClaims: {},
       applications: {},
@@ -137,8 +144,14 @@ export const useAppStore = create<AppState>()(
       login: (user) => {
         const previous = get().user;
         const sameRole = previous?.role === user.role;
+        const key = user.email.trim().toLowerCase();
         set({
           user,
+          ...(user.role === 'job_seeker' ? {
+            applicantKey: key,
+            appliedJobIds: get().applicantKey === key ? get().appliedJobIds
+              : get().submissions.filter(x => x.owner === key).map(x => x.jobId),
+          } : {}),
           ...(sameRole ? {} : seedFor(user)),
         });
       },
@@ -210,10 +223,35 @@ export const useAppStore = create<AppState>()(
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),
 
-      applyJob: (jobId) => {
-        if (get().appliedJobIds.includes(jobId)) return;
-        set((s) => ({ appliedJobIds: [...s.appliedJobIds, jobId] }));
-        void sendLocalNotification('Lamaran terkirim', 'Lamaranmu berhasil terkirim.', {
+      applyJob: async (job, letter, attach) => {
+        const { user, skills, appliedJobIds, applicantKey } = get();
+        const jobId = job.id;
+        const error = applicationError(user, job, appliedJobIds.includes(jobId));
+        if (error || !user) return error ?? 'Silakan masuk kembali.';
+        const submittedAt = Date.now();
+        const id = 'app-' + submittedAt + '-' + Math.random().toString(36).slice(2);
+        const owner = applicantKey ?? user.email.trim().toLowerCase();
+        const file = attach ? new File(Paths.document, id + '.pdf') : undefined;
+        if (file) {
+          if (!user.resume) return 'CV belum tersedia.';
+          try {
+            await resumeFile(user.resume).copy(file);
+            if (file.size !== user.resume.size) throw new Error('Incomplete copy');
+          } catch {
+            if (file.exists) file.delete();
+            return 'CV tidak dapat disalin. Ganti CV atau lanjutkan tanpa lampiran.';
+          }
+        }
+        if (get().user !== user || get().appliedJobIds.includes(jobId)) {
+          if (file?.exists) file.delete();
+          return 'Profil atau lamaran telah berubah.';
+        }
+        const record: Submission = {
+          id, jobId, owner, submittedAt, skills, name: user.name, email: user.email, letter: letter.trim(),
+          title: job.title, company: job.company, attachment: attach ? user.resume?.name : undefined,
+        };
+        set(s => ({ applicantKey: owner, appliedJobIds: [...s.appliedJobIds, jobId], submissions: [record, ...s.submissions] }));
+        void sendLocalNotification('Lamaran tercatat', 'Lamaran disimpan di perangkat ini.', {
           type: 'job_applied',
           jobId,
         });
