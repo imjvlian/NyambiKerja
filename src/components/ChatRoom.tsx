@@ -1,3 +1,4 @@
+import { refreshInbox } from '@/lib/conversations';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useRef } from 'react';
@@ -9,22 +10,23 @@ import type { ChatMessage } from '@/types';
 
 export default function ChatRoom() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { threads, markRead, setDraft, send } = useChats();
+  const { threads, connected, sync, markRead, setDraft, send } = useChats();
   const thread = threads.find(item => item.id === id);
   const unread = thread?.unread;
+  const latest = thread?.messages.at(-1)?.id;
   const messages = useMemo(() => thread?.messages.slice().reverse() ?? [], [thread?.messages]);
   const list = useRef<FlatList<ChatMessage>>(null);
   const insets = useSafeAreaInsets();
 
   useFocusEffect(useCallback(() => {
-    if (unread) markRead(id);
-  }, [id, unread, markRead]));
+    if (unread && latest) markRead(id);
+  }, [id, unread, markRead, latest]));
 
   if (!thread) {
     return (
       <View className="flex-1 bg-slate-50 p-5 dark:bg-slate-950">
         <BackButton className="h-11 w-11 items-center justify-center rounded-full bg-slate-900 dark:bg-slate-800" />
-        <Text className="mt-6 text-center text-slate-600 dark:text-slate-300">Percakapan tidak ditemukan.</Text>
+        <Text className="mt-6 text-center text-slate-600 dark:text-slate-300">{sync === 'loading' ? 'Memuat percakapan…' : 'Percakapan tidak ditemukan.'}</Text>
       </View>
     );
   }
@@ -40,8 +42,8 @@ export default function ChatRoom() {
           <Text numberOfLines={1} className="text-sm text-slate-600 dark:text-slate-300">{thread.jobTitle}</Text>
         </View>
       </View>
-      <Text className="px-5 py-3 text-center text-xs text-slate-600 dark:text-slate-400">
-        Simulasi lokal · Balasan otomatis
+      <Text onPress={connected ? () => void refreshInbox() : undefined} className="px-5 py-3 text-center text-xs text-slate-600 dark:text-slate-400">
+        {connected ? sync === 'failed' ? 'Koneksi terganggu · Ketuk untuk memuat ulang' : 'Percakapan privat · Muat ulang' : 'Simulasi lokal · Balasan otomatis'}
       </Text>
       <FlatList ref={list} data={messages} inverted className="flex-1" contentContainerClassName="gap-3 px-5 py-3"
         keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"

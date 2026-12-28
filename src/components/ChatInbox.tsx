@@ -1,3 +1,4 @@
+import { refreshInbox } from '@/lib/conversations';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -5,7 +6,7 @@ import { FlatList, Keyboard, Pressable, Text, TextInput, View } from 'react-nati
 import { useChats } from '@/hooks/useChats';
 
 export default function ChatInbox() {
-  const { threads, employer } = useChats();
+  const { threads, employer, sync } = useChats();
   const [query, setQuery] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const search = query.trim().toLowerCase();
@@ -27,6 +28,9 @@ export default function ChatInbox() {
           </Text>
         </Pressable>
       </View>
+      {sync === 'failed' && <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => void refreshInbox()}>
+        <Text className="font-semibold text-lime-800 dark:text-primary">Data chat belum diperbarui. Coba lagi</Text>
+      </Pressable>}
       <View className="my-4 flex-row items-center gap-2 rounded-2xl border border-slate-200 bg-white pl-4 dark:border-slate-700 dark:bg-slate-900">
         <Ionicons name="search" size={19} color="#8491a5" />
         <TextInput accessibilityLabel="Cari percakapan" placeholder="Cari nama atau pekerjaan"
@@ -45,7 +49,7 @@ export default function ChatInbox() {
           <View className="items-center gap-2 py-10">
             <Ionicons name="chatbubbles-outline" size={38} color="#8491a5" />
             <Text className="text-center text-slate-600 dark:text-slate-300">
-              {search ? 'Percakapan tidak ditemukan.' : unreadOnly ? 'Semua pesan sudah dibaca.' : 'Belum ada percakapan.'}
+              {sync === 'loading' ? 'Memuat percakapan…' : search ? 'Percakapan tidak ditemukan.' : unreadOnly ? 'Semua pesan sudah dibaca.' : 'Belum ada percakapan.'}
             </Text>
             {(!!query || unreadOnly) && (
               <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => {

@@ -93,9 +93,9 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] 08.6a Backend tugas, kuota, bukti Cloudinary privat dan pembayaran simulasi per klaim
 - [x] 08.6b Integrasi aplikasi untuk tugas dan verifikasi bukti
 - [x] 08.6c Proyek freelance lintas akun
-- [ ] 08.7 Chat, notifikasi dan sinkronisasi
+- [x] 08.7 Chat, notifikasi dan sinkronisasi
 - [ ] 08.8 Dompet simulasi, boost, moderasi dan otorisasi admin
-- [x] Brevo terhubung ke Supabase menurut pemilik dan host SMTP terdeteksi di dev
+- [x] Brevo terhubung ke Supabase menurut pemilik dan host SMTP terdeteksi di dev. Supabase menerima satu permintaan OTP uji
 - [ ] 08.9 Uji email dan OTP sungguhan, integrasi lintas akun dan perangkat, isolasi data dan pemulihan
 
 ## Tahap berikutnya yang perlu diaudit

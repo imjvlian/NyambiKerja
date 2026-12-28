@@ -10,6 +10,7 @@ export interface Thread {
   updatedAt: number;
   draft: string;
   replyAt?: number;
+  operation?: string;
 }
 
 type Example = Omit<Thread, 'name' | 'updatedAt' | 'draft'> & ({ worker: string } | { company: string });
@@ -28,7 +29,7 @@ export type ChatAction =
 
 export function changeThread(thread: Thread, action: ChatAction, now: number): Thread {
   if (action.type === 'read') return thread.unread ? { ...thread, unread: false } : thread;
-  if (action.type === 'draft') return { ...thread, draft: action.text.slice(0, 2000) };
+  if (action.type === 'draft') return { ...thread, operation: undefined, draft: action.text.slice(0, 2000) };
   const reply = action.type === 'reply';
   if (reply && (!thread.replyAt || now < thread.replyAt)) return thread;
   const text = reply ? 'Terima kasih, pesan Anda sudah diterima. (Balasan otomatis)' : thread.draft.trim();

@@ -61,6 +61,7 @@ interface AppState extends WalletSession {
   portfolios: PortfolioItem[];
   readNotificationIds: string[];
   inboxes: Record<string, Thread[]>;
+  chatSync?: 'loading' | 'ready' | 'failed';
   lastActiveTabName: string | null;
   pushToken: string | null;
   setPushToken: (token: string | null) => void;
@@ -445,6 +446,8 @@ export async function openAccount(profile: AppUser, details: ProfilePatch) {
   useAppStore.persist.setOptions({ name });
   useAppStore.setState({
     ...state, user, ...wallet, catalog, applicantKey: profile.authId,
+    chatSync: 'loading',
+    inboxes: { [wallet.walletOwner]: (state.inboxes[wallet.walletOwner] ?? []).filter(t => /^[a-f0-9-]{36}$/.test(t.id)) },
     projectSync: 'loading', projects: [], projectPosts: [],
     taskSync: 'loading', remoteProofs: [], gigClaims: {}, claimedGigIds: [],
     recruitmentSync: 'loading', appliedJobIds: [],

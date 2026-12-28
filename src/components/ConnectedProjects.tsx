@@ -1,3 +1,4 @@
+import { ChatLink } from './ChatLink';
 import { useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -89,6 +90,8 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
       </Pressable>
       {projectId ? project ? (
         <View pointerEvents={busy ? 'none' : 'auto'}>
+          <ChatLink label="Chat tentang proyek" topic={{ kind: 'project', reference: project.id,
+            name: employer ? project.worker : project.employer, title: project.title }} />
           <ProjectPanel key={project.id} project={project} side={side} onChange={next => {
             const action = projectAction(project, next, side);
             if (action) void send('act_project', { target: project.id, expected: project.version, action });

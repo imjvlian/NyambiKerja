@@ -1,7 +1,11 @@
+import { Alert, AppState } from 'react-native';
+import { chatAction, refreshInbox } from '@/lib/conversations';
+import { clientFor } from '@/lib/media';
+import { getSupabase } from '@/lib/supabase';
 import { sendLocalNotification } from '@/utils/notifications';
 import { useCallback, useEffect } from 'react';
 import { CONVERSATIONS, EMPLOYER_CONVERSATIONS } from '@/data/mock';
-import { useAppStore } from '@/store/useAppStore';
+import { refreshProjects, refreshRecruitment, refreshTasks, useAppStore } from '@/store/useAppStore';
 import { initialThreads, startThread, type Topic, updateInbox, type ChatAction, type Thread } from '@/utils/chats';
 import { ownerKey } from '@/utils/projects';
 
@@ -12,7 +16,7 @@ const examples = {
 };
 
 function inbox(state: ReturnType<typeof useAppStore.getState>) {
-  return state.user ? state.inboxes[ownerKey(state.user)] ?? examples[state.user.role] : examples.admin;
+  return state.user ? state.inboxes[ownerKey(state.user)] ?? (state.user.authId ? examples.admin : examples[state.user.role]) : examples.admin;
 }
 
 function dispatch(owner: string, id: string, action: ChatAction) {
@@ -29,14 +33,53 @@ export function useChats() {
   const user = useAppStore(s => s.user);
   const owner = user ? ownerKey(user) : '';
   const threads = useAppStore(inbox);
-  const markRead = useCallback((id: string) => dispatch(owner, id, { type: 'read' }), [owner]);
+  const account = user?.authId;
+  const sync = useAppStore(s => s.chatSync);
+  const markRead = useCallback((id: string) => {
+    if (account) void chatAction(account, id, false);
+    else dispatch(owner, id, { type: 'read' });
+  }, [owner, account]);
   const setDraft = useCallback((id: string, text: string) => dispatch(owner, id, { type: 'draft', text }), [owner]);
-  const send = useCallback((id: string) => dispatch(owner, id, { type: 'send' }), [owner]);
-  return { threads, employer: user?.role === 'employer', markRead, setDraft, send };
+  const send = useCallback(async (id: string) => {
+    if (!account) return dispatch(owner, id, { type: 'send' });
+    if (await chatAction(account, id, true) === false) Alert.alert('Pengiriman belum terkonfirmasi', 'Muat ulang chat sebelum mencoba lagi.');
+  }, [owner, account]);
+  return { threads, connected: !!account, sync: account && sync, employer: user?.role === 'employer', markRead, setDraft, send };
 }
 
 // A single timer survives navigation. Pending replies are restored from storage on relaunch.
 export function useChatReplies() {
+  const account = useAppStore(s => s.user?.authId);
+  useEffect(() => {
+    if (!account) return;
+    const client = getSupabase();
+    let timer: ReturnType<typeof setTimeout>;
+    function reload() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (useAppStore.getState().user?.authId === account) void refreshInbox();
+      }, 200);
+    }
+    const channel = client.channel('updates-' + account)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, reload)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notice_reads' }, reload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions' }, () => void refreshRecruitment())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'freelance_projects' }, () => void refreshProjects())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'task_claims' }, () => void refreshTasks())
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') {
+          reload();
+          void refreshProjects(); void refreshRecruitment(); void refreshTasks();
+        }
+      });
+    void refreshInbox();
+    const listener = AppState.addEventListener('change', value => { if (value === 'active') reload(); });
+    const poll = setInterval(() => { if (AppState.currentState === 'active') reload(); }, 60000);
+    return () => {
+      listener.remove(); clearTimeout(timer); clearInterval(poll);
+      void client.removeChannel(channel);
+    };
+  }, [account]);
   const owner = useAppStore(s => s.user ? ownerKey(s.user) : '');
   const pending = useAppStore(inbox).filter(t => t.replyAt).sort((a, b) => a.replyAt! - b.replyAt!)[0];
   const id = pending?.id;
@@ -56,9 +99,20 @@ export function useChatReplies() {
   }, [owner, id, at]);
 }
 
-export function openThread(topic: Topic) {
+export async function openThread(topic: Topic) {
   const state = useAppStore.getState();
   if (!state.user || state.user.role === 'admin') return;
+  if (state.user.authId) {
+    const account = state.user.authId;
+    const client = await clientFor(account);
+    const { data, error } = await client.rpc('open_conversation', { topic: topic.kind, target: topic.reference });
+    if (error || !data) throw Error('Chat unavailable');
+    await refreshInbox();
+    const current = useAppStore.getState();
+    if (current.user?.authId !== account) return;
+    if (!inbox(current).some(t => t.id === data)) throw Error('Refresh failed');
+    return data as string;
+  }
   const owner = ownerKey(state.user);
   const previous = inbox(state);
   const { id, threads } = startThread(previous, topic, Date.now());

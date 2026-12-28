@@ -27,7 +27,7 @@ Proyek dev memakai konfirmasi email. Panjang OTP email sudah diubah dari 8 menja
 | Confirm signup | Konfirmasi akun Nyambi Kerja | [confirmation.html](supabase/templates/confirmation.html) |
 | Reset password | Atur ulang kata sandi Nyambi Kerja | [recovery.html](supabase/templates/recovery.html) |
 
-Salin HTML mentah setiap file ke Body, pertahankan `{{ .Token }}` dan simpan masing-masing. Jangan membagikan kode email. Pemilik mengonfirmasi domain dan integrasi Brevo. Pratinjau konfigurasi Supabase dev memperlihatkan host SMTP Brevo. Uji pengiriman hanya setelah mendapat izin pemilik.
+Salin HTML mentah setiap file ke Body, pertahankan `{{ .Token }}` dan simpan masing-masing. Jangan membagikan kode email. Pemilik mengonfirmasi domain dan integrasi Brevo. Pratinjau konfigurasi Supabase dev memperlihatkan host SMTP Brevo. Satu permintaan OTP tanpa kata sandi untuk akun uji pencari kerja diterima Supabase dengan izin pemilik. Akun belum terverifikasi saat pengecekan. Izin tersebut sudah digunakan.
 
 Panduan [templat proyek terkelola](https://supabase.com/docs/guides/auth/auth-email-templates), [konfigurasi lokal](https://supabase.com/docs/guides/local-development/customizing-email-templates) dan [batas SMTP bawaan](https://supabase.com/docs/guides/auth/auth-smtp).
 
@@ -84,6 +84,12 @@ Untuk pengujian lintas akun perlu identitas uji pekerja dan perusahaan yang berb
 Migrasi 20261228234500 menambahkan project_posts dan freelance_projects. Publikasi bersifat pilihan. Hanya nama tampilan dan rincian yang diterbitkan tersedia untuk akun lain. Pekerja menawarkan jasa dan perusahaan menerbitkan kebutuhan. Menutup publikasi menghentikan penawaran baru. Hanya kedua peserta proyek dapat membaca rincian, bernegosiasi, menyetujui kontrak simulasi, menyerahkan hasil, meminta revisi dan memberi ulasan privat. Aksi server memeriksa peran dan versi sebelum mencatat perubahan. Pembayaran tetap simulasi.
 
 Tes rollback supabase/tests/freelance.sql meliputi tiga identitas. Verifikasi penerimaan pembaruan antarperangkat masih diperlukan.
+
+## Percakapan dan notifikasi 08.7
+
+Migrasi 20261229000000 menambahkan percakapan per lowongan dan pasangan akun atau per proyek. send_chat mengurutkan pesan dan mencegah duplikasi per ID operasi. read_chat membatasi tanda baca ke nomor pesan yang sudah ada. RLS membatasi data percakapan ke kedua peserta dan notice_reads ke pemilik. Supabase Realtime memberi sinyal perubahan percakapan, lamaran, proyek, klaim dan status baca. Aplikasi memuat ulang saat tersambung dan setiap menit selama aktif. Draf tetap lokal. Pembaruan berfungsi dalam aplikasi, pengiriman push saat aplikasi ditutup belum diuji. Saat jumlah pesan tumbuh, ganti pemuatan ulang riwayat penuh dengan sinkronisasi bertahap.
+
+Tes transaksi supabase/tests/conversations.sql memakai tiga pengguna sintetis dan rollback. Uji perangkat kedua dan sambung ulang jaringan masih diperlukan.
 
 ## Peta migrasi dan kriteria penerimaan
 
