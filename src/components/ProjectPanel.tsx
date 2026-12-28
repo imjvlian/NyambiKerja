@@ -1,3 +1,4 @@
+import { Approvals } from './Approvals';
 import { Deliveries } from './Deliveries';
 import { Milestones } from './Milestones';
 import { ProjectContract } from './ProjectContract';
@@ -42,6 +43,7 @@ export function ProjectPanel({ project, side: initial, onChange }: PanelProps) {
       <ProjectContract key={side + 'ProjectContract'} {...props} />
       <Milestones key={side + 'Milestones'} {...props} />
       <Deliveries key={side + 'Deliveries'} {...props} />
+      <Approvals key={side + 'Approvals'} {...props} />
     </View>
   );
 }
