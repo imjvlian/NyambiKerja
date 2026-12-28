@@ -27,7 +27,7 @@ Proyek dev memakai konfirmasi email. Panjang OTP email sudah diubah dari 8 menja
 | Confirm signup | Konfirmasi akun Nyambi Kerja | [confirmation.html](supabase/templates/confirmation.html) |
 | Reset password | Atur ulang kata sandi Nyambi Kerja | [recovery.html](supabase/templates/recovery.html) |
 
-Salin HTML mentah setiap file ke Body, pertahankan `{{ .Token }}` dan simpan masing-masing. Jangan membagikan kode email. Pengiriman default Supabase terbatas untuk alamat anggota tim proyek. Gunakan akun uji tim saat uji pengiriman sudah diizinkan. Sebelum membuka akses bagi pengguna lain, tentukan layanan SMTP bersama pemilik.
+Salin HTML mentah setiap file ke Body, pertahankan `{{ .Token }}` dan simpan masing-masing. Jangan membagikan kode email. Pemilik mengonfirmasi domain dan integrasi Brevo. Pratinjau konfigurasi Supabase dev memperlihatkan host SMTP Brevo. Uji pengiriman hanya setelah mendapat izin pemilik.
 
 Panduan [templat proyek terkelola](https://supabase.com/docs/guides/auth/auth-email-templates), [konfigurasi lokal](https://supabase.com/docs/guides/local-development/customizing-email-templates) dan [batas SMTP bawaan](https://supabase.com/docs/guides/auth/auth-smtp).
 
@@ -77,7 +77,13 @@ nyambi-images melayani pratinjau dengan x-action preview, x-purpose proof dan x-
 
 Akun Supabase memuat task_feed, task_claims dan task_payments. Sisa kuota mengikuti server. Kode tugas di src/lib/tasks.ts dan src/utils/taskSync.ts memisahkan simulasi perangkat serta mencocokkan ID pembayaran. Pratinjau bukti hanya diminta ketika dibuka. Belum diuji dengan aset nyata. Waspadai batas baris API saat volume tugas bertambah. Saldo perangkat untuk operasi lain dapat berbeda dari batas server hingga 08.8.
 
-Untuk pengujian lintas akun perlu identitas uji pekerja dan perusahaan yang berbeda. Tentukan pengiriman OTP dengan pemilik sebelum menghubungkan penyedia baru. [SMTP bawaan Supabase](https://supabase.com/docs/guides/auth/auth-smtp) dibatasi ke email anggota tim. [Resend SMTP](https://resend.com/docs/send-with-supabase-smtp) adalah opsi dengan domain terverifikasi. Gunakan Dashboard untuk kredensial layanan.
+Untuk pengujian lintas akun perlu identitas uji pekerja dan perusahaan yang berbeda. SMTP Brevo dikelola lewat Dashboard. Jangan menyimpan kredensial SMTP di aplikasi atau repositori.
+
+## Proyek freelance 08.6c
+
+Migrasi 20261228234500 menambahkan project_posts dan freelance_projects. Publikasi bersifat pilihan. Hanya nama tampilan dan rincian yang diterbitkan tersedia untuk akun lain. Pekerja menawarkan jasa dan perusahaan menerbitkan kebutuhan. Menutup publikasi menghentikan penawaran baru. Hanya kedua peserta proyek dapat membaca rincian, bernegosiasi, menyetujui kontrak simulasi, menyerahkan hasil, meminta revisi dan memberi ulasan privat. Aksi server memeriksa peran dan versi sebelum mencatat perubahan. Pembayaran tetap simulasi.
+
+Tes rollback supabase/tests/freelance.sql meliputi tiga identitas. Verifikasi penerimaan pembaruan antarperangkat masih diperlukan.
 
 ## Peta migrasi dan kriteria penerimaan
 

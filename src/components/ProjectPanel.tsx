@@ -18,7 +18,8 @@ export interface PanelProps {
 }
 
 export function ProjectPanel({ project, side: initial, onChange }: PanelProps) {
-  const [side, setSide] = useState(initial);
+  const [simulated, setSide] = useState(initial);
+  const side = project.version === undefined ? simulated : initial;
   const props = { project, side, onChange };
   return (
     <View className="gap-3">
@@ -37,8 +38,8 @@ export function ProjectPanel({ project, side: initial, onChange }: PanelProps) {
         <Text className="font-bold text-slate-900 dark:text-white">
           {side === initial ? 'Anda' : 'Simulasi'} · {side === 'worker' ? 'Freelancer' : 'Pemberi kerja'}
         </Text>
-        <Button title={side === initial ? 'Simulasikan pihak lain' : 'Kembali ke peran saya'}
-          variant="outline" onPress={() => setSide(otherSide(side))} />
+        {project.version === undefined && <Button title={side === initial ? 'Simulasikan pihak lain' : 'Kembali ke peran saya'}
+          variant="outline" onPress={() => setSide(otherSide(side))} />}
       </View>
       <Negotiation key={side} {...props} />
       <ProjectContract key={side + 'ProjectContract'} {...props} />

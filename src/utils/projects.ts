@@ -4,6 +4,7 @@ import type { ServicePackage } from './servicePackages';
 
 export type Side = 'employer' | 'worker';
 export interface Project {
+  version?: number;
   id: string;
   owner: string;
   creator: Side;

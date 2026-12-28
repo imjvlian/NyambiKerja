@@ -1,3 +1,4 @@
+import { ConnectedProjects } from '@/components/ConnectedProjects';
 import { ChatLink } from '@/components/ChatLink';
 import { withReviews } from '@/utils/projectReviews';
 import { useAppStore } from '@/store/useAppStore';
@@ -11,6 +12,11 @@ import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { FREELANCERS } from '@/data/mock';
 
 export default function FreelancerDetailScreen() {
+  const account = useAppStore(s => s.user?.authId);
+  return account ? <ConnectedProjects key={account} browse /> : <DemoFreelancerDetailScreen />;
+}
+
+function DemoFreelancerDetailScreen() {
   const projects = useAppStore(s => s.projects);
   const { id } = useLocalSearchParams<{ id: string }>();
   const person = FREELANCERS.find(item => item.id === id);

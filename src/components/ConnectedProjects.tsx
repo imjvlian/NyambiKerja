@@ -1,0 +1,164 @@
+import { useRef, useState } from 'react';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { clientFor } from '@/lib/media';
+import { refreshProjects, useAppStore } from '@/store/useAppStore';
+import { formatRupiah } from '@/utils/format';
+import { parsePrice, statusLabels } from '@/utils/projects';
+import { projectAction, type ProjectPost } from '@/utils/projectSync';
+import { ProjectPanel } from './ProjectPanel';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { Input } from './ui/Input';
+import { ScreenHeading } from './ui/ScreenHeading';
+
+const titleStyle = 'text-lg font-black text-slate-900 dark:text-white';
+const body = 'text-sm leading-5 text-slate-600 dark:text-slate-300';
+const accent = 'font-bold text-lime-800 dark:text-primary';
+
+export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
+  const { projectId } = useLocalSearchParams<{ projectId?: string }>();
+  const user = useAppStore(s => s.user);
+  const projects = useAppStore(s => s.projects);
+  const posts = useAppStore(s => s.projectPosts) ?? [];
+  const sync = useAppStore(s => s.projectSync);
+  const [tab, setTab] = useState(browse ? 1 : 0);
+  const [selected, select] = useState<ProjectPost>();
+  const [query, search] = useState('');
+  const [title, setTitle] = useState('');
+  const [scope, setScope] = useState('');
+  const [days, setDays] = useState('7');
+  const [revisions, setRevisions] = useState('1');
+  const [price, setPrice] = useState('');
+  const [brief, setBrief] = useState('');
+  const [busy, setBusy] = useState(false);
+  const locked = useRef(false);
+  const side = user?.role === 'employer' ? 'employer' : 'worker';
+  const employer = side === 'employer';
+  const account = user?.authId;
+  const project = projects.find(p => p.id === projectId);
+  const mine = posts.filter(p => p.author === account);
+  const results = posts.filter(p => p.side !== side &&
+    [p.title,p.scope,p.author_name].some(value => value.toLowerCase().includes(query.toLowerCase().trim())));
+
+  async function send(operation: string, args: Record<string, unknown>) {
+    if (!account || locked.current) return;
+    locked.current = true;
+    setBusy(true);
+    try {
+      const client = await clientFor(account);
+      const { error } = await client.rpc(operation, args);
+      if (error) throw error;
+      if (useAppStore.getState().user?.authId !== account) return;
+      if (operation === 'publish_project') {
+        setTitle(''); setScope(''); setPrice('');
+        Alert.alert('Publikasi berhasil', 'Anda dapat menutup publikasi kapan saja.');
+      }
+      if (operation === 'offer_project') {
+        select(undefined); setBrief(''); setPrice(''); setTab(0);
+      }
+    } catch {
+      Alert.alert('Perubahan belum terkonfirmasi', 'Periksa koneksi dan status terbaru. Hanya satu penawaran tertunda per pasangan untuk setiap publikasi.');
+    } finally {
+      await refreshProjects();
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+
+  function publish() {
+    if (title.trim().length < 3 || scope.trim().length < 10 || !parsePrice(price)
+      || !/^\d+$/.test(days) || +days < 1 || +days > 365 || !/^\d+$/.test(revisions) || +revisions > 20) {
+      return Alert.alert('Periksa publikasi', 'Isi judul minimal 3 karakter, deskripsi minimal 10 karakter, harga positif, durasi 1–365 hari dan 0–20 revisi.');
+    }
+    Alert.alert('Terbitkan untuk pengguna lain?', 'Nama tampilan dan rincian publikasi akan terlihat oleh pengguna yang masuk. Hindari data pribadi.', [
+      { text: 'Batal' }, { text: 'Terbitkan', onPress: () => void send('publish_project',
+        { title, scope, price: +price, days: +days, revisions: +revisions }) },
+    ]);
+  }
+
+  return (
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" keyboardShouldPersistTaps="handled"
+      contentContainerClassName="gap-3 px-5 pb-16 pt-6">
+      <ScreenHeading title={projectId ? 'Detail proyek' : 'Proyek freelance'} />
+      <Pressable accessibilityRole="button" disabled={busy} onPress={() => void refreshProjects()}
+        className="min-h-11 flex-row items-center justify-between gap-2 rounded-xl bg-slate-900 px-3 dark:bg-slate-800">
+        <Text className="flex-1 text-sm text-white">{busy ? 'Menyimpan…' : sync === 'failed' ? 'Data belum diperbarui' :
+          sync === 'loading' ? 'Memuat proyek…' : 'Pembayaran masih simulasi'}</Text>
+        <Text className="font-bold text-primary">Muat ulang</Text>
+      </Pressable>
+      {projectId ? project ? (
+        <View pointerEvents={busy ? 'none' : 'auto'}>
+          <ProjectPanel key={project.id} project={project} side={side} onChange={next => {
+            const action = projectAction(project, next, side);
+            if (action) void send('act_project', { target: project.id, expected: project.version, action });
+          }} />
+        </View>
+      ) : sync === 'ready' && <Text className={body}>Proyek tidak tersedia.</Text> : <>
+        <View className="flex-row gap-1 rounded-2xl bg-slate-200 p-1 dark:bg-slate-900">
+          {['Proyek saya', employer ? 'Cari jasa' : 'Cari proyek', 'Publikasi'].map((label,i) =>
+            <Pressable key={label} disabled={busy} accessibilityRole="tab" accessibilityState={{ selected: tab === i }}
+              onPress={() => { setTab(i); select(undefined); setPrice(''); }}
+              className={'min-h-11 flex-1 items-center justify-center rounded-xl ' + (tab === i ? 'bg-primary' : '')}>
+              <Text className={'text-center text-sm font-bold ' + (tab === i ? 'text-slate-950' : 'text-slate-700 dark:text-slate-300')}>{label}</Text>
+            </Pressable>)}
+        </View>
+        {tab === 0 && <>
+          {!projects.length && sync === 'ready' && <Card className="gap-3">
+            <Text className={titleStyle}>Belum ada penawaran</Text>
+            <Text className={body}>Cari {employer ? 'layanan freelancer' : 'proyek terbuka'} atau terbitkan {employer ? 'kebutuhan Anda' : 'layanan Anda'} untuk menerima penawaran.</Text>
+            <Button title={employer ? 'Cari freelancer' : 'Cari proyek'} onPress={() => setTab(1)} />
+          </Card>}
+          {projects.map(item => <Pressable accessibilityRole="button" key={item.id}
+            onPress={() => router.push({ pathname: '/projects', params: { projectId: item.id } })}>
+            <Card className="gap-1">
+              <Text className={accent}>{statusLabels[item.status]}</Text>
+              <Text className={titleStyle}>{item.title}</Text>
+              <Text className={body}>{employer ? item.worker : item.employer} · {formatRupiah(item.price)}</Text>
+            </Card>
+          </Pressable>)}
+        </>}
+        {tab === 1 && !selected && <>
+          <Input value={query} onChangeText={search} placeholder="Cari nama, judul atau layanan" />
+          {!results.length && sync === 'ready' && <Text className={body}>{query ? 'Tidak ada hasil yang cocok.' : 'Belum ada publikasi tersedia.'}</Text>}
+          {results.map(item => <Card key={item.id} className="gap-2">
+            <Text className={accent}>{item.author_name}</Text>
+            <Text className={titleStyle}>{item.title}</Text>
+            <Text className={body}>{item.scope}</Text>
+            <Text className={body}>{formatRupiah(item.price)} · {item.days} hari · {item.revisions} revisi</Text>
+            <Button title="Ajukan penawaran" onPress={() => { select(item); setPrice(String(item.price)); setBrief(''); }} />
+          </Card>)}
+        </>}
+        {tab === 1 && selected && <>
+          <Text className={titleStyle}>{selected.title}</Text>
+          <Text className={body}>{selected.author_name} · {selected.days} hari · {selected.revisions} revisi</Text>
+          <Text className={body}>{selected.scope}</Text>
+          <Input label="Rincian penawaran" value={brief} onChangeText={setBrief} multiline maxLength={600} placeholder="Minimal 10 karakter" />
+          <Input label="Harga total (Rp)" value={price} onChangeText={setPrice} keyboardType="number-pad" maxLength={12} />
+          <Button disabled={busy || brief.trim().length < 10 || !parsePrice(price)} title="Kirim penawaran"
+            onPress={() => void send('offer_project', { target: selected.id, brief, price: +price })} />
+          <Button title="Kembali ke daftar" variant="outline" onPress={() => select(undefined)} />
+        </>}
+        {tab === 2 && <>
+          {mine.map(item => <Card key={item.id} className="gap-2">
+            <Text className={titleStyle}>{item.title}</Text>
+            <Text className={body}>{formatRupiah(item.price)} · {item.days} hari</Text>
+            <Button disabled={busy} variant="outline" title="Tutup publikasi" onPress={() =>
+              Alert.alert('Tutup publikasi?', 'Proyek yang sudah ada tetap bisa dilanjutkan.', [
+                { text: 'Batal' }, { text: 'Tutup', onPress: () => void send('close_project_post', { target: item.id }) },
+              ])} />
+          </Card>)}
+          <Text className={titleStyle}>{employer ? 'Terbitkan kebutuhan proyek' : 'Tawarkan layanan'}</Text>
+          <Input label="Judul" value={title} onChangeText={setTitle} maxLength={100} />
+          <Input label="Ruang lingkup" multiline value={scope} onChangeText={setScope} maxLength={600} placeholder="Jelaskan hasil yang diharapkan" />
+          <Input label="Harga total (Rp)" value={price} onChangeText={setPrice} keyboardType="number-pad" maxLength={12} />
+          <View className="flex-row gap-3">
+            <View className="flex-1"><Input label="Durasi (hari)" keyboardType="number-pad" value={days} onChangeText={setDays} maxLength={3} /></View>
+            <View className="flex-1"><Input label="Revisi" keyboardType="number-pad" value={revisions} onChangeText={setRevisions} maxLength={2} /></View>
+          </View>
+          <Button disabled={busy} title="Terbitkan" onPress={publish} />
+        </>}
+      </>}
+    </ScrollView>
+  );
+}

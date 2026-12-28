@@ -1,3 +1,4 @@
+import { ConnectedProjects } from '@/components/ConnectedProjects';
 import { ChatLink } from '@/components/ChatLink';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -15,6 +16,11 @@ import { getPackages } from '@/utils/servicePackages';
 const catalog = FREELANCERS.flatMap(person => getPackages(person).map(pkg => ({ pkg, person })));
 
 export default function ProjectsScreen() {
+  const account = useAppStore(s => s.user?.authId);
+  return account ? <ConnectedProjects key={account} /> : <DemoProjectsScreen />;
+}
+
+function DemoProjectsScreen() {
   const { packageId, projectId } = useLocalSearchParams<{ packageId?: string; projectId?: string }>();
   const user = useAppStore(s => s.user);
   const projects = useAppStore(s => s.projects);

@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { AppState } from 'react-native';
 import { useEffect, useMemo } from 'react';
 import { GIGS, JOBS } from '@/data/mock';
-import { changeTask, refreshTasks, refreshRecruitment, useAppStore } from '@/store/useAppStore';
+import { changeTask, refreshProjects, refreshTasks, refreshRecruitment, useAppStore } from '@/store/useAppStore';
 import type { Gig, Job } from '@/types';
 import type { JobDraft } from '@/utils/jobEditor';
 import { expired, ownsJob, publicJobs, publish, toggleListing, type Catalog } from '@/utils/catalog';
@@ -20,6 +20,7 @@ export function useCatalogClock() {
       if (account && AppState.currentState !== 'background') {
         void refreshRecruitment();
         void refreshTasks();
+        void refreshProjects();
       }
     };
     refresh();

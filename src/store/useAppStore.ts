@@ -1,9 +1,10 @@
+import { accountProject, type ProjectPost } from '@/utils/projectSync';
 import { taskSnapshot, type Proof } from '@/utils/taskSync';
 import { fetchTasks, writeTask, type TaskOperation } from '@/lib/tasks';
 import { advanceRemote, loadRecruitment, submitRemote } from '@/lib/recruitment';
 import { listing, submission } from '@/utils/recruitmentSync';
 import { readDetails, type ProfilePatch } from '@/utils/profileData';
-import { ensureResume } from '@/lib/media';
+import { clientFor, ensureResume } from '@/lib/media';
 import { buyBoost, type BoostEntry } from '@/utils/boost';
 import { ownsGig, tasks } from '@/utils/tasks';
 import { emptyCatalog, ownsJob, publicJobs, type Catalog } from '@/utils/catalog';
@@ -44,6 +45,8 @@ interface AppState extends WalletSession {
   theme: ThemeMode;
   appliedJobIds: string[];
   projects: Project[];
+  projectPosts?: ProjectPost[];
+  projectSync?: 'loading' | 'ready' | 'failed';
   saveProject: (next: Project, previous?: Project) => boolean;
   submissions: Submission[];
   remoteProofs?: Proof[];
@@ -106,7 +109,7 @@ export const useAppStore = create<AppState>()(
       projects: [],
       saveProject: (next, previous) => {
         const { user, projects } = get();
-        if (!user || ownerKey(user) !== next.owner) return false;
+        if (!user || user.authId || ownerKey(user) !== next.owner) return false;
         if (previous) {
           if (previous.id !== next.id || previous.owner !== next.owner || !projects.includes(previous)) return false;
           set({ projects: projects.map(item => item === previous ? { ...next, updatedAt: Date.now() } : item) });
@@ -442,12 +445,36 @@ export async function openAccount(profile: AppUser, details: ProfilePatch) {
   useAppStore.persist.setOptions({ name });
   useAppStore.setState({
     ...state, user, ...wallet, catalog, applicantKey: profile.authId,
+    projectSync: 'loading', projects: [], projectPosts: [],
     taskSync: 'loading', remoteProofs: [], gigClaims: {}, claimedGigIds: [],
     recruitmentSync: 'loading', appliedJobIds: [],
     submissions: (state.submissions ?? []).filter(item => item.owner === profile.authId && !!item.reminderId),
     skills: remote.skills, location: remote.location ?? state.location, portfolios: remote.portfolios,
     gpsLoading: false, lastActiveTabName: null,
   }, true);
+}
+
+let projectRevision = 0;
+export async function refreshProjects() {
+  const account = useAppStore.getState().user?.authId;
+  if (!account) return;
+  const request = ++projectRevision;
+  try {
+    const client = await clientFor(account);
+    const [posts, rows] = await Promise.all([
+      client.from('project_posts').select('*').eq('active', true).order('created', { ascending: false }),
+      client.from('freelance_projects').select('*').order('updated', { ascending: false }),
+    ]);
+    if (posts.error || rows.error) throw Error('Project refresh failed');
+    const state = useAppStore.getState();
+    if (request !== projectRevision || account !== state.user?.authId) return;
+    useAppStore.setState({ projectSync: 'ready', projectPosts: posts.data,
+      projects: rows.data.map(row => accountProject(row, account, state.walletOwner)) });
+  } catch {
+    if (request === projectRevision && account === useAppStore.getState().user?.authId) {
+      useAppStore.setState({ projectSync: 'failed' });
+    }
+  }
 }
 
 let taskRevision = 0;
