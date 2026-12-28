@@ -5,13 +5,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { useAppStore } from '@/store/useAppStore';
-import { stageLabels, stageOf, timeline, type Submission } from '@/utils/recruitment';
+import { isClosed, stageLabels, stageOf, timeline, type Submission } from '@/utils/recruitment';
 
 export function SubmissionCard({ item }: { item: Submission }) {
   const [expanded, setExpanded] = useState(false);
   const employer = useAppStore(s => s.user?.role === 'employer');
   const change = useAppStore(s => s.changeSubmission);
   const stage = stageOf(item);
+  const redacted = employer && stage === 'withdrawn';
   function toggle() {
     if (employer && !expanded && stage === 'submitted') change(item.id, { type: 'viewed' });
     setExpanded(!expanded);
@@ -32,7 +33,8 @@ export function SubmissionCard({ item }: { item: Submission }) {
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={15} color="#8492A6" />
         </View>
       </Pressable>
-      {expanded && (
+      {expanded && redacted && <Text className="mt-3 text-slate-600 dark:text-slate-300">Pelamar menarik lamaran. Rincian tidak tersedia.</Text>}
+      {expanded && !redacted && (
         <View className="mt-3 gap-3 border-t border-slate-200 pt-3 dark:border-slate-700">
           {timeline(item).map((event, index) => (
             <View key={index} className="flex-row items-center gap-2">
@@ -51,6 +53,17 @@ export function SubmissionCard({ item }: { item: Submission }) {
             }}>
             <Text className="font-bold text-lime-800 dark:text-primary">Buka {item.attachment}</Text>
           </Pressable>}
+          {!employer && !isClosed(item) && (
+            <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
+              onPress={() => Alert.alert('Tarik lamaran?', 'Lamaran akan masuk ke Selesai. Anda tidak bisa melamar ulang untuk posisi ini.', [
+                { text: 'Batal', style: 'cancel' },
+                { text: 'Tarik lamaran', style: 'destructive', onPress: () => {
+                  if (!change(item.id, { type: 'withdrawn' })) Alert.alert('Status sudah berubah.');
+                } },
+              ])}>
+              <Text className="font-semibold text-red-600 dark:text-red-400">Tarik lamaran</Text>
+            </Pressable>
+          )}
           {employer && stage === 'viewed' && (
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
               onPress={() => Alert.alert('Tolak lamaran?', item.name, [

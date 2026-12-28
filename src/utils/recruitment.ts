@@ -4,10 +4,11 @@ export const stageLabels = {
   submitted: 'Terkirim',
   viewed: 'Dilihat',
   rejected: 'Tidak lolos',
+  withdrawn: 'Ditarik',
 } as const;
 export type Stage = keyof typeof stageLabels;
 export interface StageEvent { stage: Stage; at: number }
-export type RecruitmentAction = { type: 'viewed' | 'rejected' };
+export type RecruitmentAction = { type: 'viewed' | 'rejected' | 'withdrawn' };
 
 export function letterTemplate(job: Job, name: string, skills: string[]) {
   const expertise = skills.length ? ' Keahlian saya meliputi ' + skills.slice(0, 4).join(', ') + '.' : '';
@@ -46,7 +47,7 @@ export function stageOf(item: Submission): Stage {
 }
 
 export function isClosed(item: Submission) {
-  return stageOf(item) === 'rejected';
+  return ['rejected', 'withdrawn'].includes(stageOf(item));
 }
 
 export function historyFor(records: Submission[], owner: string | undefined, query = '') {
@@ -58,7 +59,8 @@ export function historyFor(records: Submission[], owner: string | undefined, que
 
 export function advance(item: Submission, action: RecruitmentAction, role: UserRole, now: number): Submission {
   const current = stageOf(item);
-  if (role !== 'employer' || current === 'rejected') return item;
+  if (isClosed(item)) return item;
+  if (action.type === 'withdrawn' ? role !== 'job_seeker' : role !== 'employer') return item;
   if (action.type === 'viewed' && current !== 'submitted') return item;
   return { ...item, events: [...(item.events ?? []), { stage: action.type, at: now }] };
 }

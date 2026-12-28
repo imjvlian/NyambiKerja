@@ -30,6 +30,14 @@ test('lamaran cepat memeriksa identitas, duplikat, dan tenggat lokal', () => {
 
 const record = { id: 'a', submittedAt: 10, jobId: 'job-1', owner: 'ayu' };
 const viewed = advance(record, { type: 'viewed' }, 'employer', 20);
+test('hanya pelamar dapat menarik lamaran aktif dan proses tidak bisa dilanjutkan', () => {
+  const action = { type: 'withdrawn' };
+  assert.equal(advance(viewed, action, 'employer', 30), viewed);
+  const closed = advance(viewed, action, 'job_seeker', 30);
+  assert.equal(stageOf(closed), 'withdrawn');
+  assert.equal(advance(closed, action, 'job_seeker', 40), closed);
+  assert.equal(advance(closed, { type: 'rejected' }, 'employer', 40), closed);
+});
 test('lini masa memakai peristiwa aktual tanpa tahapan fiktif', () => {
   assert.equal(advance(record, { type: 'viewed' }, 'job_seeker', 20), record);
   assert.equal(advance(viewed, { type: 'viewed' }, 'employer', 30), viewed);
