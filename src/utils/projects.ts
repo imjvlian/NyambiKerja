@@ -19,6 +19,7 @@ export interface Project {
   signatures?: Partial<Record<Side, number>>;
   startedAt?: number;
   dueAt?: number;
+  completedSteps?: number[];
   bids?: { by: Side; price: number; at: number }[];
   createdAt: number;
   status: 'pending' | 'declined' | 'agreed' | 'active' | 'submitted' | 'revision' | 'completed';

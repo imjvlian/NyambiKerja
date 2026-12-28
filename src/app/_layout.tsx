@@ -99,15 +99,15 @@ export default function RootLayout() {
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
-        <Stack.Protected guard={isEmployer || isJobSeeker}>
+        <Stack.Protected guard={isEmployer || isJobSeeker} redirectTo="index">
           <Stack.Screen name="projects" />
         </Stack.Protected>
 
-        <Stack.Protected guard={isGuest} redirectTo={isAdmin ? '(admin)' : isEmployer ? '(employer)' : '(jobseeker)'}>
+        <Stack.Protected guard={isGuest} redirectTo="index">
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
 
-        <Stack.Protected guard={isJobSeeker} redirectTo={isAdmin ? '(admin)' : isEmployer ? '(employer)' : '(auth)'}>
+        <Stack.Protected guard={isJobSeeker} redirectTo="index">
           <Stack.Screen name="(jobseeker)" />
           <Stack.Screen name="certificate" />
           <Stack.Screen name="job-preferences" />
@@ -115,11 +115,11 @@ export default function RootLayout() {
           <Stack.Screen name="create-resume" />
         </Stack.Protected>
 
-        <Stack.Protected guard={isEmployer} redirectTo={isAdmin ? '(admin)' : isJobSeeker ? '(jobseeker)' : '(auth)'}>
+        <Stack.Protected guard={isEmployer} redirectTo="index">
           <Stack.Screen name="(employer)" />
         </Stack.Protected>
 
-        <Stack.Protected guard={isAdmin} redirectTo={isJobSeeker ? '(jobseeker)' : isEmployer ? '(employer)' : '(auth)'}>
+        <Stack.Protected guard={isAdmin} redirectTo="index">
           <Stack.Screen name="(admin)" />
         </Stack.Protected>
         <Stack.Screen name="(legal)" />

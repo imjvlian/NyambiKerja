@@ -1,3 +1,4 @@
+import { Milestones } from './Milestones';
 import { ProjectContract } from './ProjectContract';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -38,6 +39,7 @@ export function ProjectPanel({ project, side: initial, onChange }: PanelProps) {
       </View>
       <Negotiation key={side} {...props} />
       <ProjectContract key={side + 'ProjectContract'} {...props} />
+      <Milestones key={side + 'Milestones'} {...props} />
     </View>
   );
 }

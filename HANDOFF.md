@@ -6,9 +6,9 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–03 dan 04.1–04.5 selesai dalam simulasi lokal. Terakhir kontrak simulasi, persetujuan kedua pihak dan tenggat otomatis.
-- Typecheck, lint, 50 tes dan smoke Android lulus. Di HP, persetujuan kedua mengaktifkan kontrak dan menghitung tenggat lintas tahun pada data terisolasi.
-- **Berikutnya 04.6 — Milestone dan progres pekerjaan.** Lihat checklist ROADMAP.md dan periksa kondisi Git sebelum memulai.
+- Tahap 01–03 dan 04.1–04.6 selesai dalam simulasi lokal. Terakhir tiga tahapan kerja, persentase progres dan perbaikan redirect lewat index saat sesi dimuat.
+- Typecheck, lint, 52 tes dan smoke Android lulus. Reload melebihi waktu tunggu awal. Setelah tersambung kembali, smoke lulus dan progres 33% terlihat di HP.
+- **Berikutnya 04.7 — Penyerahan hasil pekerjaan.** Lihat checklist ROADMAP.md dan periksa kondisi Git sebelum memulai.
 - Referensi awal ada di `src/app/(employer)/applicants.tsx`, `src/app/(employer)/freelancers.tsx`, `src/app/(employer)/freelancer/[id].tsx`, `src/app/(employer)/post-gig.tsx`, `src/app/(jobseeker)/gigs.tsx`, dan `src/app/(jobseeker)/gig/[id].tsx`. Di PowerShell gunakan `Get-Content -LiteralPath` untuk nama file dengan kurung siku.
 - Checklist utama dan urutan tahap ada di [ROADMAP.md](ROADMAP.md). Daftar pekerjaan Tahap 04 masih perlu divalidasi lewat audit.
 
