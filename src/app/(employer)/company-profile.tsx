@@ -1,8 +1,10 @@
+import { useProfileSave } from '@/hooks/useProfileSave';
+import * as ImagePicker from 'expo-image-picker';
 import { closeAccount as logout } from '@/lib/accountSession';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -21,7 +23,9 @@ export default function CompanyProfileScreen() {
   const user = useAppStore(s => s.user);
   const balance = useAppStore(s => s.balance);
   const ratings = useAppStore(s => s.ratings);
-  const { company, companyName, saveCompany, gigs } = useEmployer();
+  const { company, companyName, gigs } = useEmployer();
+  const { commit, saving } = useProfileSave();
+  const [logo, setLogo] = useState(user?.photo);
   const [draft, setDraft] = useState<Company | null>(null);
   const [error, setError] = useState('');
   const profile = company ?? { name: companyName, city: '', industry: '', description: '', website: '' };
@@ -39,12 +43,21 @@ export default function CompanyProfileScreen() {
     };
   }
 
-  function save() {
+  async function pickLogo() {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+      if (!result.canceled) setLogo(result.assets[0].uri);
+    } catch {
+      setError('Logo tidak dapat dibuka. Coba gambar lain.');
+    }
+  }
+
+  async function save() {
     if (!draft) return;
     const clean = normalizeCompany(draft);
     const problem = companyError(clean);
     if (problem) return setError(problem);
-    if (!saveCompany(clean)) return setError('Profil belum tersimpan. Periksa akun perusahaan Anda.');
+    if (!await commit({ company: clean, name: clean.name, photo: logo })) return setError('Profil belum tersimpan. Periksa akun perusahaan Anda.');
     setDraft(null);
     setError('');
   }
@@ -63,7 +76,9 @@ export default function CompanyProfileScreen() {
       <View className="gap-4 rounded-3xl border border-slate-800 bg-slate-900 p-5">
         <View className="flex-row items-center gap-3">
           <View className="h-14 w-14 items-center justify-center rounded-2xl bg-primary">
-            <Ionicons name="business-outline" size={28} color="#0F172A" />
+            {(draft ? logo : user?.photo)
+              ? <Image source={{ uri: draft ? logo : user?.photo }} className="h-14 w-14 rounded-2xl" />
+              : <Ionicons name="business-outline" size={28} color="#0F172A" />}
           </View>
           <View className="flex-1 gap-1">
             <Text className="text-xl font-black text-white">{companyName || 'Perusahaan saya'}</Text>
@@ -83,6 +98,8 @@ export default function CompanyProfileScreen() {
       {draft ? (
         <Card className="gap-4">
           <Text className="text-lg font-black text-slate-900 dark:text-white">Edit profil</Text>
+          <Button title={logo ? 'Ganti logo' : 'Pilih logo'} variant="outline" disabled={saving} onPress={pickLogo} />
+          <Text className="text-sm text-slate-500 dark:text-slate-300">Logo dapat dilihat melalui tautan publik. Maksimal 5 MB.</Text>
           <Input label="Nama perusahaan" {...field('name')} />
           <Input label="Kota atau kabupaten" {...field('city')} />
           <Input label="Bidang usaha" {...field('industry')} />
@@ -91,7 +108,7 @@ export default function CompanyProfileScreen() {
           <Text className="text-xs text-slate-600 dark:text-slate-400">Minimal 20 karakter · {draft.description.trim().length}/600</Text>
           <Input label="Situs (opsional)" placeholder="https://contoh.id" {...field('website')} />
           {!!error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-sm text-red-700 dark:text-red-400">{error}</Text>}
-          <Button title="Simpan profil" onPress={save} />
+          <Button title={saving ? 'Menyimpan…' : 'Simpan profil'} disabled={saving} onPress={save} />
           <Button title="Batal" variant="outline" onPress={() => { setDraft(null); setError(''); }} />
         </Card>
       ) : (
@@ -112,7 +129,7 @@ export default function CompanyProfileScreen() {
                 {(reviews.reduce((sum, item) => sum + item.stars, 0) / reviews.length).toFixed(1)} / 5 · {reviews.length} ulasan tugas
               </Text>
             )}
-            <Button title={company ? 'Edit profil' : 'Lengkapi profil'} onPress={() => setDraft(profile)} />
+            <Button title={company ? 'Edit profil' : 'Lengkapi profil'} onPress={() => { setLogo(user?.photo); setDraft(profile); }} />
           </Card>
           <Pressable accessibilityRole="button" onPress={() => router.push('/(employer)/wallet')} className="active:opacity-60">
             <Card className="flex-row items-center gap-3">

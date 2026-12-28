@@ -1,3 +1,4 @@
+import type { ProfilePatch } from './profileData';
 import type { SupabaseClient, Session } from '@supabase/supabase-js';
 import type { AppUser } from '../types/index';
 
@@ -50,19 +51,19 @@ export async function verifyCode(client: SupabaseClient, email: string, token: s
   return data.session;
 }
 
-export async function verifiedProfile(client: SupabaseClient, session: Session): Promise<AppUser> {
+export async function verifiedProfile(client: SupabaseClient, session: Session): Promise<AppUser & { details: ProfilePatch }> {
   const { data: { user }, error } = await client.auth.getUser(session.access_token);
   if (error || !user?.email || !user.email_confirmed_at || session.user.id !== user.id) {
     throw error ?? new Error('Invalid user');
   }
   const { data, error: problem } = await client.from('profiles')
-    .select('id, display_name, role').eq('id', user.id).single();
+    .select('id, display_name, role, details').eq('id', user.id).single();
   if (problem) throw problem;
   if (data?.id !== user.id || !['job_seeker', 'employer', 'admin'].includes(data.role) || !data.display_name?.trim()) {
     throw Object.assign(new Error('Profile unavailable'), { code: 'profile_missing' });
   }
   return {
-    authId: user.id, email: user.email, name: data.display_name, role: data.role,
+    details: data.details ?? {}, authId: user.id, email: user.email, name: data.display_name, role: data.role,
     phone: typeof user.user_metadata?.phone === 'string' ? user.user_metadata.phone : undefined,
   };
 }

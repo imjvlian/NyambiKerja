@@ -41,9 +41,9 @@ function watchSession(id: string) {
 
 export async function enterAccount(session: Session) {
   const client = getSupabase();
-  const profile = await verifiedProfile(client, session);
+  const { details, ...profile } = await verifiedProfile(client, session);
   await save(session.refresh_token);
-  await openAccount(profile);
+  await openAccount(profile, details);
   detach?.();
   watchSession(session.user.id);
 }

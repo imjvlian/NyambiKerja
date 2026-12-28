@@ -1,3 +1,5 @@
+import { readDetails, type ProfilePatch } from '@/utils/profileData';
+import { ensureResume } from '@/lib/media';
 import { buyBoost, type BoostEntry } from '@/utils/boost';
 import { ownsGig, tasks } from '@/utils/tasks';
 import { emptyCatalog, ownsJob, publicJobs, type Catalog } from '@/utils/catalog';
@@ -14,10 +16,9 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import * as Location from 'expo-location';
 import { APPLICATION_STATUS_LABELS } from '@/types';
-import { removeResume, resumeFile } from '@/utils/resumeFile';
+import { removeResume } from '@/utils/resumeFile';
 import { advance, applicationError, reminderTime, type RecruitmentAction, type Submission } from '@/utils/recruitment';
 import { File, Paths } from 'expo-file-system';
-import { skillProfile, type Skill } from '@/utils/skills';
 import type {
   ApplicationStatus,
   AppRating,
@@ -59,7 +60,6 @@ interface AppState extends WalletSession {
   reports: ContentReport[];
   logout: () => void;
   updateProfile: (partial: Partial<Omit<AppUser, 'role' | 'authId'>>) => void;
-  setSkills: (items: Skill[]) => void;
   markNotificationsRead: (ids: string[]) => void;
   setLastActiveTabName: (name: string) => void;
   setLocation: (location: string) => void;
@@ -84,8 +84,6 @@ interface AppState extends WalletSession {
   topUpBalance: (amount: number, method: string, description: string) => boolean;
   reviewWithdrawal: (id: string, approve: boolean, reason?: string) => boolean;
   withdrawBalance: (amount: number, targetAccount: string, description: string) => boolean;
-  addPortfolio: (item: Omit<PortfolioItem, 'id' | 'createdAt'>) => void;
-  removePortfolio: (id: string) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -143,7 +141,7 @@ export const useAppStore = create<AppState>()(
 
       logout: () => {
         try {
-          removeResume(get().user?.resume);
+          removeResume(get().user?.resume, get().user?.authId);
         } catch {
           console.warn('Salinan CV tidak dapat dibersihkan saat keluar.');
         }
@@ -157,11 +155,6 @@ export const useAppStore = create<AppState>()(
 
       updateProfile: (partial) =>
         set((s) => ({ user: s.user ? { ...s.user, ...partial } : s.user })),
-
-      setSkills: (items) => set(s => {
-        const { skills, skillRatings } = skillProfile(items);
-        return { skills, user: s.user ? { ...s.user, skillRatings } : null };
-      }),
 
       markNotificationsRead: (ids) =>
         set((s) => ({ readNotificationIds: Array.from(new Set([...s.readNotificationIds, ...ids])) })),
@@ -226,7 +219,7 @@ export const useAppStore = create<AppState>()(
         if (file) {
           if (!user.resume) return 'CV belum tersedia.';
           try {
-            await resumeFile(user.resume).copy(file);
+            await (await ensureResume(user.authId, user.resume)).copy(file);
             if (file.size !== user.resume.size) throw new Error('Incomplete copy');
           } catch {
             if (file.exists) file.delete();
@@ -386,21 +379,6 @@ export const useAppStore = create<AppState>()(
         return true;
       },
 
-      addPortfolio: (item) => {
-        const newItem: PortfolioItem = {
-          ...item,
-          id: `portfolio-${Date.now()}`,
-          createdAt: new Date().toISOString(),
-        };
-        set((s) => ({ portfolios: [newItem, ...s.portfolios] }));
-        void sendLocalNotification('Portofolio ditambahkan', 'Portofolio disimpan di perangkat ini.', { type: 'portfolio_added' });
-      },
-
-      removePortfolio: (id) => {
-        set((s) => ({
-          portfolios: s.portfolios.filter((p) => p.id !== id),
-        }));
-      },
     }),
     {
       name: 'nyambi-kerja-store',
@@ -415,19 +393,24 @@ export const useAppStore = create<AppState>()(
 );
 
 // Only open an account cache after checking the identity and role with Auth.
-export async function openAccount(profile: AppUser) {
+export async function openAccount(profile: AppUser, details: ProfilePatch) {
   if (!profile.authId) throw new Error('Missing account ID');
   const name = 'nyambi-kerja-account-' + profile.authId + '-' + profile.role;
   const { storage, version } = useAppStore.persist.getOptions();
   const stored = await storage?.getItem(name);
   const cache = stored && stored.version === version ? stored.state as Partial<AppState> : undefined;
   const initial = useAppStore.getInitialState();
-  const restored = cache?.user?.authId === profile.authId ? cache.user : undefined;
-  const user = { ...restored, ...profile, phone: restored?.phone ?? profile.phone };
-  const state = { ...initial, skills: [], theme: useAppStore.getState().theme, ...cache };
+  const remote = readDetails(profile, details);
+  const user = { ...remote.profile, letterDrafts: cache?.user?.letterDrafts };
+  const state = { ...initial, theme: useAppStore.getState().theme, ...cache };
+  const wallet = switchWallet(state, user);
+  const catalog = { ...state.catalog, companies: { ...state.catalog.companies } };
+  if (remote.company) catalog.companies[wallet.walletOwner] = remote.company;
+  else delete catalog.companies[wallet.walletOwner];
   useAppStore.persist.setOptions({ name });
   useAppStore.setState({
-    ...state, user, ...switchWallet(state, user), applicantKey: profile.authId,
+    ...state, user, ...wallet, catalog, applicantKey: profile.authId,
+    skills: remote.skills, location: remote.location ?? state.location, portfolios: remote.portfolios,
     gpsLoading: false, lastActiveTabName: null,
   }, true);
 }

@@ -1,3 +1,4 @@
+import { useProfileSave } from '@/hooks/useProfileSave';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -12,30 +13,28 @@ export default function CertificateScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const certificates = useAppStore(s => s.user?.certificates) ?? [];
-  const updateProfile = useAppStore(s => s.updateProfile);
+  const { commit, saving } = useProfileSave();
   const existing = certificates.find(x => x.id === id);
   const [draft, setDraft] = useState(() => existing ?? {
     id: String(Date.now()), name: '', issuer: '', issued: '', expires: '', credentialId: '', url: '',
   });
   const url = draft.url.trim();
 
-  function save() {
+  async function save() {
     const item = {
       ...draft, name: draft.name.trim(),
       issuer: draft.issuer.trim(), credentialId: draft.credentialId.trim(), url,
     };
     const error = certificateError(item);
     if (error) return Alert.alert('Periksa data', error);
-    updateProfile({ certificates: saveCertificate(certificates, item) });
-    router.back();
+    if (await commit({ certificates: saveCertificate(certificates, item) })) router.back();
   }
 
   function remove() {
     Alert.alert('Hapus dari profil?', draft.name, [
       { text: 'Batal', style: 'cancel' },
-      { text: 'Hapus', style: 'destructive', onPress: () => {
-        updateProfile({ certificates: certificates.filter(x => x.id !== id) });
-        router.back();
+      { text: 'Hapus', style: 'destructive', onPress: async () => {
+        if (await commit({ certificates: certificates.filter(x => x.id !== id) })) router.back();
       } },
     ]);
   }
@@ -75,7 +74,7 @@ export default function CertificateScreen() {
                 </Pressable>
               )}
             </Card>
-            <Button title={existing ? 'Simpan perubahan' : 'Simpan'} onPress={save} />
+            <Button title={existing ? 'Simpan perubahan' : 'Simpan'} disabled={saving} onPress={save} />
             {existing && <Pressable accessibilityRole="button" onPress={remove} className="min-h-[44px] items-center justify-center">
               <Text className="font-semibold text-red-700 dark:text-red-400">Hapus dari profil</Text>
             </Pressable>}

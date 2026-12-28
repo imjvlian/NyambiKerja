@@ -1,4 +1,3 @@
-import { normalizeCompany, companyError, type Company } from '@/utils/company';
 import { ownsGig, pendingProofs, publishTask, tasks } from '@/utils/tasks';
 import { create } from 'zustand';
 import { AppState } from 'react-native';
@@ -85,10 +84,6 @@ export function useEmployer() {
       return { ...current, tasks: current.tasks?.map(row => row.gig.id === id ? { ...row, active } : row) };
     }),
     jobs, submissions, company, companyName: company?.name ?? user?.name ?? '', draft: catalog.drafts[owner],
-    saveCompany: (value: Company) => update(current => {
-      if (companyError(value)) return;
-      return { ...current, companies: { ...current.companies, [owner]: normalizeCompany(value) } };
-    }),
     saveDraft: (draft?: JobDraft) => update(current => ({ ...current, drafts: { ...current.drafts, [owner]: draft } })),
     publishJob: (job: Job) => update(current => publish(current, owner, job, Date.now())),
     toggleJob: (id: string, active: boolean) => {

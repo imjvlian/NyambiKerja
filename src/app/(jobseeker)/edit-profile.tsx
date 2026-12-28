@@ -1,3 +1,4 @@
+import { useProfileSave } from '@/hooks/useProfileSave';
 import { useState } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -55,9 +56,7 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
   const show = (key: ProfileField) => section === 'all' || section === key;
   const router = useRouter();
   const user = useAppStore((s) => s.user);
-  const updateProfile = useAppStore((s) => s.updateProfile);
-  const setSkillsStored = useAppStore((s) => s.setSkills);
-  const setStoredLocation = useAppStore((s) => s.setLocation);
+  const { commit, saving } = useProfileSave();
 
   const initial = (user?.name ?? 'P').charAt(0).toUpperCase();
 
@@ -84,7 +83,7 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
       }
     }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
@@ -100,7 +99,7 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
   const addEducation = () => setEducation([...education, { sekolah: '', jurusan: '', lulus: '' }]);
   const removeEducation = (index: number) => setEducation(education.filter((_, i) => i !== index));
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!user) return;
     const nextSkills = addSkills(skills, pendingSkills);
     const draft = {
@@ -127,22 +126,17 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
       !item.jabatan.trim() || !item.perusahaan.trim() || !/^\d{4}$/.test(item.tahun.trim()))) {
       return Alert.alert('Lengkapi pengalaman kerja', 'Isi jabatan, perusahaan, dan tahun dalam empat digit.');
     }
-    if (section === 'all') {
-      updateProfile(draft);
-      setStoredLocation(location.trim() || 'Jakarta');
-    } else if (section === 'experience') {
-      updateProfile({ experience: draft.experience, noExperience });
-    } else if (section !== 'skills') {
-      updateProfile({ [section]: draft[section] });
-    }
-    if (show('skills')) setSkillsStored(nextSkills);
-    router.back();
+    const fieldsToSave = section === 'all' ? { ...draft, location: location.trim() || 'Jakarta' }
+      : section === 'experience' ? { experience: draft.experience, noExperience }
+        : section === 'skills' ? {} : { [section]: draft[section] };
+    if (await commit({ ...fieldsToSave, ...(show('skills') && { skillRatings: nextSkills }) })) router.back();
   };
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <ScreenHeading title={section === 'all' ? 'Edit profil' : profileLabels[section]} />
+        {show('photo') && user?.authId && <Text className="mb-2 text-sm text-slate-500 dark:text-slate-300">Foto profil dapat dilihat melalui tautan publik. Maksimal 5 MB.</Text>}
         {show('photo') && (
           <View className="mt-3 items-center gap-2">
             <Pressable accessibilityRole="button" accessibilityLabel="Ganti foto profil" onPress={handleChangePhoto} className="relative">
@@ -252,7 +246,7 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
           ))}
         </Card>}
 
-        <Button title="Simpan perubahan" className="mt-5" onPress={handleSave} />
+        <Button disabled={saving} title={saving ? 'Menyimpan…' : 'Simpan perubahan'} className="mt-5" onPress={handleSave} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

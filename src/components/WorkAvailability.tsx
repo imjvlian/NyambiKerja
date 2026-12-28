@@ -1,3 +1,4 @@
+import { useProfileSave } from '@/hooks/useProfileSave';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,7 +7,7 @@ import { useAppStore } from '@/store/useAppStore';
 
 export function WorkAvailability() {
   const saved = useAppStore(s => s.user?.availability);
-  const updateProfile = useAppStore(s => s.updateProfile);
+  const { commit, saving } = useProfileSave();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(saved);
 
@@ -39,7 +40,7 @@ export function WorkAvailability() {
               className="min-h-[44px] flex-1 items-center justify-center">
               <Text className="font-bold text-slate-600 dark:text-slate-300">Batal</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => { updateProfile({ availability: draft }); setEditing(false); }}
+            <Pressable accessibilityRole="button" disabled={saving} onPress={async () => { if (await commit({ availability: draft })) setEditing(false); }}
               className="min-h-[44px] flex-1 items-center justify-center rounded-xl bg-primary">
               <Text className="font-bold text-slate-950">Simpan</Text>
             </Pressable>

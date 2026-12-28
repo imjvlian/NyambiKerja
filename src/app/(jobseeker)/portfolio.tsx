@@ -1,3 +1,6 @@
+import { useProfileSave } from '@/hooks/useProfileSave';
+import { discardImage, deletePdf } from '@/lib/media';
+import { cloudImageId } from '@/utils/profileData';
 import { Ionicons } from '@expo/vector-icons';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -9,7 +12,18 @@ import { useAppStore } from '@/store/useAppStore';
 export default function PortfolioScreen() {
   const router = useRouter();
   const portfolios = useAppStore((s) => s.portfolios);
-  const removePortfolio = useAppStore((s) => s.removePortfolio);
+  const owner = useAppStore(s => s.user?.authId);
+  const { commit, saving } = useProfileSave();
+  async function removePortfolio(id: string) {
+    const item = portfolios.find(row => row.id === id);
+    if (!item || !await commit({ portfolios: portfolios.filter(row => row.id !== id) }) || !owner) return;
+    try {
+      if (item.mediaKind === 'image') await discardImage(owner, 'portfolio', cloudImageId(item.url));
+      if (item.mediaKind === 'file') await deletePdf(owner, 'portfolio', Date.parse(item.createdAt));
+    } catch {
+      Alert.alert('Karya dihapus dari profil', 'Berkas lama belum berhasil dibersihkan dari server.');
+    }
+  }
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-14 pt-6">
@@ -45,7 +59,7 @@ export default function PortfolioScreen() {
                     </Text>
                   </View>
                   <Pressable
-                    accessibilityRole="button" accessibilityLabel={`Hapus ${item.title}`}
+                    disabled={saving} accessibilityRole="button" accessibilityLabel={`Hapus ${item.title}`}
                     onPress={() => Alert.alert('Hapus karya ini?', item.title, [
                       { text: 'Batal', style: 'cancel' },
                       { text: 'Hapus', style: 'destructive', onPress: () => removePortfolio(item.id) },

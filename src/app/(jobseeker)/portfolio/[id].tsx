@@ -1,4 +1,7 @@
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { signedPdf } from '@/lib/media';
+import { File, Paths } from 'expo-file-system';
+import { fetch } from 'expo/fetch';
+import { Alert, Image, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -63,17 +66,30 @@ export default function PortfolioDetailScreen() {
         {item.mediaKind === 'link' ? (
           <Pressable
             onPress={() => {
-              Alert.alert('Buka Tautan', item.url);
+              if (/^https:\/\//i.test(item.url)) void Linking.openURL(item.url).catch(() => Alert.alert('Tautan tidak dapat dibuka.'));
             }}
             className="flex-row items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
             <Ionicons name="link-outline" size={20} color="#D4FF00" />
             <Text className="flex-1 text-sm text-primary-700 dark:text-primary">{item.url}</Text>
             <Ionicons name="open-outline" size={16} color="#94A3B8" />
           </Pressable>
+        ) : item.mediaKind === 'image' ? (
+          <Image source={{ uri: item.url }} className="h-60 w-full rounded-xl" resizeMode="contain" />
         ) : (
-          <View className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
-            <Text className="text-sm text-slate-600 dark:text-slate-300">{item.url}</Text>
-          </View>
+          <Button title="Buka PDF" variant="outline" onPress={async () => {
+            try {
+              const stamp = Date.parse(item.createdAt);
+              const file = user?.authId ? new File(Paths.cache, 'portfolio-' + stamp + '.pdf') : new File(item.url);
+              if (user?.authId) {
+                const response = await fetch(await signedPdf(user.authId, 'portfolio', stamp));
+                if (!response.ok) throw Error();
+                await file.write(await response.bytes());
+              }
+              await file.preview({ title: item.title });
+            } catch {
+              Alert.alert('PDF tidak dapat dibuka.');
+            }
+          }} />
         )}
       </Card>
 

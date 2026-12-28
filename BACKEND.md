@@ -2,7 +2,7 @@
 
 ## Keputusan dan status integrasi
 
-Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Sesi demo lama yang aktif dipertahankan sampai pengguna keluar. Masuk kembali memerlukan akun Supabase. Fitur lain masih memakai data perangkat. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
+Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Sesi demo lama yang aktif dipertahankan sampai pengguna keluar. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan transaksi masih memakai data perangkat. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
 ## Koneksi 08.2
 
@@ -35,7 +35,7 @@ Panduan [templat proyek terkelola](https://supabase.com/docs/guides/auth/auth-em
 
 Formulir di src/components/AuthForm.tsx memanggil SDK Supabase. Peran dipilih saat mendaftar. Ambil peran dari public.profiles setelah getUser memverifikasi identitas. Akun yang belum terkonfirmasi dapat meminta ulang kode. Pemulihan memakai klien terpisah dalam memori dan meminta pengguna masuk kembali.
 
-src/lib/accountSession.ts menyimpan token penyegaran di SecureStore per proyek. Saat memulai aplikasi, perbarui sesi lalu muat profil sebelum membuka navigasi akun. Penyegaran berjalan saat aplikasi aktif. src/store/useAppStore.ts memisahkan cache berdasarkan ID Auth dan peran. Pencarian, preferensi notifikasi dan proyek tetap mendukung kunci email untuk data demo lama. Pada tahap 08.4, hubungkan perubahan profil lokal ke backend.
+src/lib/accountSession.ts menyimpan token penyegaran di SecureStore per proyek. Saat memulai aplikasi, perbarui sesi lalu muat profil sebelum membuka navigasi akun. Penyegaran berjalan saat aplikasi aktif. src/store/useAppStore.ts memisahkan cache berdasarkan ID Auth dan peran. Pencarian, preferensi notifikasi dan proyek tetap mendukung kunci email untuk data demo lama.
 
 Uji lanjutan menggunakan akun khusus yang diizinkan menerima email. Periksa pendaftaran, kode salah, kirim ulang, kode benar, pemulihan, buka ulang aplikasi, keluar dan ganti akun. Jangan gunakan sesi atau kotak masuk pribadi pemilik untuk pengujian. Lihat [verifikasi OTP](https://supabase.com/docs/reference/javascript/auth-verifyotp), [penyegaran sesi](https://supabase.com/docs/reference/javascript/auth-startautorefresh) dan [keluar perangkat ini](https://supabase.com/docs/reference/javascript/auth-signout).
 
@@ -52,6 +52,12 @@ Gambar publik mengikuti pilihan publikasi pemilik. Untuk bukti, sertifikat priva
 Migrasi 20261228225000 menambahkan profiles.details dan save_profile_fields(patch) untuk mengubah sebagian kolom profil pemilik. Bucket documents dibatasi ke PDF 5 MB dengan direktori pertama berupa ID Auth. Aturan izin ada di supabase/migrations dan uji transaksi di supabase/tests/profile_media.sql.
 
 Fungsi nyambi-images di nyambi-kerja-dev memeriksa token pengguna melalui /auth/v1/user sebelum membaca atau menulis data. Konfigurasi verify_jwt pada gateway dinonaktifkan untuk mendukung JWT asimetris. Pertahankan pemeriksaan identitas di handler. Gambar JPEG, PNG atau WebP maksimal 5 MB. Avatar, logo dan gambar karya memakai URL publik. Bukti tugas memakai tipe authenticated dan hanya mengembalikan ID. Hak baca pemberi kerja untuk bukti privat menunggu relasi tugas 08.6.
+
+## Integrasi aplikasi 08.4b
+
+Akun terhubung memuat profil saat sesi dibuka. useProfileSave menunggu konfirmasi save_profile_fields sebelum mengubah cache. Email mengikuti akun Auth. Avatar, logo dan karya gambar diunggah melalui nyambi-images. CV dan karya PDF memakai bucket documents dengan batas 5 MB dan tautan baca 60 detik. Salinan CV di perangkat dipisahkan berdasarkan akun dan waktu penyimpanan. Mode demo tetap lokal.
+
+Uji lanjutan dengan akun khusus perlu mencakup penggantian logo, unggah dan hapus karya, unduhan CV di perangkat kedua serta pemeriksaan sisa berkas jika koneksi putus antara unggahan dan penyimpanan profil.
 
 ## Peta migrasi dan kriteria penerimaan
 

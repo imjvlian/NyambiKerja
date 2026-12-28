@@ -1,5 +1,10 @@
+import * as ImagePicker from 'expo-image-picker';
+import { getDocumentAsync } from 'expo-document-picker';
+import { File } from 'expo-file-system';
+import { discardImage, uploadImage, uploadPdf } from '@/lib/media';
+import { useProfileSave } from '@/hooks/useProfileSave';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
@@ -17,33 +22,61 @@ const MEDIA_KINDS: { value: PortfolioMediaKind; label: string; icon: keyof typeo
 
 export default function PortfolioUploadScreen() {
   const router = useRouter();
-  const addPortfolio = useAppStore((s) => s.addPortfolio);
+  const owner = useAppStore(s => s.user?.authId);
+  const { commit } = useProfileSave();
+  const [busy, setBusy] = useState(false);
+  const [filename, setFilename] = useState('');
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [mediaKind, setMediaKind] = useState<PortfolioMediaKind>('link');
   const [url, setUrl] = useState('');
 
-  const handleSave = () => {
-    if (!title.trim()) {
-      Alert.alert('Judul diperlukan', 'Silakan masukkan judul portofolio.');
-      return;
+  async function pick() {
+    try {
+      if (mediaKind === 'image') {
+        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
+        if (!result.canceled) setUrl(result.assets[0].uri);
+      } else {
+        const result = await getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
+        if (!result.canceled) {
+          setUrl(result.assets[0].uri);
+          setFilename(result.assets[0].name);
+        }
+      }
+    } catch {
+      Alert.alert('Berkas tidak dapat dibuka.');
     }
-    if (!url.trim()) {
-      Alert.alert('URL / file diperlukan', 'Silakan masukkan tautan atau path file.');
-      return;
+  }
+
+  async function handleSave() {
+    if (busy) return;
+    if (!title.trim() || !url.trim()) return Alert.alert('Lengkapi judul dan media karya.');
+    if (mediaKind === 'link' && !/^https:\/\/[^\s/]+/i.test(url.trim())) return Alert.alert('Gunakan tautan HTTPS.');
+    setBusy(true);
+    const now = Date.now();
+    let imageId: string | undefined;
+    try {
+      let remote = url.trim();
+      if (owner && mediaKind === 'image') {
+        const uploaded = await uploadImage(owner, url, 'portfolio');
+        imageId = uploaded.id;
+        remote = uploaded.url!;
+      } else if (owner && mediaKind === 'file') {
+        const file = new File(url);
+        await uploadPdf(owner, 'portfolio', file, { name: filename, savedAt: now, size: file.size });
+        remote = filename;
+      }
+      const item = { id: 'portfolio-' + now, title: title.trim(), description: description.trim(),
+        mediaKind, url: remote, createdAt: new Date(now).toISOString() };
+      if (await commit({ portfolios: [item, ...useAppStore.getState().portfolios] })) router.back();
+      else if (owner && imageId) await discardImage(owner, 'portfolio', imageId);
+    } catch {
+      Alert.alert('Karya belum tersimpan', 'Periksa koneksi dan gunakan gambar atau PDF maksimal 5 MB.');
+    } finally {
+      setBusy(false);
     }
-
-    addPortfolio({
-      title: title.trim(),
-      description: description.trim(),
-      mediaKind,
-      url: url.trim(),
-    });
-
-    Alert.alert('Berhasil', 'Portofolio Anda telah ditambahkan.');
-    router.back();
-  };
+  }
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
@@ -64,7 +97,7 @@ export default function PortfolioUploadScreen() {
                 key={kind.value}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: mediaKind === kind.value }}
-                onPress={() => setMediaKind(kind.value)}
+                disabled={busy} onPress={() => { setMediaKind(kind.value); setUrl(''); setFilename(''); }}
                 className={`flex-1 items-center justify-center rounded-xl px-1 py-3 border ${
                   mediaKind === kind.value
                     ? 'bg-primary border-primary'
@@ -76,15 +109,20 @@ export default function PortfolioUploadScreen() {
             ))}
           </View>
 
-          <Input
-            label={mediaKind === 'link' ? 'Tautan Portofolio' : mediaKind === 'file' ? 'Path File' : 'URL Gambar'}
-            value={url}
-            onChangeText={setUrl}
-            placeholder={mediaKind === 'link' ? 'https://contoh.com/portofolio' : 'Masukkan path file atau URL'}
-          />
+          {mediaKind === 'link' ? (
+            <Input label="Tautan portofolio" value={url} onChangeText={setUrl} placeholder="https://contoh.id/karya" />
+          ) : (
+            <>
+              {mediaKind === 'image' && !!url && <Image source={{ uri: url }} className="h-44 w-full rounded-xl" resizeMode="contain" />}
+              <Text className="text-sm text-slate-500 dark:text-slate-300">
+                {mediaKind === 'image' ? 'Gambar akan memiliki tautan publik. JPG, PNG, WebP hingga 5 MB.' : filename || 'PDF privat hingga 5 MB.'}
+              </Text>
+              <Button title={mediaKind === 'image' ? 'Pilih gambar' : 'Pilih PDF'} disabled={busy} onPress={pick} variant="outline" />
+            </>
+          )}
         </Card>
 
-        <Button title="Simpan Portofolio" className="mt-8" onPress={handleSave} />
+        <Button disabled={busy} title={busy ? 'Menyimpan…' : 'Simpan portofolio'} className="mt-8" onPress={handleSave} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

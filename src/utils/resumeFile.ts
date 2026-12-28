@@ -2,17 +2,17 @@ import { File, FileMode, Paths } from 'expo-file-system';
 import type { Resume } from '@/types';
 import { resumeError } from './resume';
 
-export function resumeFile(resume: Resume) {
-  return new File(Paths.document, 'cv-' + resume.savedAt + '.pdf');
+export function resumeFile(resume: Resume, owner?: string) {
+  return new File(Paths.document, 'cv-' + (owner ? owner + '-' : '') + resume.savedAt + '.pdf');
 }
 
-export function removeResume(resume?: Resume) {
+export function removeResume(resume?: Resume, owner?: string) {
   if (!resume) return;
-  const file = resumeFile(resume);
+  const file = resumeFile(resume, owner);
   if (file.exists) file.delete();
 }
 
-export async function importResume(uri: string, name: string, keepSource = false) {
+export async function importResume(uri: string, name: string, keepSource = false, owner?: string) {
   const source = new File(uri);
   try {
     const size = source.size;
@@ -26,14 +26,14 @@ export async function importResume(uri: string, name: string, keepSource = false
     const error = resumeError(name, size, header);
     if (error) return { error } as const;
     const resume = { name, size, savedAt: Date.now() };
-    const target = resumeFile(resume);
+    const target = resumeFile(resume, owner);
     if (target.exists) return { error: 'Coba pilih file lagi.' } as const;
     try {
       await source.copy(target);
       if (target.size !== size) throw new Error('Incomplete copy');
       return { resume } as const;
     } catch (error) {
-      removeResume(resume);
+      removeResume(resume, owner);
       throw error;
     }
   } finally {

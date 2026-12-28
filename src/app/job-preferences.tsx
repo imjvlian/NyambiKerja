@@ -1,3 +1,4 @@
+import { useProfileSave } from '@/hooks/useProfileSave';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -16,7 +17,7 @@ const categories = [...new Set(JOBS.map(job => job.category))];
 export default function JobPreferencesScreen() {
   const router = useRouter();
   const saved = useAppStore(s => s.user?.jobPreferences) ?? emptyPreferences;
-  const updateProfile = useAppStore(s => s.updateProfile);
+  const { commit, saving } = useProfileSave();
   const [fields, setFields] = useState(saved.categories);
   const [types, setTypes] = useState(saved.types);
   const [modes, setModes] = useState(saved.modes);
@@ -32,10 +33,9 @@ export default function JobPreferencesScreen() {
     setMax('');
   }
 
-  function save() {
+  async function save() {
     if (error) return;
-    updateProfile({ jobPreferences: value });
-    router.back();
+    if (await commit({ jobPreferences: value })) router.back();
   }
 
   return (
@@ -64,7 +64,7 @@ export default function JobPreferencesScreen() {
           {error ? <Text accessibilityRole="alert" className="text-sm text-red-700 dark:text-red-400">{error}</Text>
             : <Text className="text-xs text-slate-600 dark:text-slate-300">Boleh isi satu batas saja.</Text>}
         </Card>
-        <Button className="mt-5" title="Simpan preferensi" disabled={!!error} onPress={save} />
+        <Button className="mt-5" title="Simpan preferensi" disabled={saving || !!error} onPress={save} />
         <Pressable accessibilityRole="button" onPress={reset} className="mt-1 min-h-[44px] items-center justify-center">
           <Text className="font-semibold text-slate-600 dark:text-slate-300">Kosongkan semua</Text>
         </Pressable>

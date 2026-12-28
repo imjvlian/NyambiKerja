@@ -1,10 +1,11 @@
+import { deletePdf, ensureResume, patchProfile } from '@/lib/media';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { getDocumentAsync } from 'expo-document-picker';
 import { useAppStore } from '@/store/useAppStore';
-import { removeResume, resumeFile } from '@/utils/resumeFile';
+import { removeResume } from '@/utils/resumeFile';
 import { saveResume } from '@/store/saveResume';
 import { resumeSize } from '@/utils/resume';
 
@@ -35,7 +36,7 @@ export function ProfileResume({ accent }: { accent: string }) {
     if (!resume || busy) return;
     setBusy(true);
     try {
-      const file = resumeFile(resume);
+      const file = await ensureResume(user?.authId, resume);
       if (!file.exists) return Alert.alert('CV tidak ditemukan', 'Pilih Ganti untuk memuat ulang CV.');
       if (!await file.canPreview()) return Alert.alert('Pembaca PDF tidak tersedia di perangkat ini.');
       await file.preview({ title: resume.name });
@@ -49,13 +50,21 @@ export function ProfileResume({ accent }: { accent: string }) {
   function confirmDelete() {
     Alert.alert('Hapus CV dari profil?', 'File asli tetap tersedia di perangkat Anda.', [
       { text: 'Batal', style: 'cancel' },
-      { text: 'Hapus', style: 'destructive', onPress: () => {
+      { text: 'Hapus', style: 'destructive', onPress: async () => {
         if (useAppStore.getState().user !== user) return;
+        setBusy(true);
         try {
-          removeResume(resume);
+          if (user?.authId && resume) {
+            await patchProfile(user.authId, { resume: undefined });
+            await deletePdf(user.authId, 'cv', resume.savedAt);
+          }
+          if (useAppStore.getState().user !== user) return;
+          removeResume(resume, user?.authId);
           updateProfile({ resume: undefined });
         } catch {
           Alert.alert('CV belum terhapus', 'Silakan coba lagi.');
+        } finally {
+          setBusy(false);
         }
       } },
     ]);
