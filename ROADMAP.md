@@ -80,7 +80,18 @@ Publikasi dan profil perusahaan tersimpan per akun di perangkat yang sama. Data 
 
 Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Paket baru dapat dibeli setelah paket aktif berakhir. Boost lama tanpa tanggal akhir tidak dihitung sebagai paket aktif.
 
+## 08 — Backend dan keamanan
+
+- [x] 08.1 Audit data dan alur lokal, pilihan Supabase terkelola dan Cloudinary dan [rencana migrasi](BACKEND.md)
+- [ ] 08.2 Hubungkan proyek dev, integrasi SDK, migrasi awal profil dan aturan akses
+- [ ] 08.3 Auth, pendaftaran, pemulihan, sesi dan peran
+- [ ] 08.4 Profil, perusahaan, preferensi, Cloudinary untuk semua gambar dan Storage privat untuk dokumen
+- [ ] 08.5 Lowongan, pencarian, lamaran dan rekrutmen
+- [ ] 08.6 Tugas, kuota, bukti dan proyek freelance
+- [ ] 08.7 Chat, notifikasi dan sinkronisasi
+- [ ] 08.8 Dompet simulasi, boost, moderasi dan otorisasi admin
+- [ ] 08.9 Uji integrasi lintas akun dan perangkat, isolasi data dan pemulihan
+
 ## Tahap berikutnya yang perlu diaudit
 
-- [ ] 08 Backend dan keamanan
 - [ ] 09 Persiapan rilis

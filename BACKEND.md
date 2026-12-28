@@ -1,0 +1,42 @@
+# Tahap 08 — Supabase terkelola dan Cloudinary
+
+## Keputusan dan batas tahap 08.1
+
+Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Aplikasi saat ini tetap memakai simulasi lokal. Belum ada SDK Supabase, migrasi, koneksi atau data yang dikirim ke layanan.
+
+## Prasyarat 08.2
+
+Hubungkan akun Supabase lewat plugin dan tentukan proyek pengembangan yang boleh dipakai. Rekomendasi untuk proyek baru adalah nyambi-kerja-dev di Singapore. Periksa biaya dan konfirmasi dengan pemilik sebelum mengaktifkan layanan berbayar. Pisahkan pengembangan dari produksi.
+
+Alternatif manual bila koneksi plugin tidak tersedia, buat proyek pengembangan di [Dashboard](https://supabase.com/dashboard), buka Connect dan salin dua nilai publik ke .env.local mengikuti .env.example. URL dan publishable key cukup untuk klien. Migrasi memerlukan akses pengelolaan tersendiri melalui plugin, CLI terautentikasi atau SQL Editor. Jangan kirim password database, token akses, service_role atau sb_secret ke chat, aplikasi, atau Git.
+
+## Gambar di Cloudinary
+
+Semua gambar yang diunggah atau disajikan dari backend masuk Cloudinary, termasuk foto profil, logo, portofolio, sertifikat gambar, bukti tugas dan lampiran percakapan. Ikon aplikasi dan splash bawaan tetap dalam bundel. Dokumen seperti CV PDF masuk bucket privat Supabase Storage.
+
+Pada 08.4 siapkan lingkungan Cloudinary pengembangan. Simpan CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY dan CLOUDINARY_API_SECRET pada konfigurasi server Supabase Edge Functions. Jangan menaruh API secret di aplikasi, Git, atau chat. Server memeriksa sesi, tujuan, kepemilikan, batas ukuran dan format. Gunakan unggahan bertanda tangan. Simpan ID aset, public_id, versi, tipe akses dan pemilik di PostgreSQL. Jangan simpan URI lokal sebagai referensi lintas perangkat.
+
+Gambar publik mengikuti pilihan publikasi pemilik. Untuk bukti, sertifikat privat dan chat gunakan tipe authenticated, termasuk turunannya. Periksa izin sebelum setiap pengiriman lewat server. Uji akses lintas akun, penggantian, pembatalan, penghapusan dan pembersihan unggahan yang gagal ditautkan.
+
+## Peta migrasi dan kriteria penerimaan
+
+| Area dan sumber saat ini | Target dan pemeriksaan |
+| --- | --- |
+| Login dan daftar di src/app/(auth) memanggil login lokal. Lupa sandi menampilkan dialog. src/app/_layout.tsx memilih layar dari peran lokal. | Auth memverifikasi sesi dan pemulihan email. Profil memakai ID Auth yang stabil. Batasi pendaftaran ke pencari kerja dan pemberi kerja. Penetapan admin hanya lewat proses tepercaya. Uji keluar, kedaluwarsa sesi dan masuk kembali. |
+| useAppStore, useSearchStore dan notificationSettings menyimpan data di perangkat. ownerKey memakai peran dan email. | Pisahkan cache berdasarkan ID akun. Saat ganti akun bersihkan data sesi dan langganan. Uji perubahan email dan pergantian akun. Jangan mengimpor otomatis identitas, CV, saldo atau riwayat simulasi. |
+| useEmployer, catalog, recruitment dan resumeFile menghubungkan publikasi, pelamar dan PDF lokal. | Pencari kerja membaca publikasi aktif. Hanya pemilik mengedit publikasi. Batasi lamaran ke pelamar dan pemilik lowongan terkait. Simpan CV privat dengan akses sementara. Uji satu lamaran per akun per lowongan serta batas waktu server. |
+| tasks dan projects menghitung kuota, bukti dan progres lokal. | Klaim terakhir harus berhasil untuk satu pekerja saja ketika dua permintaan bersamaan. Periksa pemilik tugas saat verifikasi. Batasi berkas bukti dan proyek ke pihak terkait. Hapus aksi simulasi pihak lain dari mode terhubung. |
+| useChats dan useNotices mengolah percakapan serta notifikasi lokal. | Hanya anggota boleh membaca, menulis dan menerima pembaruan percakapan. Uji sambung ulang tanpa pesan ganda dan periksa izin saat membuka notifikasi. |
+| wallet, boost dan penarikan memakai saldo simulasi. | Tetap simulasi hingga keputusan pembayaran terpisah. Mutasi melalui transaksi server dengan ID operasi unik. Uji pengulangan permintaan, saldo tidak cukup, keputusan admin dan pengembalian satu kali. |
+
+Aktifkan Row Level Security pada tabel yang terpapar API sejak migrasi pertama. Uji aturan menggunakan akun uji terpisah untuk tamu, dua pekerja, dua perusahaan dan admin. Gunakan berkas sintetis. Pertahankan mode demo terpisah dan tampilkan galat bila koneksi mode terhubung gagal.
+
+## Panduan resmi
+
+- [Unggahan Cloudinary](https://cloudinary.com/documentation/upload_images)
+- [Akses gambar Cloudinary](https://cloudinary.com/documentation/control_access_to_media)
+- [Expo React Native dan Supabase](https://supabase.com/docs/guides/getting-started/quickstarts/expo-react-native)
+- [API keys](https://supabase.com/docs/guides/getting-started/api-keys)
+- [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Bucket privat](https://supabase.com/docs/guides/storage/buckets/fundamentals)
+- [Wilayah proyek](https://supabase.com/docs/guides/platform/regions)
