@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
+import { profileCompletion, type ProfileField } from '@/utils/profileCompletion';
 
 type Icon = keyof typeof Ionicons.glyphMap;
 
@@ -50,13 +52,11 @@ export default function ProfileScreen() {
   const name = user?.name.trim() || 'Pengguna';
   const reviews = ratings.filter((r) => r.targetKind === 'worker' && r.targetKey === user?.name);
   const score = reviews.length ? (reviews.reduce((sum, r) => sum + r.stars, 0) / reviews.length).toFixed(1) : null;
-  const fields = [
-    ['nama', user?.name.trim()], ['email', user?.email.trim()], ['nomor HP', user?.phone?.trim()],
-    ['keahlian', skills.length], ['foto profil', user?.photo?.trim()],
-  ] as const;
-  const missing = fields.filter(([, value]) => !value).map(([label]) => label);
-  const percent = Math.round(100 * (fields.length - missing.length) / fields.length);
-  const edit = () => router.push('/(jobseeker)/edit-profile');
+  const [expanded, setExpanded] = useState(false);
+  const { fields, completed, percent } = profileCompletion(user, skills);
+  const edit = (field: ProfileField | 'all') => router.push({
+    pathname: '/(jobseeker)/edit-profile', params: { field },
+  });
   const stats = [
     { title: 'Lamaran', count: applied, icon: 'document-text-outline', route: '/(jobseeker)/applications' },
     { title: 'Sampingan', count: claimed, icon: 'briefcase-outline', route: '/(jobseeker)/gigs' },
@@ -67,7 +67,7 @@ export default function ProfileScreen() {
     <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <View className="flex-row items-center justify-between">
         <Text className="text-2xl font-black text-slate-900 dark:text-white">Profil</Text>
-        <Pressable accessibilityRole="button" onPress={edit}
+        <Pressable accessibilityRole="button" onPress={() => edit('all')}
           className="min-h-[44px] flex-row items-center gap-2 rounded-full bg-slate-900 px-4 dark:bg-slate-800">
           <Ionicons name="create-outline" size={18} color="#D4FF00" />
           <Text className="text-sm font-bold text-white">Edit profil</Text>
@@ -94,7 +94,8 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      <Pressable accessibilityRole="button" onPress={edit} className="mt-4 py-1">
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
+        onPress={() => setExpanded(!expanded)} className="mt-4 py-1">
         <View className="flex-row items-center justify-between">
           <Text className="font-semibold text-slate-800 dark:text-slate-100">Kelengkapan profil</Text>
           <Text className="font-black text-lime-800 dark:text-primary">{percent}%</Text>
@@ -102,17 +103,35 @@ export default function ProfileScreen() {
         <View className="my-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
           <View className="h-full rounded-full bg-lime-600 dark:bg-primary" style={{ width: `${percent}%` }} />
         </View>
-        {!!missing.length && <Text className="text-xs text-slate-600 dark:text-slate-400">
-          Lengkapi {missing.length > 1 ? `${missing.slice(0, -1).join(', ')} dan ${missing[missing.length - 1]}` : missing[0]}.
-        </Text>}
+        <View className="flex-row items-center justify-between gap-2">
+          <Text className="flex-1 text-xs text-slate-600 dark:text-slate-400">
+            {percent === 100 ? 'Semua bagian lengkap' : `${completed} dari ${fields.length} bagian lengkap`}
+          </Text>
+          <Text className="text-xs font-bold text-lime-800 dark:text-primary">{expanded ? 'Tutup' : 'Lihat rincian'}</Text>
+          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={accent} />
+        </View>
       </Pressable>
+      {expanded && (
+        <View className="mt-2 rounded-2xl bg-slate-50 px-4 py-1 dark:bg-slate-900">
+          {fields.map(({ key, label, complete }) => (
+            <Pressable key={key} accessibilityRole="button" accessibilityLabel={`${label}, ${complete ? 'lengkap' : 'belum lengkap'}`}
+              onPress={() => edit(key)} className="min-h-[44px] flex-row items-center gap-2">
+              <Ionicons name={complete ? 'checkmark-circle' : 'ellipse-outline'} size={19}
+                color={complete ? accent : '#8492A6'} />
+              <Text className="flex-1 font-medium text-slate-800 dark:text-slate-100">{label}</Text>
+              {!complete && <Text className="text-xs font-bold text-lime-800 dark:text-primary">Lengkapi</Text>}
+              <Ionicons name="chevron-forward" size={15} color="#8492A6" />
+            </Pressable>
+          ))}
+        </View>
+      )}
       <View className="mt-2 flex-row flex-wrap items-center gap-x-2 gap-y-1">
         {skills.map((skill, index) => (
           <View key={index} className="max-w-full rounded-full bg-slate-100 px-3 py-1.5 dark:bg-slate-800">
             <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200">{skill}</Text>
           </View>
         ))}
-        <Pressable accessibilityRole="button" accessibilityLabel="Edit keahlian" onPress={edit}
+        <Pressable accessibilityRole="button" accessibilityLabel="Edit keahlian" onPress={() => edit('skills')}
           className="min-h-[44px] min-w-[44px] flex-row items-center justify-center">
           <Ionicons name="add-circle-outline" size={21} color={accent} />
           {!skills.length && <Text className="ml-1 font-bold text-lime-800 dark:text-primary">Tambah keahlian</Text>}

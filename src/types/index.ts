@@ -6,6 +6,7 @@ export interface AppUser {
   role: UserRole;
   phone?: string;
   photo?: string;
+  noExperience?: boolean;
   experience?: { jabatan: string; perusahaan: string; tahun: string }[];
   education?: { sekolah: string; jurusan: string; lulus: string }[];
 }
