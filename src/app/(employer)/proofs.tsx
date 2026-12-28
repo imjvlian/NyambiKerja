@@ -1,3 +1,4 @@
+import { useEmployer } from '@/hooks/useEmployer';
 import { Alert, Image, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge } from '@/components/ui/Badge';
@@ -22,11 +23,8 @@ function isImageUri(value: string | undefined): boolean {
 }
 
 export default function EmployerProofsScreen() {
-  const wallets = useAppStore(s => s.wallets);
+  const { proofs: submitted } = useEmployer();
   const completeGig = useAppStore(s => s.completeGig);
-  const submitted = Object.entries(wallets).flatMap(([worker, wallet]) =>
-    Object.entries(wallet.gigClaims).filter(([, claim]) => claim.status === 'submitted')
-      .map(([gigId, claim]) => ({ worker, gigId, claim })));
 
   function review(worker: string, id: string, approved: boolean, reward: number) {
     Alert.alert(approved ? 'Setujui dan bayar?' : 'Tolak bukti?',

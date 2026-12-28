@@ -1,3 +1,4 @@
+import { useCatalogTime } from '@/hooks/useEmployer';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 import type { Gig, GigPlatform } from '@/types';
@@ -26,6 +27,12 @@ interface Props {
 }
 
 export function GigCard({ gig, onPress }: Props) {
+  const now = useCatalogTime();
+  const claim = useAppStore(s => s.gigClaims[gig.id]);
+  const label = claim && ({
+    claimed: claim.deadlineAt > now ? 'Sedang dikerjakan' : 'Waktu habis',
+    verified: 'Disetujui', submitted: 'Menunggu verifikasi', rejected: 'Ditolak', expired: 'Waktu habis',
+  })[claim.status];
   const theme = useAppStore((s) => s.theme);
   return (
     <Pressable
@@ -38,7 +45,7 @@ export function GigCard({ gig, onPress }: Props) {
         <View className="flex-1">
           <Text className="text-base font-bold text-slate-900 dark:text-white">{gig.title}</Text>
           <Text className="text-sm text-slate-500 dark:text-slate-300">
-            {LABELS[gig.platform]} · sisa {gig.remainingQuota}/{gig.quota}
+            {LABELS[gig.platform]} · {label ?? `sisa ${gig.remainingQuota}/${gig.quota}`}
           </Text>
         </View>
         <Text className="text-base font-black text-slate-900 dark:text-primary">{formatRupiah(gig.reward)}</Text>

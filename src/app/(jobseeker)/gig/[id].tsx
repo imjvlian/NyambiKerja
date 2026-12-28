@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useGigs } from '@/hooks/useEmployer';
+import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams } from 'expo-router';
@@ -8,7 +9,6 @@ import { RatingModal } from '@/components/ui/RatingModal';
 import { ReportModal } from '@/components/ui/ReportModal';
 import { StarRating } from '@/components/ui/StarRating';
 import BackButton from '@/components/BackButton';
-import { GIGS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 
@@ -25,15 +25,15 @@ export default function GigDetailScreen() {
   const [reportVisible, setReportVisible] = useState(false);
   const [proofUri, setProofUri] = useState<string | null>(null);
   const [proofName, setProofName] = useState<string | null>(null);
-  const gig = GIGS.find((g) => g.id === id);
+  const gig = useGigs().find((g) => g.id === id);
 
   const claim = gig ? gigClaims[gig.id] : undefined;
   const claimed = gig ? claimedGigIds.includes(gig.id) : false;
   const status = claim?.status;
   const timeLimitMinutes = gig?.timeLimitMinutes ?? 60;
 
-  const [timeLeft, setTimeLeft] = useState(0);
-  const deadlineRef = useRef(0);
+  const [now, setNow] = useState(Date.now);
+  const timeLeft = Math.max(0, (claim?.deadlineAt ?? 0) - Math.max(now, claim?.startedAt ?? 0));
 
   const handlePickProof = async () => {
     const permission = await ImagePicker.getMediaLibraryPermissionsAsync();
@@ -57,12 +57,7 @@ export default function GigDetailScreen() {
 
   useEffect(() => {
     if (!gig || !claim || status !== 'claimed') return;
-    deadlineRef.current = claim.deadlineAt;
-    const interval = setInterval(() => {
-      const now = Date.now();
-      const left = Math.max(0, deadlineRef.current - now);
-      setTimeLeft(left);
-    }, 1000);
+    const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
   }, [gig, claim, status]);
 
@@ -149,7 +144,7 @@ export default function GigDetailScreen() {
       </Card>
 
       {/* Tombol aksi sesuai status */}
-      {status === 'verified' || status === 'rejected' || isExpired ? null : (
+      {status === 'verified' || status === 'rejected' || status === 'submitted' || isExpired ? null : (
         <>
           {claimed && status === 'claimed' && !isExpired ? (
             <>
@@ -159,7 +154,7 @@ export default function GigDetailScreen() {
                   <Text className="text-lg font-black text-red-600 dark:text-red-400">{timeLabel}</Text>
                 </View>
                 <Text className="text-xs text-slate-500 dark:text-slate-400">
-                  Selesaikan dan kirim bukti sebelum waktu habis, sonst tugas akan kedaluwarsa.
+                  Selesaikan dan kirim bukti sebelum waktu habis.
                 </Text>
               </Card>
 
@@ -188,7 +183,7 @@ export default function GigDetailScreen() {
                 className="mt-6"
                 onPress={() => {
                   if (!proofUri) return;
-                  submitGigProof(gig.id, proofUri);
+                  if (!submitGigProof(gig.id, proofUri)) return Alert.alert('Bukti gagal dikirim', 'Periksa status tugas dan batas waktu.');
                   Alert.alert('Bukti Terkirim', 'Pemberi tugas akan memverifikasi bukti Anda segera.');
                 }}
               />
@@ -198,7 +193,7 @@ export default function GigDetailScreen() {
               title="Ambil Tugas"
               className="mt-6"
               onPress={() => {
-                claimGig(gig.id, gig.reward, gig.title, timeLimitMinutes);
+                if (!claimGig(gig.id)) return Alert.alert('Tugas tidak tersedia', 'Periksa status dan sisa kuota.');
                 Alert.alert('Tugas Diambil', `Anda memiliki ${timeLimitMinutes} menit untuk menyelesaikan tugas dan mengunggah bukti.`);
               }}
             />

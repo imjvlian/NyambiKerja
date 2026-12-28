@@ -1,5 +1,6 @@
+import { ownsGig, tasks } from '@/utils/tasks';
 import { emptyCatalog, ownsJob, publicJobs, type Catalog } from '@/utils/catalog';
-import { JOBS } from '@/data/mock';
+import { GIGS, JOBS } from '@/data/mock';
 import { requestWithdrawal, resolveWithdrawal } from '@/utils/withdrawals';
 import { validTopUp } from '@/utils/walletInput';
 import { emptyWallet, migrateWallet, recordEntry, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
@@ -76,8 +77,8 @@ interface AppState extends WalletSession {
   updateApplicationStatus: (jobId: string, applicantId: string, newStatus: ApplicationStatus) => void;
   saveJob: (jobId: string) => void;
   unsaveJob: (jobId: string) => void;
-  claimGig: (gigId: string, reward: number, title: string, timeLimitMinutes?: number) => void;
-  submitGigProof: (gigId: string, proofUrl: string) => void;
+  claimGig: (gigId: string) => boolean;
+  submitGigProof: (gigId: string, proofUrl: string) => boolean;
   completeGig: (worker: string, gigId: string, approved: boolean) => boolean;
   watchAd: (adId: string, points: number, title: string) => void;
   topUpBalance: (amount: number, method: string, description: string) => boolean;
@@ -307,29 +308,26 @@ export const useAppStore = create<AppState>()(
       unsaveJob: (jobId) =>
         set((s) => ({ savedJobIds: s.savedJobIds.filter((id) => id !== jobId) })),
 
-      claimGig: (gigId, reward, title, timeLimitMinutes = 60) =>
-        set((s) => {
-          if (s.user?.role !== 'job_seeker' || s.claimedGigIds.includes(gigId)) return s;
-          const now = Date.now();
-          const newClaim: GigClaim = {
-            status: 'claimed',
-            startedAt: now,
-            deadlineAt: now + timeLimitMinutes * 60 * 1000,
-            reward,
-            title,
-          };
-          return {
-            claimedGigIds: [...s.claimedGigIds, gigId],
-            gigClaims: {
-              ...s.gigClaims,
-              [gigId]: newClaim,
-            },
-          };
-        }),
+      claimGig: (gigId) => {
+        const state = get();
+        if (state.user?.role !== 'job_seeker' || state.claimedGigIds.includes(gigId)) return false;
+        const now = Date.now();
+        const gig = tasks(state.catalog, GIGS, state.wallets, state, now).find(item => item.id === gigId);
+        if (!gig?.active || !gig.remainingQuota) return false;
+        const claim: GigClaim = {
+          status: 'claimed', startedAt: now, deadlineAt: now + (gig.timeLimitMinutes ?? 60) * 60000,
+          reward: gig.reward, title: gig.title,
+        };
+        set({
+          claimedGigIds: [...state.claimedGigIds, gigId],
+          gigClaims: { ...state.gigClaims, [gigId]: claim },
+        });
+        return true;
+      },
 
       submitGigProof: (gigId, proofUrl) => {
         const claim = get().gigClaims[gigId];
-        if (!claim || claim.status !== 'claimed') return;
+        if (get().user?.role !== 'job_seeker' || !proofUrl.trim() || claim?.status !== 'claimed' || claim.deadlineAt <= Date.now()) return false;
         set((s) => ({
           gigClaims: {
             ...s.gigClaims,
@@ -340,11 +338,13 @@ export const useAppStore = create<AppState>()(
           type: 'gig_proof_submitted',
           gigId,
         });
+        return true;
       },
 
       completeGig: (worker, gigId, approved) => {
         const state = get();
         if (state.user?.role !== 'employer') return false;
+        if (!ownsGig(state.catalog, state.walletOwner, gigId)) return false;
         const updates = settleGig(state, worker, gigId, approved);
         if (!updates) return false;
         set(updates);

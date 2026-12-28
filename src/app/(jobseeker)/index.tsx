@@ -1,4 +1,4 @@
-import { useJobs } from '@/hooks/useEmployer';
+import { useGigs, useJobs } from '@/hooks/useEmployer';
 import { useNotices } from '@/hooks/useNotices';
 import { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,7 +9,7 @@ import { AdTaskCard } from '@/components/AdTaskCard';
 import { GigCard } from '@/components/GigCard';
 import { JobCard } from '@/components/JobCard';
 import { NotificationBell } from '@/components/ui/NotificationBell';
-import { AD_TASKS, GIGS } from '@/data/mock';
+import { AD_TASKS } from '@/data/mock';
 import { useAppStore, useGpsLocation } from '@/store/useAppStore';
 import { matchPercent } from '@/utils/searchJobs';
 import { prioritizePreferences } from '@/utils/jobPreferences';
@@ -20,6 +20,7 @@ const CITY_OPTIONS = ['Jakarta', 'Bandung', 'Surabaya', 'Semarang', 'Yogyakarta'
 
 export default function JobseekerHome() {
   const jobs = useJobs();
+  const gigs = useGigs();
   const router = useRouter();
   const user = useAppStore((s) => s.user);
   const balance = useAppStore((s) => s.balance);
@@ -63,7 +64,8 @@ export default function JobseekerHome() {
     return prioritizePreferences([...localSorted, ...otherSorted], user?.jobPreferences).slice(0, 3);
   }, [jobs, skills, boostedForMe, userLocation, user?.jobPreferences]);
 
-  const premiumGigs = useMemo(() => [...GIGS].sort((a, b) => b.reward - a.reward).slice(0, 3), []);
+  const claims = useAppStore(s => s.gigClaims);
+  const premiumGigs = useMemo(() => gigs.filter(g => g.active && g.remainingQuota > 0 && !claims[g.id]).sort((a, b) => b.reward - a.reward).slice(0, 3), [gigs, claims]);
 
   return (
     <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">

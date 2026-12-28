@@ -1,12 +1,14 @@
+import { useGigs } from '@/hooks/useEmployer';
 import { Button } from '@/components/ui/Button';
 import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AdTaskCard } from '@/components/AdTaskCard';
 import { GigCard } from '@/components/GigCard';
 import { Card } from '@/components/ui/Card';
-import { AD_TASKS, GIGS } from '@/data/mock';
+import { AD_TASKS } from '@/data/mock';
 
 export default function GigsScreen() {
+  const gigs = useGigs();
   const router = useRouter();
   return (
     <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
@@ -17,7 +19,7 @@ export default function GigsScreen() {
 
       <Button title="Proyek freelance" variant="outline" className="mt-4" onPress={() => router.push('/projects')} />
       <View className="mt-5">
-        {GIGS.map((gig) => (
+        {gigs.map((gig) => (
           <GigCard key={gig.id} gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />
         ))}
       </View>

@@ -1,9 +1,10 @@
+import { ownsGig, pendingProofs, publishTask, tasks } from '@/utils/tasks';
 import { create } from 'zustand';
 import { AppState } from 'react-native';
 import { useEffect, useMemo } from 'react';
-import { JOBS } from '@/data/mock';
+import { GIGS, JOBS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
-import type { Job } from '@/types';
+import type { Gig, Job } from '@/types';
 import type { JobDraft } from '@/utils/jobEditor';
 import { expired, ownsJob, publicJobs, publish, toggleListing, type Catalog } from '@/utils/catalog';
 
@@ -25,11 +26,28 @@ export function useJobs() {
   return useMemo(() => publicJobs(catalog, JOBS, now), [catalog, now]);
 }
 
+function useTasks() {
+  const catalog = useAppStore(s => s.catalog);
+  const wallets = useAppStore(s => s.wallets);
+  const gigClaims = useAppStore(s => s.gigClaims);
+  const now = useCatalogTime();
+  return useMemo(() => tasks(catalog, GIGS, wallets, { gigClaims }, now), [catalog, wallets, gigClaims, now]);
+}
+
+export function useGigs() {
+  const rows = useTasks();
+  const claims = useAppStore(s => s.gigClaims);
+  return useMemo(() => rows.filter(row => claims[row.id] || (row.active && row.remainingQuota > 0)), [rows, claims]);
+}
+
 export function useEmployer() {
   const user = useAppStore(s => s.user);
   const owner = useAppStore(s => s.user?.role === 'employer' ? s.walletOwner : '');
   const catalog = useAppStore(s => s.catalog);
   const now = useCatalogTime();
+  const wallets = useAppStore(s => s.wallets);
+  const proofs = pendingProofs(catalog, owner, wallets);
+  const gigs = useTasks().filter(g => !g.id.startsWith('gig-') && ownsGig(catalog, owner, g.id));
   const boosts = useAppStore(s => s.boostedEntries);
   const records = useAppStore(s => s.submissions);
   const submissions = records.filter(record => ownsJob(catalog, owner, record.jobId));
@@ -50,6 +68,14 @@ export function useEmployer() {
   }
 
   return {
+    gigs, proofs, proofCount: proofs.length,
+    publishGig: (gig: Gig) => update(current => publishTask(current, owner, gig, useAppStore.getState().balance, Date.now())),
+    toggleGig: (id: string, active: boolean) => update(current => {
+      const gig = gigs.find(item => item.id === id);
+      if (!gig || !ownsGig(current, owner, id) || (active && (!gig.remainingQuota ||
+        gig.remainingQuota * gig.reward > useAppStore.getState().balance))) return;
+      return { ...current, tasks: current.tasks?.map(row => row.gig.id === id ? { ...row, active } : row) };
+    }),
     jobs, submissions, companyName: user?.name ?? '', draft: catalog.drafts[owner],
     saveDraft: (draft?: JobDraft) => update(current => ({ ...current, drafts: { ...current.drafts, [owner]: draft } })),
     publishJob: (job: Job) => update(current => publish(current, owner, job, Date.now())),

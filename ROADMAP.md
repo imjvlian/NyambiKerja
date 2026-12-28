@@ -72,7 +72,7 @@ Dompet hanya simulasi pada satu perangkat. Isi saldo langsung menambah saldo ter
 ## 07 — Fitur pemberi kerja (simulasi lokal)
 
 - [x] 07.1 Buat, simpan draf, edit dan kelola lowongan, pencarian dan pelamar per lowongan
-- [ ] 07.2 Terbitkan dan kelola tugas, kuota, klaim dan verifikasi bukti
+- [x] 07.2 Terbitkan dan kelola tugas, kuota, klaim dan verifikasi bukti
 - [ ] 07.3 Boost dari saldo simulasi, jangkauan dan masa berlaku
 - [ ] 07.4 Beranda, statistik dan profil perusahaan yang dapat diedit
 
