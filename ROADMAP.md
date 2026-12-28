@@ -63,7 +63,7 @@ Pesan dan draf tersimpan per akun pada perangkat. Balasan otomatis hanya simulas
 ## 06 — Dompet dan transaksi (simulasi lokal)
 
 - [x] 06.1 Saldo dan riwayat per akun, imbalan iklan dan pembayaran tugas terverifikasi
-- [ ] 06.2 Dompet kedua peran, ringkasan, filter ringkas dan detail transaksi
+- [x] 06.2 Dompet kedua peran, ringkasan, filter ringkas dan detail transaksi
 - [ ] 06.3 Isi dan tarik saldo, validasi, tujuan tersamarkan dan konfirmasi
 - [ ] 06.4 Antrean admin, persetujuan penarikan, penolakan dan pengembalian saldo
 

@@ -1,0 +1,183 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useMemo, useState } from 'react';
+import { Alert, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { WalletTopUpModal } from '@/components/WalletTopUpModal';
+import { WalletWithdrawModal } from '@/components/WalletWithdrawModal';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { ScreenHeading } from '@/components/ui/ScreenHeading';
+import { useAppStore } from '@/store/useAppStore';
+import type { WalletTransaction } from '@/types';
+import { formatRupiah } from '@/utils/format';
+import { walletFilters, walletHistory, walletLabels, walletTotals, type WalletFilter } from '@/utils/walletHistory';
+
+function timestamp(at: number) {
+  return new Date(at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="flex-row flex-wrap justify-between gap-x-3 gap-y-1">
+      <Text className="text-sm text-slate-600 dark:text-slate-400">{label}</Text>
+      <Text selectable className="text-sm font-semibold text-slate-900 dark:text-white">{value}</Text>
+    </View>
+  );
+}
+
+function TransactionRow({ item, hidden }: { item: WalletTransaction; hidden: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const credit = item.kind === 'credit';
+  const status = item.status ?? 'approved';
+  const successful = status === 'approved';
+  const sign = successful ? (credit ? '+' : '−') : '';
+  const date = item.createdAt ? timestamp(item.createdAt) : item.date;
+  return (
+    <Card className="mb-3">
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
+        onPress={() => setExpanded(!expanded)} className="min-h-11 gap-2 active:opacity-70">
+        <View className="flex-row items-center gap-2">
+          <Text numberOfLines={expanded ? undefined : 2} className="flex-1 font-bold text-slate-900 dark:text-white">
+            {item.description}
+          </Text>
+          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color="#8491a5" />
+        </View>
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <Text className={credit && successful
+            ? 'text-base font-bold tabular-nums text-lime-800 dark:text-primary'
+            : 'text-base font-bold tabular-nums text-slate-900 dark:text-white'}>
+            {hidden ? '••••••' : sign + formatRupiah(item.amount)}
+          </Text>
+          {successful ? <Text className="text-xs text-slate-600 dark:text-slate-400">{date}</Text> : (
+            <Badge label={walletLabels[status]} variant={status === 'pending' ? 'warning' : 'error'} />
+          )}
+        </View>
+      </Pressable>
+      {expanded && (
+        <View className="mt-3 gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+          <Detail label="Status" value={walletLabels[status]} />
+          {!successful && <Detail label="Diajukan" value={date} />}
+          {!!item.reviewedAt && <Detail label="Ditinjau" value={timestamp(item.reviewedAt)} />}
+          {!!item.method && <Detail label="Metode" value={item.method} />}
+          {!!item.target && <Detail label="Tujuan" value={hidden ? '••••••' : item.target} />}
+          {!!item.reason && <Detail label="Alasan penolakan" value={item.reason} />}
+          {item.balanceAfter != null && (
+            <Detail label={!successful || item.reviewedAt ? 'Saldo saat pengajuan' : 'Saldo setelah transaksi'}
+              value={hidden ? '••••••' : formatRupiah(item.balanceAfter)} />
+          )}
+          <Detail label="Referensi" value={item.id} />
+        </View>
+      )}
+    </Card>
+  );
+}
+
+export default function WalletScreen() {
+  const employer = useAppStore(s => s.user?.role === 'employer');
+  const balance = useAppStore(s => s.balance);
+  const transactions = useAppStore(s => s.transactions);
+  const [modal, setModal] = useState<'topup' | 'withdraw'>();
+  const [hidden, setHidden] = useState(false);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<WalletFilter>('Semua');
+  const totals = useMemo(() => walletTotals(transactions), [transactions]);
+  const rows = useMemo(() => walletHistory(transactions, filter, query), [transactions, filter, query]);
+  const money = (value: number) => hidden ? '••••••' : formatRupiah(value);
+
+  function reset() {
+    setFilter('Semua');
+    setQuery('');
+  }
+
+  return (
+    <View className="flex-1 bg-slate-50 dark:bg-slate-950">
+      <FlatList data={rows} contentContainerClassName="px-5 pb-12 pt-6" keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled" renderItem={({ item }) => <TransactionRow item={item} hidden={hidden} />}
+        ListHeaderComponent={(
+          <View>
+            <ScreenHeading title={employer ? 'Dompet perusahaan' : 'Dompet saya'} />
+            <View className="mt-2 rounded-3xl border border-slate-800 bg-slate-900 p-4">
+              <View className="flex-row items-center justify-between">
+                <Text className="font-semibold text-slate-300">Saldo tersedia</Text>
+                <Text className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">Simulasi</Text>
+              </View>
+              <View className="mb-3 mt-1 flex-row items-center gap-2">
+                <Text numberOfLines={1} adjustsFontSizeToFit className="flex-1 text-3xl font-black tabular-nums text-white">
+                  {money(balance)}
+                </Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
+                  onPress={() => setHidden(!hidden)} className="h-11 w-11 items-center justify-center rounded-full bg-slate-800">
+                  <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={21} color="#d4ff00" />
+                </Pressable>
+              </View>
+              <View className="flex-row gap-3 border-t border-slate-700 pt-3">
+                <View className="flex-1 gap-1">
+                  <Text className="text-xs text-slate-300">Total masuk</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit className="text-base font-bold tabular-nums text-primary">
+                    {money(totals.credit)}
+                  </Text>
+                </View>
+                <View className="flex-1 gap-1">
+                  <Text className="text-xs text-slate-300">Total keluar</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit className="text-base font-bold tabular-nums text-white">
+                    {money(totals.debit)}
+                  </Text>
+                </View>
+              </View>
+              {totals.held > 0 && (
+                <Text className="mt-3 text-sm text-amber-200">{money(totals.held)} ditahan untuk penarikan.</Text>
+              )}
+            </View>
+            <View className="mt-3 flex-row gap-3">
+              <Button title="Isi saldo" className="flex-1" onPress={() => setModal('topup')} />
+              <Button title="Tarik saldo" variant="outline" className="flex-1" onPress={() => setModal('withdraw')} />
+            </View>
+            <Text className="mt-2 text-center text-xs text-slate-600 dark:text-slate-400">
+              Transaksi lokal tanpa perpindahan uang nyata.
+            </Text>
+            <Text className="mb-3 mt-6 text-lg font-black text-slate-900 dark:text-white">Riwayat transaksi ({rows.length})</Text>
+            <View className="flex-row items-center gap-2 rounded-2xl border border-slate-200 bg-white pl-3 dark:border-slate-700 dark:bg-slate-900">
+              <Ionicons name="search" size={18} color="#8491a5" />
+              <TextInput accessibilityLabel="Cari transaksi" placeholder="Cari transaksi atau referensi"
+                placeholderTextColor="#8491a5" value={query} onChangeText={setQuery} autoCorrect={false}
+                returnKeyType="search" className="min-h-12 flex-1 text-slate-900 dark:text-white" />
+              {!!query && (
+                <Pressable accessibilityRole="button" accessibilityLabel="Hapus pencarian" onPress={() => setQuery('')}
+                  className="h-11 w-11 items-center justify-center">
+                  <Ionicons name="close-circle" size={20} color="#8491a5" />
+                </Pressable>
+              )}
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+              contentContainerClassName="gap-2 py-2">
+              {walletFilters.map(label => (
+                <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: filter === label }}
+                  onPress={() => setFilter(label)} className="min-h-11 justify-center">
+                  <Text className={`rounded-full px-3 py-2 text-sm font-bold ${filter === label
+                    ? 'bg-primary text-slate-950' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
+                    {label}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        )}
+        ListEmptyComponent={(
+          <View className="items-center gap-2 py-6">
+            <Text className="text-slate-600 dark:text-slate-300">
+              {transactions.length ? 'Tidak ada transaksi yang cocok.' : 'Belum ada transaksi.'}
+            </Text>
+            {(!!query || filter !== 'Semua') && (
+              <Pressable accessibilityRole="button" onPress={reset} className="min-h-11 justify-center">
+                <Text className="font-bold text-lime-800 dark:text-primary">Atur ulang filter</Text>
+              </Pressable>
+            )}
+          </View>
+        )} />
+      <WalletTopUpModal visible={modal === 'topup'} onClose={() => setModal(undefined)}
+        onSuccess={() => { reset(); Alert.alert('Saldo simulasi bertambah', 'Lihat rinciannya di riwayat transaksi.'); }} />
+      <WalletWithdrawModal visible={modal === 'withdraw'} onClose={() => setModal(undefined)}
+        onSuccess={() => { reset(); Alert.alert('Penarikan simulasi tercatat', 'Periksa statusnya di riwayat transaksi.'); }} />
+    </View>
+  );
+}

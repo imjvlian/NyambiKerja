@@ -194,17 +194,17 @@ export default function CompanyProfileScreen() {
       </View>
 
       {/* ============ SALDO ============ */}
-      <Pressable onPress={() => router.push('/(employer)/company-profile')} className="mb-6 w-full">
+      <Pressable onPress={() => router.push('/(employer)/wallet')} className="mb-6 w-full">
         <Card className="flex-row items-center justify-between p-5">
-          <View className="flex-row items-center gap-3">
+          <View className="flex-1 flex-row items-center gap-3">
             <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20">
               <Ionicons name="wallet-outline" size={24} color="#D4FF00" />
             </View>
             <View className="flex-1 min-w-0">
-              <Text className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              <Text className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                 Saldo Perusahaan
               </Text>
-              <Text className="mt-0.5 text-2xl font-black text-slate-100 text-nowrap">
+              <Text className="mt-0.5 text-2xl font-black text-slate-900 dark:text-white">
                 {formatRupiah(balance)}
               </Text>
             </View>

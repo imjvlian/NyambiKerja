@@ -6,9 +6,9 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- Tahap 01–05 dan 06.1 selesai dalam simulasi lokal. Terakhir dompet terpisah per akun, migrasi saldo aktif dan pembayaran tugas dari pemberi kerja kepada pekerja.
-- Typecheck, lint, 75 tes dan smoke Android lulus. Dompet lama tampil di HP. Simulasi pindah akun dan pembayaran diuji otomatis. Data lama tanpa pengguna aktif tidak dialihkan ke akun baru.
-- **Berikutnya 06.2 — tampilan dompet, ringkasan dan riwayat.** Baca ROADMAP.md dan periksa Git sebelum meneruskan.
+- Tahap 01–05 dan 06.1–06.2 selesai dalam simulasi lokal. Terakhir dompet bersama kedua peran, ringkasan, sembunyikan nominal, pencarian dan filter status serta detail transaksi.
+- Typecheck, lint, 78 tes dan smoke Android lulus. Tampilan dompet pencari kerja diperiksa di HP. Kartu saldo di Beranda dan Profil perusahaan kini membuka dompet.
+- **Berikutnya 06.3 — validasi dan konfirmasi transaksi.** Baca ROADMAP.md dan periksa Git sebelum meneruskan.
 - Dompet simulasi memakai `src/utils/wallet.ts` dan `src/store/useAppStore.ts`. Saldo aktif tersimpan di level atas dan diarsipkan per peran serta email login saat keluar. Jangan menguji transaksi pada akun pengguna.
 - Chat kedua peran menggunakan `src/hooks/useChats.ts`, `src/utils/chats.ts` dan `src/store/useAppStore.ts`. Jangan kirim pesan atau ubah data pengguna untuk menguji. Gunakan data terisolasi.
 - Proyek freelance tersedia dari Pelamar dan Sampingan. Tombol Simulasikan pihak lain hanya mengganti peran dalam proyek lokal. Lihat `tests/projectFlow.test.mjs` untuk alur dari paket hingga ulasan.

@@ -34,6 +34,7 @@ export default function EmployerLayout() {
       <Tabs.Screen name="proofs" options={{ href: null }} />
       <Tabs.Screen name="post-gig" options={{ href: null }} />
       <Tabs.Screen name="jobs" options={{ href: null }} />
+      <Tabs.Screen name="wallet" options={{ href: null }} />
       <Tabs.Screen name="topup" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
       <Tabs.Screen name="notifications" options={{ href: null }} />
