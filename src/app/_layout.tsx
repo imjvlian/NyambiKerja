@@ -1,5 +1,6 @@
 import '../../global.css';
 import { useEffect, useRef } from 'react';
+import { useNotificationRoute } from '@/hooks/useNotificationRoute';
 import { useChatReplies } from '@/hooks/useChats';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -15,6 +16,7 @@ import {
 
 export default function RootLayout() {
   useChatReplies();
+  useNotificationRoute();
   const user = useAppStore((s) => s.user);
   const setPushToken = useAppStore((s) => s.setPushToken);
   const theme = useAppStore((s) => s.theme);
@@ -34,7 +36,7 @@ export default function RootLayout() {
     }
   }, [theme]);
 
-  // Registrasi push token sekali saat root mount. Helper tidak pernah throw
+  // Hanya periksa izin yang sudah diberikan saat aplikasi dibuka.
   // (remote push terbatas di Expo Go Android), token null dibiarkan apa adanya.
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +58,7 @@ export default function RootLayout() {
   useEffect(() => {
     const handleUrl = (rawUrl: string | null | undefined) => {
       try {
-        if (!rawUrl) return;
+        if (!__DEV__ || !rawUrl) return;
         if (!rawUrl.includes('dev-notice') && !rawUrl.includes('pengumuman')) return;
         let message: string | undefined;
         const queryIndex = rawUrl.indexOf('?');

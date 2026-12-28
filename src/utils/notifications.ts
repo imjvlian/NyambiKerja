@@ -1,17 +1,22 @@
+import { allowsInstantNotification } from '@/store/notificationSettings';
 import Constants from 'expo-constants';
-import { AndroidImportance } from 'expo-notifications';
+import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 export const DEFAULT_NOTIFICATION_CHANNEL_ID = 'default';
 
+export function quietPermission(result: Notifications.NotificationPermissionsStatus) {
+  return result.ios?.status === IosAuthorizationStatus.PROVISIONAL;
+}
+
 export async function scheduleInterview(at: number) {
   await ensureAndroidChannel();
   const permission = await Notifications.getPermissionsAsync();
-  if (!permission.granted && !(await Notifications.requestPermissionsAsync()).granted) return undefined;
+  if (!permission.granted && !quietPermission(permission) && !(await Notifications.requestPermissionsAsync()).granted) return undefined;
   if (at <= Date.now()) return undefined;
   return Notifications.scheduleNotificationAsync({
-    content: { title: 'Jadwal wawancara', body: 'Wawancara dimulai 30 menit lagi. Periksa rincian di Lamaran saya.', sound: true },
+    content: { data: { type: 'interview_reminder' }, title: 'Jadwal wawancara', body: 'Wawancara dimulai 30 menit lagi. Periksa rincian di Lamaran saya.', sound: true },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at), channelId: DEFAULT_NOTIFICATION_CHANNEL_ID },
   });
 }
@@ -50,7 +55,7 @@ export async function configureNotifications(): Promise<void> {
 }
 
 /**
- * Minta izin lalu ambil Expo push token. Return null bila izin ditolak/tidak tersedia.
+ * Ambil Expo push token jika sudah diizinkan. Return null bila izin ditolak/tidak tersedia.
  * Remote push tidak tersedia di Expo Go Android (SDK 53+) — kegagalan ditangkap, tidak crash.
  */
 export async function registerForPushNotificationsAsync(): Promise<string | null> {
@@ -60,13 +65,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
     // Channel harus dibuat sebelum prompt izin Android 13+.
     await ensureAndroidChannel();
 
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
-    if (existingStatus !== 'granted') {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
-    if (finalStatus !== 'granted') return null;
+    if (!(await Notifications.getPermissionsAsync()).granted) return null;
 
     const projectId =
       Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
@@ -90,6 +89,9 @@ export async function sendLocalNotification(
   data?: Record<string, unknown>,
 ): Promise<void> {
   try {
+    if (!allowsInstantNotification(data?.type)) return;
+    const permission = await Notifications.getPermissionsAsync();
+    if (!permission.granted && !quietPermission(permission)) return;
     await Notifications.scheduleNotificationAsync({
       content: { title, body, sound: true, priority: 'high', data: data ?? {} },
       trigger: { channelId: DEFAULT_NOTIFICATION_CHANNEL_ID },

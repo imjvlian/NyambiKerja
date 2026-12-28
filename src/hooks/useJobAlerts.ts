@@ -1,7 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { AppState, Platform } from 'react-native';
-import { router } from 'expo-router';
-import * as Notifications from 'expo-notifications';
+import { AppState } from 'react-native';
 import { JOBS } from '@/data/mock';
 import { useUserSearches } from '@/store/useSearchStore';
 import { searchJobs } from '@/utils/searchJobs';
@@ -45,18 +43,6 @@ export function useJobAlerts() {
     });
     return () => subscription.remove();
   }, [ready, ownerKey, saved, markSeen]);
-
-  useEffect(() => {
-    if (!ready || !ownerKey || Platform.OS === 'web') return;
-    function openInbox(response: Notifications.NotificationResponse | null) {
-      if (response?.notification.request.content.data?.type !== alertType) return;
-      Notifications.clearLastNotificationResponse();
-      router.navigate('/(jobseeker)/notifications');
-    }
-    openInbox(Notifications.getLastNotificationResponse());
-    const subscription = Notifications.addNotificationResponseReceivedListener(openInbox);
-    return () => subscription.remove();
-  }, [ready, ownerKey]);
 }
 
 export function useJobAlertItems() {

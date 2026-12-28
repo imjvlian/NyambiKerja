@@ -56,7 +56,9 @@ Proyek tersedia dari Pelamar dan Sampingan. Negosiasi serta persetujuan kedua pi
 - [x] 05.1 Chat kedua peran, pencarian, draf, balasan lokal dan status baca per akun
 - [x] 05.2 Percakapan dari lamaran, profil freelancer dan proyek
 - [x] 05.3 Pusat notifikasi, filter, tujuan, status baca dan penghitung kedua peran
-- [ ] 05.4 Preferensi notifikasi per kategori, izin perangkat dan navigasi dari notifikasi lokal
+- [x] 05.4 Preferensi notifikasi per kategori, izin perangkat dan navigasi dari notifikasi lokal
+
+Pesan dan draf tersimpan per akun pada perangkat. Balasan otomatis hanya simulasi. Chat yang sudah dibaca tidak muncul lagi di pusat notifikasi. Status proyek dan lamaran menampilkan pembaruan terakhir. Preferensi instan mengatur pemberitahuan perangkat tanpa menyembunyikan riwayat di aplikasi. Pengingat wawancara diatur terpisah. Email dan pengiriman antarpengguna belum tersedia.
 
 ## Tahap berikutnya yang perlu diaudit
 

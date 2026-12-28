@@ -1,3 +1,4 @@
+import { bindNotificationAccount } from '@/store/notificationSettings';
 import type { Thread } from '@/utils/chats';
 import { canAdd, ownerKey, type Project } from '@/utils/projects';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -124,6 +125,9 @@ export const useAppStore = create<AppState>()(
         } else {
           if (!canAdd(projects, next)) return false;
           set({ projects: [next, ...projects] });
+        }
+        if (!previous || next.status !== previous.status || next.price !== previous.price) {
+          void sendLocalNotification('Proyek freelance', 'Ada pembaruan di proyek Anda.', { type: 'project_updated' });
         }
         return true;
       },
@@ -299,6 +303,9 @@ export const useAppStore = create<AppState>()(
         if (updated === item) return false;
         if (item.reminderId) void cancelInterview(item.reminderId).catch(() => console.warn('Pengingat lama belum dibatalkan.'));
         set({ submissions: submissions.map(x => x.id === id ? updated : x) });
+        void sendLocalNotification('Perubahan lamaran', 'Lihat status terbaru di daftar lamaran.', {
+          type: 'application_status_updated',
+        });
         return true;
       },
 
@@ -450,7 +457,7 @@ export const useAppStore = create<AppState>()(
           createdAt: new Date().toISOString(),
         };
         set((s) => ({ portfolios: [newItem, ...s.portfolios] }));
-        void sendLocalNotification('Portofolio ditambahkan', `Portofolio "${newItem.title}" berhasil diunggah.`);
+        void sendLocalNotification('Portofolio ditambahkan', 'Portofolio disimpan di perangkat ini.', { type: 'portfolio_added' });
       },
 
       removePortfolio: (id) => {
@@ -465,6 +472,8 @@ export const useAppStore = create<AppState>()(
     },
   ),
 );
+
+bindNotificationAccount(() => useAppStore.getState().user);
 
 /** True once the persisted store finished rehydrating from AsyncStorage. */
 export function useStoreHydrated(): boolean {

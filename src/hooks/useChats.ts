@@ -1,3 +1,4 @@
+import { sendLocalNotification } from '@/utils/notifications';
 import { useCallback, useEffect } from 'react';
 import { CONVERSATIONS, EMPLOYER_CONVERSATIONS } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
@@ -42,7 +43,15 @@ export function useChatReplies() {
   const at = pending?.replyAt;
   useEffect(() => {
     if (!id || !at) return;
-    const timer = setTimeout(() => dispatch(owner, id, { type: 'reply' }), Math.max(0, at - Date.now()));
+    const timer = setTimeout(() => {
+      const state = useAppStore.getState();
+      if (!state.user || ownerKey(state.user) !== owner) return;
+      const before = inbox(state);
+      dispatch(owner, id, { type: 'reply' });
+      if (before !== inbox(useAppStore.getState())) {
+        void sendLocalNotification('Chat simulasi', 'Anda menerima balasan otomatis.', { type: 'chat_message' });
+      }
+    }, Math.max(0, at - Date.now()));
     return () => clearTimeout(timer);
   }, [owner, id, at]);
 }
