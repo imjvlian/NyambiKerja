@@ -2,23 +2,19 @@ import { signedPdf } from '@/lib/media';
 import { File, Paths } from 'expo-file-system';
 import { fetch } from 'expo/fetch';
 import { Alert, Image, Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import BackButton from '@/components/BackButton';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
-import { Input } from '@/components/ui/Input';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function PortfolioDetailScreen() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const user = useAppStore((s) => s.user);
   const portfolios = useAppStore((s) => s.portfolios);
-  const [offerMessage, setOfferMessage] = useState('');
 
   const item = portfolios.find((p) => p.id === id);
 
@@ -31,11 +27,6 @@ export default function PortfolioDetailScreen() {
       </View>
     );
   }
-
-  const handleOffer = () => {
-    Alert.alert('Tawaran Terkirim', 'Tawaran pekerjaan Anda telah dikirim ke freelancer.');
-    router.back();
-  };
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-14 pt-6">
@@ -100,26 +91,6 @@ export default function PortfolioDetailScreen() {
         </View>
         <Text className="text-sm text-slate-600 dark:text-slate-300">{new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
       </Card>
-
-      <View className="mt-8 gap-3">
-        {/* Offer form below */}
-
-        <Card className="mt-4 p-5">
-          <View className="flex-row items-center gap-2 mb-4">
-            <Ionicons name="mail-outline" size={18} color="#D4FF00" />
-            <Text className="font-bold text-slate-900 dark:text-white">Tawarkan pekerjaan</Text>
-          </View>
-          <Input
-            label="Pesan Tawaran"
-            value={offerMessage}
-            onChangeText={setOfferMessage}
-            placeholder="Rincian pekerjaan"
-            multiline
-            numberOfLines={4}
-          />
-          <Button title="Kirim tawaran" className="mt-5 w-full" onPress={handleOffer} />
-        </Card>
-      </View>
     </ScrollView>
   );
 }

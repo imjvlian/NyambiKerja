@@ -6,7 +6,9 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 09.2 bagian teks antarmuka selesai atas permintaan pemilik. Gunakan bahasa Indonesia profesional, singkat dan konsisten. Menu cukup dengan nama tindakan. Hindari deskripsi yang mengulang judul atau tombol. Pertahankan informasi biaya, privasi, simulasi, batasan, status dan konfirmasi penting. Uji HP pekerja mencakup Sampingan, Profil, Lamaran, Dompet dan Boost. Belum ada uji visual ulang sesi perusahaan, admin dan tamu. Lanjut 09.1 audit fungsi, navigasi dan simulasi sesuai ROADMAP.md. Sisa 08.9b tetap terbuka.
+- 09.1 selesai. Baca [AUDIT-09.md](AUDIT-09.md). Audit statis 55 file halaman, hapus tawaran semu dari portofolio pribadi dan tandai penilaian lokal. 156 tes, typecheck, lint dan smoke Android lulus. Uji HP di sesi pekerja, termasuk pratinjau detail sintetis. Sesi tamu, perusahaan dan admin belum diuji ulang secara visual. Lanjut 09.2 bagian tampilan dan navigasi. Prioritaskan pintasan Profil, tombol kembali, keadaan kosong dan tema. Sisa 08.9b tetap terbuka.
+
+- Bagian teks 09.2 sudah dikerjakan. Gunakan bahasa Indonesia profesional, singkat dan konsisten. Menu cukup dengan nama tindakan. Hindari deskripsi yang mengulang judul atau tombol. Pertahankan informasi biaya, privasi, simulasi, batasan, status dan konfirmasi penting.
 
 - 08.10 selesai. Uji SQL lintas akun sintetis dan pratinjau tampilan peran terpisah lulus. Pembayaran Boost tetap simulasi.
 

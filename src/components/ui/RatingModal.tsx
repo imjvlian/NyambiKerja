@@ -50,7 +50,7 @@ export function RatingModal({ visible, title, subtitle, onClose, onSubmit }: Pro
           <View className="mt-5 flex-row gap-3">
             <Button title="Batal" variant="outline" className="flex-1" onPress={close} />
             <Button
-              title="Kirim penilaian"
+              title="Simpan lokal"
               className="flex-1"
               disabled={stars === 0}
               onPress={() => {
