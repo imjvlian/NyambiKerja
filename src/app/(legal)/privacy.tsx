@@ -26,6 +26,10 @@ const sections = [
     text: 'Draf pesan, surat lamaran, lowongan tersimpan, dan penilaian lokal dapat tetap ada setelah Anda keluar. Aplikasi membuat salinan sementara saat membuka PDF. Jika memakai perangkat bersama, keluar dari akun setelah selesai.',
   },
   {
+    heading: 'Iklan uji dan poin',
+    text: 'Saat Anda memilih iklan uji atau membuka privasi iklan, Google Mobile Ads dapat memproses informasi perangkat, jaringan, dan interaksi iklan. Kami meminta iklan nonpersonal. Pilihan privasi tersedia di bagian Tema CV. Poin serta kredit simulasi disimpan per akun di perangkat dan dapat hilang jika data aplikasi dihapus.',
+  },
+  {
     heading: 'Dompet simulasi',
     text: 'Midtrans Sandbox menerima nomor pesanan dan nominal isi saldo. Supabase menyimpan riwayat transaksi. Admin dapat melihat nominal dan tujuan tersamarkan saat meninjau penarikan. Gunakan data uji.',
   },

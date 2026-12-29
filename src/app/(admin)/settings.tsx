@@ -15,8 +15,6 @@ export default function AdminSettingsScreen() {
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
   const [feePercent, setFeePercent] = useState('5');
-  const [workerShare, setWorkerShare] = useState('60');
-  const [dailyAdCap, setDailyAdCap] = useState('30');
   const [minWithdrawal, setMinWithdrawal] = useState('10000');
   const [boostPrices, setBoostPrices] = useState<Record<string, string>>(() =>
     Object.fromEntries(BOOST_PACKAGES.map((p) => [p.id, String(p.price)])),
@@ -69,11 +67,7 @@ export default function AdminSettingsScreen() {
         </View>
 
         <Card className="mt-5 gap-4">
-          <Text className="font-bold text-slate-900 dark:text-white">Imbalan iklan</Text>
-          <View className="gap-1.5">
-            <Input label="Persentase untuk pekerja (%)" value={workerShare} onChangeText={setWorkerShare} placeholder="60" keyboardType="numeric" />
-          </View>
-          <Input label="Batas tayangan per hari" value={dailyAdCap} onChangeText={setDailyAdCap} placeholder="30" keyboardType="numeric" />
+          <Text className="font-bold text-slate-900 dark:text-white">Penarikan simulasi</Text>
           <Input label="Minimum penarikan (Rp)" value={minWithdrawal} onChangeText={setMinWithdrawal} placeholder="10000" keyboardType="numeric" />
         </Card>
 

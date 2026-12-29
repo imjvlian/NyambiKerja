@@ -20,6 +20,10 @@ export const sections = [
     text: 'Dompet, imbalan, dan penarikan masih berupa simulasi. Isi saldo menggunakan Midtrans Sandbox. Gunakan data uji. Saldo ditahan selama peninjauan penarikan dan dikembalikan jika ditolak. Persetujuan tidak menghasilkan transfer uang.',
   },
   {
+    heading: 'Poin promosi',
+    text: 'Iklan uji bersifat opsional. Tonton sampai selesai untuk memperoleh poin sesuai jumlah yang ditampilkan. Poin dapat ditukar menjadi kredit tema CV pada akun dan perangkat yang sama. Poin dan kredit tidak dapat ditransfer, dijual, atau dicairkan. Tema Klasik tetap gratis.',
+  },
+  {
     heading: 'Promosi Boost',
     text: 'Boost menggunakan saldo simulasi untuk mempromosikan lowongan atau layanan freelancer. Periksa biaya dan durasi sebelum mengaktifkan paket. Promosi tidak menjamin jumlah pelamar, pesanan, atau hasil rekrutmen.',
   },

@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { compileFunction } from 'node:vm';
+import ts from 'typescript';
+import { applyPromo, promoState } from '../src/utils/promo.ts';
+
+test('Poin demo menjadi kredit CV tanpa mengubah dompet atau membuat kredit negatif', () => {
+  const initial = promoState(null);
+  assert.equal(applyPromo(initial, 'redeem'), initial);
+  const earned = applyPromo(initial, 'earn');
+  assert.equal(earned.points, 10);
+  const redeemed = applyPromo(earned, 'redeem');
+  assert.deepEqual(redeemed, { day: initial.day, views: 1, points: 0, credits: 1 });
+  const spent = applyPromo(redeemed, 'export');
+  assert.equal(spent.credits, 0);
+  assert.equal(applyPromo(spent, 'export'), spent);
+  assert.throws(() => promoState(JSON.stringify({ ...spent, credits: -1 })));
+});
+
+test('Batas lima iklan direset tengah malam WIB. Poin dan kredit tetap tersimpan.', () => {
+  const before = Date.parse('2026-12-29T16:59:59Z');
+  let state = promoState(null, before);
+  for (let i = 0; i < 8; i++) state = applyPromo(state, 'earn');
+  assert.equal(state.views, 5);
+  assert.equal(state.points, 50);
+  const saved = JSON.stringify(applyPromo(state, 'redeem'));
+  assert.deepEqual(promoState(saved, before + 1000), { day: '2026-12-30', points: 40, credits: 1, views: 0 });
+});
+
+const js = ts.transpileModule(readFileSync('src/lib/demoAds.ts', 'utf8'), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+}).outputText;
+
+function simulate(events, { native = true, env = 'development', consent = true } = {}) {
+  const handlers = new Map();
+  const ad = {
+    addAdEventListener(event, callback) {
+      handlers.set(event, callback);
+      return () => handlers.delete(event);
+    },
+    load() { handlers.get('loaded')(); },
+    async show() { for (const event of events) handlers.get(event)?.(); },
+  };
+  const exports = {};
+  function require(name) {
+    if (name === 'react-native') return { Platform: { OS: 'android' }, TurboModuleRegistry: { get: () => native } };
+    assert.ok(native && env === 'development');
+    assert.equal(name, 'react-native-google-mobile-ads');
+    return {
+      __esModule: true, default: () => ({ initialize: async () => {} }),
+      AdsConsent: { gatherConsent: async () => ({ canRequestAds: consent }) },
+      TestIds: { REWARDED: 'demo-only' },
+      AdEventType: { CLOSED: 'closed', ERROR: 'error' },
+      RewardedAdEventType: { LOADED: 'loaded', EARNED_REWARD: 'earned' },
+      RewardedAd: { createForAdRequest(id, options) {
+        assert.equal(id, 'demo-only');
+        assert.equal(options.requestNonPersonalizedAdsOnly, true);
+        return ad;
+      } },
+    };
+  }
+  compileFunction(js, ['require', 'exports', 'process'])(require, exports, { env: { EXPO_PUBLIC_APP_ENV: env } });
+  return { ...exports, handlers };
+}
+
+test('Hanya event reward memberi hasil, penutupan dini dan kegagalan tidak', async () => {
+  const complete = simulate(['earned', 'earned', 'closed']);
+  const first = complete.showDemoAd(() => true);
+  assert.equal(await complete.showDemoAd(() => true), false);
+  assert.equal(await first, true);
+  assert.equal(complete.handlers.size, 0);
+  assert.equal(await simulate(['closed']).showDemoAd(() => true), false);
+  await assert.rejects(simulate(['error']).showDemoAd(() => true));
+  await assert.rejects(simulate([], { consent: false }).showDemoAd(() => true));
+});
+
+test('Expo Go, produksi dan sesi yang berubah tidak menayangkan iklan', async () => {
+  for (const options of [{ native: false }, { env: 'production' }]) {
+    assert.equal(await simulate([], options).showDemoAd(() => true), false);
+  }
+  assert.equal(await simulate([]).showDemoAd(() => false), false);
+});

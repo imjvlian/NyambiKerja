@@ -7,7 +7,7 @@ function escapeHtml(value: string) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-export function resumeHtml(profile: Profile, contact: string[], summary: string) {
+export function resumeHtml(profile: Profile, contact: string[], summary: string, navy = false) {
   const text = (value?: string) => value?.trim() ? '<p>' + escapeHtml(value.trim()) + '</p>' : '';
   const sections = profile.sections.map(section =>
     '<section><h2>' + escapeHtml(section.title) + '</h2>' +
@@ -28,6 +28,13 @@ export function resumeHtml(profile: Profile, contact: string[], summary: string)
     article { break-inside: avoid; margin: 0 0 10px; }
     p { margin: 4px 0; white-space: pre-wrap; }
     small { color: #53657b; font-size: 10pt; }
+    ${navy ? `
+    header { border: none; border-left: 6px solid #152b50; padding: 4px 0 4px 18px; }
+    h1 { color: #152b50; font-family: Georgia, serif; font-size: 29pt; }
+    h2 { color: #152b50; border-bottom: 2px solid #152b50; letter-spacing: 2px; }
+    h3 { color: #173c65; }
+    article { border-left: 1px solid #a0b8ce; padding-left: 12px; margin-bottom: 14px; }
+    ` : ''}
   </style></head><body>
     <header><h1>${escapeHtml(profile.name)}</h1>${text(profile.headline)}${text(contact.filter(Boolean).join('  |  '))}</header>
     ${summary.trim() ? '<h2>Profil</h2>' + text(summary) : ''}

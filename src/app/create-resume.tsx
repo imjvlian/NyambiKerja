@@ -14,6 +14,8 @@ import { saveResume } from '@/store/saveResume';
 import { professionalProfile } from '@/utils/professionalProfile';
 import { resumeHtml } from '@/utils/resumeHtml';
 import { resumeSize } from '@/utils/resume';
+import { usePromo } from '@/hooks/usePromo';
+import { CvPromo } from '@/components/CvPromo';
 
 function discard(file?: File) {
   try {
@@ -28,6 +30,10 @@ export default function CreateResume() {
   const [summary, setSummary] = useState('');
   const [contact, setContact] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const promo = usePromo();
+  const [navy, setNavy] = useState(false);
+  const premium = navy && !!promo.state?.credits;
+  const generating = useRef(false);
   const [pdf, setPdf] = useState<{ file: File; pages: number }>();
   const mounted = useRef(false);
   useEffect(() => {
@@ -42,11 +48,13 @@ export default function CreateResume() {
   const sections = [profile.skills.length ? 'Keahlian' : '', ...profile.sections.map(s => s.title)].filter(Boolean);
 
   const generate = async () => {
+    if (generating.current || promo.working) return;
+    generating.current = true;
     Keyboard.dismiss();
     setBusy(true);
     let file: File | undefined;
     try {
-      const html = resumeHtml(profile, contact, summary);
+      const html = resumeHtml(profile, contact, summary, premium);
       // Expo Go on Android can return a print URI outside the project's readable cache.
       const result = await printToFileAsync({ html, width: 595, height: 842, base64: true });
       const printed = new File(result.uri);
@@ -61,11 +69,21 @@ export default function CreateResume() {
       }
       if (!mounted.current) return discard(file);
       if (!file.size) throw new Error('Empty PDF');
+      if (premium) {
+        if (!await promo.run('export')) {
+          discard(file);
+          Alert.alert('Kredit CV tidak tersedia', 'Coba lagi atau pilih tema Klasik.');
+          return;
+        }
+        setNavy(false);
+      }
+      if (!mounted.current || useAppStore.getState().user?.authId !== user.authId) return discard(file);
       setPdf({ file, pages: result.numberOfPages });
     } catch {
       discard(file);
       Alert.alert('PDF gagal dibuat', 'Periksa ruang penyimpanan dan coba lagi.');
     } finally {
+      generating.current = false;
       setBusy(false);
     }
   };
@@ -146,7 +164,9 @@ export default function CreateResume() {
               ))}
               <Text className="text-xs text-slate-600 dark:text-slate-300">Hanya kontak yang dipilih akan masuk ke PDF.</Text>
             </Card>
-            <Button title={busy ? 'Membuat PDF…' : 'Buat PDF'} disabled={busy || (!sections.length && !summary.trim())} onPress={generate} />
+            <CvPromo promo={promo} premium={premium} choose={setNavy} busy={busy} />
+            <Button title={busy ? 'Membuat PDF…' : premium ? 'Buat PDF Navy · 1 kredit' : 'Buat PDF'}
+              disabled={busy || promo.working || (!sections.length && !summary.trim())} onPress={generate} />
           </>
         )}
       </ScrollView>

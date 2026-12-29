@@ -177,6 +177,8 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
   - [x] Wajibkan persetujuan di akhir Syarat & Ketentuan pada formulir Masuk dan Daftar. Uji persetujuan dan pembatalan secara sintetis.
   - [x] Batasi tes notifikasi, diagnostik sinkronisasi dan simulasi peran ke admin. Pertahankan penanda transaksi simulasi.
   - [x] Pertahankan imbalan tugas fleksibel sesuai nominal pemberi kerja. Lepas pemutar iklan simulasi berbasis timer dari klien.
-  - [ ] Pilih penyedia yang mengizinkan penukaran poin ke saldo tunai. Konfirmasi kelayakan aplikasi serta kampanye Indonesia. Uji callback server, duplikasi, pembatalan dan penukaran sebelum mengaktifkan fitur.
+  - [x] AdMob demo Android dengan poin dan kredit CV non-tunai, terpisah dari Dompet. Uji simulasi pembatalan, pembatasan harian, penukaran, dan tema PDF Navy.
+  - [ ] Verifikasi di APK preview dengan akun pekerja. Periksa persetujuan Google, tutup iklan sebelum selesai, selesaikan iklan, tukar poin dan buat PDF contoh. Cek saldo dompet tetap sama.
+  - [ ] Sebelum iklan produksi, siapkan ID sendiri, konfigurasi privasi, verifikasi reward server dan pencatatan transaksi per akun. Jangan hubungkan poin dengan penarikan.
   - [ ] Verifikasi tampilan persetujuan Masuk dan Daftar pada APK uji serta menu khusus admin.
   - [ ] Verifikasi proyek Supabase produksi terpisah sebelum rilis dan pastikan uji unggahan nyata serta PDF privat di 08.9b selesai

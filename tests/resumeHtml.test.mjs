@@ -23,3 +23,10 @@ test('isi dari pengguna tidak dijalankan sebagai HTML dalam PDF', () => {
   assert.doesNotMatch(html, /<script|<img|<b>/);
   assert.match(html, /&lt;script&gt;/);
 });
+test('Tema Navy hanya diterapkan pada ekspor pilihan pengguna', () => {
+  const standard = resumeHtml(profile, [], '');
+  const navy = resumeHtml(profile, [], '', true);
+  assert.doesNotMatch(standard, /#152b50/);
+  assert.match(navy, /#152b50/);
+  assert.equal(standard.split('</style>')[1], navy.split('</style>')[1]);
+});
