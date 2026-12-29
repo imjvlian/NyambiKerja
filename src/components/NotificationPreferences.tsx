@@ -91,7 +91,7 @@ export function NotificationPreferences() {
                 if (category === 'jobs' && user?.role !== 'job_seeker') return null;
                 const adminOnly = category === 'moderation' || category === 'withdrawals';
                 if (category !== 'other' && adminOnly !== (user?.role === 'admin')) return null;
-                if (category === 'other' && !__DEV__) return null;
+                if (category === 'other' && user?.role !== 'admin') return null;
                 return (
                   <View key={category} className="min-h-11 flex-row items-center justify-between gap-3">
                     <Text className="flex-1 text-slate-700 dark:text-slate-200">{categoryLabels[category]}</Text>
@@ -102,7 +102,7 @@ export function NotificationPreferences() {
               })}
             </View>
           )}
-          {__DEV__ && preferences.instant && preferences.other && (permission === 'allowed' || permission === 'quiet') && (
+          {user?.role === 'admin' && preferences.instant && preferences.other && (permission === 'allowed' || permission === 'quiet') && (
             <Button title="Tes notifikasi lokal" variant="outline" onPress={() => void sendAnnouncementNotification()} />
           )}
         </>

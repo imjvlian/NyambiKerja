@@ -1,4 +1,5 @@
 import { AppIcon } from './AppBrand';
+import { Button } from './ui/Button';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -26,9 +27,10 @@ function SectionNumber({ index }: { index: number }) {
   );
 }
 
-export default function LegalScreen({ document, sections }: {
+export default function LegalScreen({ document, sections, consent }: {
   document: keyof typeof documents;
   sections: LegalSection[];
+  consent?: { close: () => void; accept: () => void };
 }) {
   const router = useRouter();
   const dark = useAppStore((s) => s.theme === 'dark');
@@ -51,7 +53,7 @@ export default function LegalScreen({ document, sections }: {
       <View className="w-full max-w-2xl flex-1 self-center">
         <View className="flex-row items-center justify-between px-5 py-2">
           <Pressable accessibilityRole="button" accessibilityLabel="Kembali"
-            onPress={goBack}
+            onPress={consent?.close ?? goBack}
             className="h-11 w-11 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800">
             <Ionicons name="arrow-back" size={21} color={accent} />
           </Pressable>
@@ -99,6 +101,7 @@ export default function LegalScreen({ document, sections }: {
             </View>
           ))}
 
+          {consent ? <Button title="Saya sudah membaca dan menyetujui" onPress={consent.accept} /> :
           <Pressable accessibilityRole="link" onPress={() => router.replace(other.route)}
             className="mt-1 flex-row items-center gap-3 rounded-2xl bg-slate-100 p-4 active:opacity-70 dark:bg-slate-900">
             <Ionicons name={other.icon} size={26} color={accent} />
@@ -107,7 +110,7 @@ export default function LegalScreen({ document, sections }: {
               <Text className="mt-0.5 text-base font-bold text-slate-900 dark:text-white">{other.title}</Text>
             </View>
             <Ionicons name="arrow-forward" size={20} color={accent} />
-          </Pressable>
+          </Pressable>}
           <Pressable accessibilityRole="button" onPress={() => {
             setSelected(undefined);
             scroll.current?.scrollTo({ y: 0, animated: true });

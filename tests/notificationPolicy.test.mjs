@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { notificationRoute, allowsInstant, categoryFor, defaultPreferences, notificationOwner } from '../src/utils/notificationPolicy.ts';
 
+test('Pengumuman developer hanya membuka pengaturan admin', () => {
+  assert.equal(notificationRoute('admin', 'dev-announcement'), '/(admin)/settings');
+  for (const role of ['job_seeker', 'employer']) assert.equal(notificationRoute(role, 'dev-announcement'), undefined);
+});
+
 test('Preferensi notifikasi dibedakan menurut akun dan peran', () => {
   const user = { role: 'employer', email: ' Demo@Example.org ' };
   assert.equal(notificationOwner(user), 'employer/demo@example.org');

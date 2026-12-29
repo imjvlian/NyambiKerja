@@ -4,6 +4,7 @@ import { Deliveries } from './Deliveries';
 import { Milestones } from './Milestones';
 import { ProjectContract } from './ProjectContract';
 import { useState } from 'react';
+import { useAppStore } from '@/store/useAppStore';
 import { Button } from '@/components/ui/Button';
 import { Negotiation } from './Negotiation';
 import { Text, View } from 'react-native';
@@ -19,7 +20,9 @@ export interface PanelProps {
 
 export function ProjectPanel({ project, side: initial, onChange }: PanelProps) {
   const [simulated, setSide] = useState(initial);
-  const side = project.version === undefined ? simulated : initial;
+  const admin = useAppStore(s => s.user?.role === 'admin');
+  const canSimulate = admin && project.version === undefined;
+  const side = canSimulate ? simulated : initial;
   const props = { project, side, onChange };
   return (
     <View className="gap-3">
@@ -38,7 +41,7 @@ export function ProjectPanel({ project, side: initial, onChange }: PanelProps) {
         <Text className="font-bold text-slate-900 dark:text-white">
           {side === initial ? 'Anda' : 'Simulasi'} · {side === 'worker' ? 'Freelancer' : 'Pemberi kerja'}
         </Text>
-        {project.version === undefined && <Button title={side === initial ? 'Simulasikan pihak lain' : 'Kembali ke peran saya'}
+        {canSimulate && <Button title={side === initial ? 'Simulasikan pihak lain' : 'Kembali ke peran saya'}
           variant="outline" onPress={() => setSide(otherSide(side))} />}
       </View>
       <Negotiation key={side} {...props} />

@@ -12,7 +12,7 @@ import { buyBoost, type BoostEntry } from '@/utils/boost';
 import { ownsGig, tasks } from '@/utils/tasks';
 import { emptyCatalog, ownsJob, publicJobs, type Catalog } from '@/utils/catalog';
 import { requestWithdrawal, resolveWithdrawal } from '@/utils/withdrawals';
-import { emptyWallet, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
+import { emptyWallet, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
 import { deviceCache, guestTheme, type DeviceCache, type Draft, type Reminder } from '@/utils/deviceCache';
 import { bindNotificationAccount } from '@/store/notificationSettings';
 import type { Thread } from '@/utils/chats';
@@ -100,7 +100,6 @@ interface AppState extends WalletSession {
   claimGig: (gigId: string) => Promise<boolean>;
   submitGigProof: (gigId: string, proofUrl: string) => Promise<boolean>;
   completeGig: (worker: string, gigId: string, approved: boolean) => Promise<boolean>;
-  watchAd: (adId: string, points: number, title: string) => Promise<boolean>;
   reviewWithdrawal: (id: string, approve: boolean, reason?: string) => Promise<boolean>;
   withdrawBalance: (amount: number, targetAccount: string, description: string, token?: string) => Promise<boolean>;
 }
@@ -392,15 +391,6 @@ export const useAppStore = create<AppState>()(
           { type: approved ? 'gig_approved' : 'gig_rejected', gigId },
         );
         return true;
-      },
-
-      watchAd: async (adId, points, title) => {
-        const state = get();
-        if (state.user?.role !== 'job_seeker') return false;
-        if (state.user.authId) return changeWallet({ kind: 'ad', ad: adId });
-        const updates = rewardAd(state, adId, points, title);
-        if (updates) set(updates);
-        return !!updates;
       },
 
       withdrawBalance: async (amount, targetAccount, _description, token) => {

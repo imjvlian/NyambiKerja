@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { useSyncMonitor } from '@/store/useSyncMonitor';
+import { useAppStore } from '@/store/useAppStore';
 import { syncLabels } from '@/utils/refreshQueue';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
@@ -67,6 +68,7 @@ function SyncStatus() {
 }
 
 export function AboutCard() {
+  const admin = useAppStore(s => s.user?.role === 'admin');
   const version = Constants.expoConfig?.version;
   return (
     <Card>
@@ -78,7 +80,7 @@ export function AboutCard() {
         </View>
       </View>
       <LegalLinks />
-      <SyncStatus />
+      {admin && <SyncStatus />}
     </Card>
   );
 }

@@ -174,4 +174,9 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
   - [x] HP pekerja dan pemberi kerja untuk tautan dengan ID tidak tersedia. Uji tema terang dan gelap serta sinkronisasi pekerja
   - [ ] Sebelum rilis, verifikasi alur dengan data aktif di lingkungan uji terpisah, pemulihan render dan reload penuh
 - [ ] 09.10 Build beta Android dan persiapan distribusi
+  - [x] Wajibkan persetujuan di akhir Syarat & Ketentuan pada formulir Masuk dan Daftar. Uji persetujuan dan pembatalan secara sintetis.
+  - [x] Batasi tes notifikasi, diagnostik sinkronisasi dan simulasi peran ke admin. Pertahankan penanda transaksi simulasi.
+  - [x] Pertahankan imbalan tugas fleksibel sesuai nominal pemberi kerja. Lepas pemutar iklan simulasi berbasis timer dari klien.
+  - [ ] Pilih penyedia yang mengizinkan penukaran poin ke saldo tunai. Konfirmasi kelayakan aplikasi serta kampanye Indonesia. Uji callback server, duplikasi, pembatalan dan penukaran sebelum mengaktifkan fitur.
+  - [ ] Verifikasi tampilan persetujuan Masuk dan Daftar pada APK uji serta menu khusus admin.
   - [ ] Verifikasi proyek Supabase produksi terpisah sebelum rilis dan pastikan uji unggahan nyata serta PDF privat di 08.9b selesai

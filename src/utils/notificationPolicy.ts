@@ -73,6 +73,5 @@ export function notificationRoute(role: AppUser['role'], type: unknown): Href | 
     case 'wallet_updated':
     case 'wallet_withdraw': return employer ? '/(employer)/wallet' : '/(jobseeker)/wallet';
     case 'portfolio_added': return employer ? undefined : '/(jobseeker)/portfolio';
-    case 'dev-announcement': return employer ? '/(employer)/settings' : '/(jobseeker)/settings';
   }
 }

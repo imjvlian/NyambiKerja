@@ -108,13 +108,6 @@ export interface GigClaim {
   proofId?: string;
 }
 
-export interface AdTask {
-  id: string;
-  title: string;
-  format: 'Video' | 'Banner' | 'Layar penuh';
-  points: number;
-}
-
 export type ApplicationStatus = 'submitted' | 'viewed' | 'interview' | 'accepted' | 'rejected';
 
 export interface WalletTransaction {

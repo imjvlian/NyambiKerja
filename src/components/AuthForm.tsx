@@ -1,5 +1,5 @@
 import { AppBrand } from './AppBrand';
-import { LegalLinks } from './LegalLinks';
+import { TermsConsent } from './TermsConsent';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -29,6 +29,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [waiting, setWaiting] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState('');
   const locked = useRef(false);
   const recovery = useRef<ReturnType<typeof createAuthClient> | null>(null);
@@ -65,6 +66,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
   }
 
   async function submit(resend = false) {
+    if (!reset && !accepted) return;
     if (locked.current) return;
     Keyboard.dismiss();
     const problem = verified ? newPasswordError(password, confirmation)
@@ -200,9 +202,9 @@ export function AuthForm({ page }: { page: AuthPage }) {
                     onChangeText={value => { setConfirmation(value); setError(''); }} />
                 )}
               </View>
-              {register && !isCode && <LegalLinks compact disabled={busy} />}
+              {!reset && !isCode && <TermsConsent accepted={accepted} disabled={busy} onChange={setAccepted} />}
               {!!error && <Text accessibilityRole="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">{error}</Text>}
-              <Button title={busy ? 'Memproses…' : action} disabled={busy} onPress={() => void submit()} />
+              <Button title={busy ? 'Memproses…' : action} disabled={busy || (!reset && !accepted)} onPress={() => void submit()} />
               {!verified && (isCode || unconfirmed) && (
                 <Button variant="outline" title={waiting ? 'Kirim ulang dalam ' + waiting + ' dtk' : 'Kirim ulang kode'}
                   disabled={busy || waiting > 0} onPress={() => void submit(true)} />

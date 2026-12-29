@@ -100,7 +100,7 @@ function Navigation() {
   useEffect(() => {
     const handleUrl = (rawUrl: string | null | undefined) => {
       try {
-        if (!__DEV__ || !rawUrl) return;
+        if (!__DEV__ || !rawUrl || useAppStore.getState().user?.role !== 'admin') return;
         if (!rawUrl.includes('dev-notice') && !rawUrl.includes('pengumuman')) return;
         let message: string | undefined;
         const queryIndex = rawUrl.indexOf('?');
