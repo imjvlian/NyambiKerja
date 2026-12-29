@@ -6,7 +6,7 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 08.10.7 selesai. Supabase menentukan giliran dan waktu pembaruan berdasarkan rotasi atau berakhirnya promosi terdekat. Layar pekerja memeriksa ulang masa aktif otomatis. 152 tes, SQL dan smoke Android lulus. Lanjut 08.10.8 integrasi admin. Migrasi hingga 20261229033000 sudah di dev.
+- 08.10.8 selesai. Panel Boost Freelancer tersedia dari beranda admin. Harga dan ketersediaan hanya memengaruhi pembelian baru. SQL admin, pratinjau sintetis di HP dan 152 tes lulus. Lanjut uji lintas akun 08.10.9.
 
 - Pemilik hanya memiliki satu HP. Sesi pekerja dipulihkan setelah Expo Go dibuka ulang. Saldo, riwayat dan daftar pesanan tertunda konsisten. Uji dua perangkat ditunda sampai tersedia, bukan syarat memulai 08.10. Jangan mengganti sesi akun tanpa izin. Uji media, OTP dan pemulihan sandi masih terbuka.
 

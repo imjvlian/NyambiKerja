@@ -151,6 +151,7 @@ function Navigation() {
 
         <Stack.Protected guard={isAdmin} redirectTo="index">
           <Stack.Screen name="(admin)" />
+          <Stack.Screen name="admin-boost" />
         </Stack.Protected>
         <Stack.Protected guard={isEmployer || isJobSeeker} redirectTo="index">
           <Stack.Screen name="projects" />

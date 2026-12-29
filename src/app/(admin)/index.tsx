@@ -12,7 +12,7 @@ const STATS: { label: string; value: string; icon: keyof typeof Ionicons.glyphMa
   { label: 'Total Pengguna', value: '', icon: 'people-outline' },
   { label: 'Lowongan Aktif', value: '', icon: 'briefcase-outline' },
   { label: 'Penarikan Menunggu', value: '', icon: 'cash-outline' },
-  { label: 'Pendapatan Boost', value: '', icon: 'rocket-outline' },
+  { label: 'Total Boost simulasi', value: '', icon: 'rocket-outline' },
 ];
 
 function MenuCard({
@@ -81,6 +81,7 @@ export default function AdminHome() {
       <View className="gap-3">
         <MenuCard icon="shield-checkmark-outline" title="Moderasi Konten" hint="Tinjau laporan serta blokir lowongan atau tugas" onPress={() => router.push('/(admin)/moderation')} />
         <MenuCard icon="cash-outline" title="Persetujuan Penarikan" hint="Setujui atau tolak pengajuan penarikan saldo" onPress={() => router.push('/(admin)/withdrawals')} />
+        <MenuCard icon="rocket-outline" title="Boost Freelancer" hint="Atur harga dan pantau penjualan paket" onPress={() => router.push('/admin-boost')} />
         <MenuCard icon="settings-outline" title="Pengaturan Aplikasi" hint="Simulasi pengaturan lokal" onPress={() => router.push('/(admin)/settings')} />
       </View>
 
