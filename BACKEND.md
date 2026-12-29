@@ -105,6 +105,12 @@ Uji dengan akun khusus melalui Dompet → Isi saldo → Tinjau transaksi → Pil
 
 Migrasi 20261229002500 membatasi tinjauan laporan dan pemblokiran ke peran admin pada public.profiles. Membuka blokir tetap memerlukan pemilik menerbitkan ulang konten. Tidak ada promosi admin otomatis. Pengaturan tarif dan pengumuman masih pratinjau lokal. Gunakan supabase/tests/sim_wallet.sql dan moderation.sql di dev untuk memeriksa otorisasi dan rollback.
 
+## Pembayaran Boost Freelancer 08.10.3
+
+Migrasi `20261229023000` menambahkan `buy_freelancer_boost` dan `current_freelancer_boost`. Server mengunci profil pekerja, memeriksa verifikasi email, kelengkapan minimal 80%, portofolio, paket, harga, durasi dan saldo. Debit simulasi di `sim_entries` dan bukti di `freelancer_boosts` disimpan dalam satu transaksi. Tidak ada tagihan Midtrans.
+
+Permintaan ulang dengan kunci dan paket yang sama mengembalikan bukti sebelumnya. Satu pekerja hanya dapat memiliki satu Boost aktif. Setelah koneksi terputus, periksa status sebelum membeli lagi. Skrip `supabase/tests/freelancer_boost_purchase.sql` memakai akun sintetis dan membatalkan perubahan dengan rollback.
+
 ## Pengujian 08.9
 
 - Brevo mengirim email pendaftaran dengan enam digit menurut pemilik. Permintaan dilakukan tanpa kata sandi. Penerimaan kode belum menyelesaikan verifikasi Supabase. Jangan minta OTP atau kata sandi di chat.

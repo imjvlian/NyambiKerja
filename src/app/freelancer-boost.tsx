@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FreelancerBoostPayment, type BoostReceipt } from '@/components/FreelancerBoostPayment';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
@@ -30,6 +31,8 @@ export default function FreelancerBoost() {
   const accent = useAccentColor();
   const insets = useSafeAreaInsets();
   const [plans, setPlans] = useState<FreelancerPlan[]>();
+  const [active, setActive] = useState<BoostReceipt>();
+  const [busy, setBusy] = useState(false);
   const [selection, select] = useState<string>();
   const user = useAppStore(s => s.user);
   const skills = useAppStore(s => s.skills);
@@ -48,10 +51,17 @@ export default function FreelancerBoost() {
       setFailed(false);
       setPlans(undefined);
       try {
-        const { data, error } = await getSupabase().from('freelancer_boost_plans')
-          .select('id,name,days,price').eq('active', true).order('days').abortSignal(controller.signal);
-        if (error) throw error;
-        if (!controller.signal.aborted) setPlans(data);
+        const client = getSupabase();
+        const [catalog, current] = await Promise.all([
+          client.from('freelancer_boost_plans').select('id,name,days,price').eq('active', true)
+            .order('days').abortSignal(controller.signal),
+          client.rpc('current_freelancer_boost').abortSignal(controller.signal).maybeSingle<BoostReceipt>(),
+        ]);
+        if (catalog.error || current.error) throw Error('Boost belum tersedia');
+        if (!controller.signal.aborted) {
+          setPlans(catalog.data);
+          setActive(current.data ?? undefined);
+        }
       } catch {
         if (!controller.signal.aborted) setFailed(true);
       }
@@ -60,6 +70,25 @@ export default function FreelancerBoost() {
     void refreshWallet();
     return () => controller.abort();
   }, [request]));
+
+  const reload = () => setRequest(new AbortController());
+  if (active && !failed) return (
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-4 px-5 pt-6 pb-10">
+      <ScreenHeading title="Boost Freelancer" />
+      <Card className="gap-4">
+        <Ionicons name="checkmark-circle" size={40} color={accent} />
+        <Text className="text-xl font-black text-slate-900 dark:text-white">{active.plan_name} aktif</Text>
+        <Text className="text-base text-slate-700 dark:text-slate-200">
+          {formatRupiah(active.price)} · Berlaku hingga {new Date(active.expires_at).toLocaleString('id-ID')}
+        </Text>
+        <Text className="text-sm text-slate-600 dark:text-slate-300">
+          Saldo simulasi telah dipotong. Posisi di pencarian belum berubah.
+        </Text>
+        <Button title="Lihat riwayat dompet" onPress={() => router.push('/(jobseeker)/wallet')} />
+        <Button variant="outline" title="Perbarui status" onPress={reload} />
+      </Card>
+    </ScrollView>
+  );
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-3 px-5 pt-6"
@@ -85,7 +114,7 @@ export default function FreelancerBoost() {
       {failed ? (
         <Card className="gap-3">
           <Text className="text-slate-700 dark:text-slate-300">Paket belum dapat dimuat.</Text>
-          <Button title="Coba lagi" onPress={() => setRequest(new AbortController())} />
+          <Button title="Coba lagi" onPress={reload} />
         </Card>
       ) : !plans ? <ActivityIndicator accessibilityLabel="Memuat paket" color={accent} />
         : !plans.length ? <Text className="text-slate-600 dark:text-slate-300">Belum ada paket aktif.</Text>
@@ -93,7 +122,7 @@ export default function FreelancerBoost() {
           const checked = plan.id === selected?.id;
           return (
             <Pressable key={plan.id} accessibilityRole="radio" accessibilityState={{ checked }}
-              onPress={() => select(plan.id)}
+              disabled={busy} onPress={() => select(plan.id)}
               className={`flex-row items-center gap-3 rounded-2xl border px-4 py-3 active:opacity-70 ${checked
                 ? 'border-lime-600 bg-lime-50 dark:border-primary dark:bg-lime-950'
                 : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'}`}>
@@ -125,9 +154,8 @@ export default function FreelancerBoost() {
               </Text>
             </View>
           )}
-          <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300">
-            Simulasi biaya. Pembelian belum dibuka dan saldo tidak dipotong.
-          </Text>
+          <FreelancerBoostPayment key={selected.id} plan={selected} eligible={requirements.eligible} profileReady={requirements.profileReady}
+            balance={balance} busy={busy} setBusy={setBusy} onPaid={setActive} onRefresh={reload} />
         </Card>
       )}
     </ScrollView>

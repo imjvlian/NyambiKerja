@@ -17,3 +17,15 @@ export function boostQuote(plan: FreelancerPlan, balance: number | undefined) {
     remaining: difference !== undefined && difference >= 0 ? difference : undefined,
   };
 }
+
+export function boostPurchaseError(reason?: string) {
+  switch (reason) {
+    case 'Plan changed': return 'Harga atau durasi paket berubah. Periksa lagi sebelum membeli.';
+    case 'Boost active': return 'Kamu masih memiliki boost aktif.';
+    case 'Insufficient balance': return 'Saldo tidak cukup untuk paket ini.';
+    case 'Incomplete profile': return 'Lengkapi profil hingga minimal 80%.';
+    case 'Portfolio required': return 'Tambahkan karya dengan tautan atau berkas yang sudah tersimpan.';
+    case 'Verification required': return 'Verifikasi email akun terlebih dahulu.';
+    default: return 'Pembayaran belum terkonfirmasi. Periksa status sebelum mencoba kembali.';
+  }
+}

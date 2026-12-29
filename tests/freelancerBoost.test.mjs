@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { boostQuote, boostRequirements } from '../src/utils/freelancerBoost.ts';
+import { boostPurchaseError, boostQuote, boostRequirements } from '../src/utils/freelancerBoost.ts';
 
 const work = { title: 'Karya', url: 'https://example.test/karya' };
 test('Boost memerlukan profil minimal 80% dan karya dengan judul serta media', () => {
@@ -20,4 +20,12 @@ test('Gunakan harga utuh dari katalog, bukan angka harian yang dibulatkan', () =
 test('Saldo yang belum sinkron tidak dianggap nol', () => {
   assert.equal(boostQuote(plan, undefined).shortfall, undefined);
   assert.equal(boostQuote(plan, undefined).remaining, undefined);
+});
+
+test('Pesan pembayaran membedakan penolakan dari hasil yang belum diketahui', () => {
+  assert.match(boostPurchaseError('Boost active'), /aktif/);
+  assert.match(boostPurchaseError('Plan changed'), /berubah/);
+  assert.match(boostPurchaseError('Insufficient balance'), /tidak cukup/);
+  assert.match(boostPurchaseError('Portfolio required'), /karya/);
+  assert.match(boostPurchaseError('timeout'), /belum terkonfirmasi/);
 });
