@@ -24,11 +24,13 @@ test('Pengaturan semua peran hanya menawarkan masukan pada preview yang ditandai
     ...modules,
     'expo-constants': { __esModule: true, default: { expoConfig } },
     '@/store/useAppStore': { useAppStore: select => select({ user }) },
-    './BetaFeedback': { BetaFeedback: 'feedback' },
+    './BetaFeedback': { BetaFeedback: 'feedback', alphaLabel: 'Alpha 02' },
   });
   for (user.role of ['job_seeker', 'employer', 'admin']) {
     for (expoConfig.extra.internalBeta of [true, false, undefined, 'false']) {
-      const entry = AboutCard().children.find(child => child?.type === 'feedback');
+      const card = AboutCard();
+      const entry = card.children.find(child => child?.type === 'feedback');
+      assert.equal(card.children[0].children[2]?.children, expoConfig.extra.internalBeta === true ? 'Alpha 02' : undefined);
       assert.equal(entry?.version, expoConfig.extra.internalBeta === true ? '1.0.0' : undefined);
     }
   }
@@ -74,7 +76,7 @@ test('Alpha membuat satu draf email untuk CS tanpa mengirim otomatis', async () 
   const draft = new URL(requests[0]);
   assert.equal(draft.protocol, 'mailto:');
   assert.equal(draft.pathname, 'help@nyambikerja.my.id');
-  assert.equal(draft.searchParams.get('subject'), '[Nyambi Kerja 1.0.0 Alpha] Masukan');
-  assert.equal(draft.searchParams.get('body'), 'Nyambi Kerja 1.0.0 Alpha\nMasukan · Dompet\n\nDompet & saldo? #1\nTanda + tidak muncul.');
+  assert.equal(draft.searchParams.get('subject'), '[Nyambi Kerja 1.0.0 Alpha 02] Masukan');
+  assert.equal(draft.searchParams.get('body'), 'Nyambi Kerja 1.0.0 Alpha 02\nMasukan · Dompet\n\nDompet & saldo? #1\nTanda + tidak muncul.');
   assert.equal(render()[3].value, 'Dompet & saldo? #1\nTanda + tidak muncul.');
 });

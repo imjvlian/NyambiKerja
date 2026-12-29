@@ -10,7 +10,7 @@ import { openURL } from 'expo-linking';
 import { supportEmail } from '@/utils/privacy';
 import { useAccentColor } from '@/hooks/useAccentColor';
 import { AppIcon } from './AppBrand';
-import { BetaFeedback } from './BetaFeedback';
+import { alphaLabel, BetaFeedback } from './BetaFeedback';
 import { Card } from './ui/Card';
 
 const documents = [
@@ -82,7 +82,7 @@ export function AboutCard() {
           <Text className="font-bold text-slate-900 dark:text-white">Tentang Nyambi Kerja</Text>
           {!!version && <Text className="text-sm text-slate-600 dark:text-slate-300">Versi {version}</Text>}
         </View>
-        {preview && <Text className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-slate-950">Alpha</Text>}
+        {preview && <Text className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-slate-950">{alphaLabel}</Text>}
       </View>
       <LegalLinks />
       <Pressable accessibilityRole="link" className="min-h-12 justify-center"

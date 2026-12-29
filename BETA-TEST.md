@@ -4,7 +4,12 @@ Gunakan APK preview yang disetujui koordinator. Catat versi, kode build, versi A
 
 ## Persiapan
 
-Gunakan **Nyambi Kerja 1.0.0 Alpha** dengan package Android `com.devbyjvlian.nyambikerja`. Versi ini dapat memperbarui APK 0.9.9. APK lama berlabel Dev menyimpan sesi dan data lokal terpisah. Periksa penanda Alpha di Pengaturan. Tautan APK hanya untuk tim. Pendaftaran tetap terbuka.
+Gunakan **Nyambi Kerja 1.0.0 Alpha 02** dengan package Android `com.devbyjvlian.nyambikerja`. Pasang sebagai pembaruan tanpa menghapus data. APK lama berlabel Dev menyimpan sesi dan data lokal terpisah. Pastikan Pengaturan dan draf laporan memuat Alpha 02. Tautan APK hanya untuk tim. Pendaftaran tetap terbuka.
+
+### Fokus Alpha 02
+
+- Buka Dompet dan pilih transaksi simulasi. Periksa nomor bukti, cetak atau simpan PDF lalu cocokkan nominal, status, dan waktu WIB. Saat saldo disembunyikan, tombol cetak harus hilang.
+- Transaksi baru mengirim bukti ke email terverifikasi. Gunakan akun uji tim. Cocokkan nomor bukti dari noreply@nyambikerja.my.id dengan Dompet. Pesanan isi saldo yang gagal atau menunggu tidak menghasilkan bukti. Jangan meneruskan email atau PDF ke grup.
 
 - Gunakan akun uji terpisah. P1 dan P2 adalah pekerja, E1 dan E2 pemberi kerja, A admin. Buka P1 dan E1 bersamaan di dua HP tim. Jika hanya ada satu HP, tandai uji simultan sebagai tertunda.
 - Awali judul data dengan kode sesi, misalnya B01. Gunakan contoh gambar dan PDF buatan tim tanpa data pribadi. Jangan unggah identitas atau dokumen asli.

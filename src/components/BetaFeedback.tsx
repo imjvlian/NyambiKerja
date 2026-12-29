@@ -10,6 +10,8 @@ import { Input } from './ui/Input';
 
 type Props = { version?: string };
 
+export const alphaLabel = 'Alpha 02';
+
 export function BetaFeedback({ version }: Props) {
   const [open, setOpen] = useState(false);
   const accent = useAccentColor();
@@ -36,7 +38,7 @@ function FeedbackForm({ version, close }: Props & { close: () => void }) {
   const sharing = useRef(false);
   const insets = useSafeAreaInsets();
   const valid = !!screen.trim() && !!details.trim();
-  const title = ['Nyambi Kerja', version, 'Alpha'].filter(Boolean).join(' ');
+  const title = ['Nyambi Kerja', version, alphaLabel].filter(Boolean).join(' ');
 
   async function share() {
     if (!valid || sharing.current) return;

@@ -6,6 +6,8 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
+- Target 1.0.0 Alpha 02 untuk tes privat. Profil preview dengan kenaikan kode otomatis, label dan draf laporan Alpha 02, panduan di BETA-TEST.md. Kode Android terakhir 1. Pertahankan pengaturan lokal buildType APK. Jangan distribusikan ke tim tanpa izin.
+
 - Bukti transaksi Alpha aktif di nyambi-kerja-dev. Migrasi 20261230010000 dan 20261230010100 terpasang setelah uji rollback. Pengirim Brevo terverifikasi noreply@nyambikerja.my.id, balasan ke help@nyambikerja.my.id. Satu email sintetis Rp10.000 berstatus delivered tanpa transaksi. Jangan ulangi tanpa izin. Cron nyambi-wallet-receipts memproses satu bukti tiap 10 detik. Periksa jumlah per state di nyambi_private.wallet_receipts. accepted berarti diterima API, unknown perlu pemeriksaan di Brevo sebelum tindakan manual. Untuk menjeda, set enabled=false di nyambi_private.receipt_settings. Transaksi selama nonaktif dilewati, antrean lama dilanjutkan saat aktif kembali. Simpan brevo_api_key hanya di Vault.
 - 244 tes, lint, typecheck, ekspor Android, pratinjau HTML dan SQL sintetis lulus. Smoke gagal karena Metro tidak aktif. PDF di Dompet dan revisi legal baru tersedia di kode. Uji tombol cetak di HP pada build berikutnya dan terbitkan ulang halaman privasi setelah izin. Jangan sertakan perubahan lokal eas.json.
 
