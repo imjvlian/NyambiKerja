@@ -152,7 +152,12 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
   - [x] Periksa ulang saldo serta akun saat konfirmasi dan cegah pengiriman ganda
   - [x] Pisahkan pengembalian dana dari pemasukan dan tangani antrean penarikan yang gagal dimuat
   - [x] Periksa sisa saldo simulasi untuk Boost lowongan dan freelancer
-- [ ] 09.6 Notifikasi dan preferensi
+- [x] 09.6 Notifikasi lokal dan preferensi
+  - [x] Perbarui notifikasi lokal setelah sinkronisasi tanpa mengulang riwayat awal
+  - [x] Pisahkan Dompet dan Tugas serta tambahkan pilihan laporan dan penarikan untuk admin
+  - [x] Batasi tujuan sesuai akun dan peran, batalkan pengingat wawancara saat keluar
+  - [ ] Verifikasi pemberitahuan dan ketukan di perangkat berizin untuk ketiga peran
+  - [ ] Siapkan dan uji push jarak jauh saat aplikasi tertutup dengan build native
 - [ ] 09.7 Keamanan, privasi dan dokumen legal
 - [ ] 09.8 Performa, stabilitas dan pemantauan
 - [ ] 09.9 Uji alur lengkap, lintas akun dan regresi

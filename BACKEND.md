@@ -4,6 +4,14 @@
 
 Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Tamu memakai penyimpanan baru yang mengabaikan sesi demo lama. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan rekrutmen memakai Supabase. Transaksi akun terhubung memakai saldo simulasi di Supabase. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
+## Notifikasi 09.6
+
+Preferensi tersimpan per akun, peran, lingkungan dan perangkat. Pemuatan pertama setiap kategori menjadi acuan. Saat aplikasi aktif, perubahan dari sinkronisasi menghasilkan paling banyak satu pemberitahuan per kategori setiap kali daftar diperbarui. Riwayat di aplikasi tidak mengikuti sakelar instan. Pengingat wawancara dijadwalkan terpisah dan dibatalkan saat keluar. Notifikasi lama tanpa penanda penerima tidak membuka halaman.
+
+Admin menerima pembaruan pengajuan penarikan dan laporan baru. Pekerja dan perusahaan menerima pembaruan pesan, lamaran, proyek, tugas dan dompet. Pencarian tersimpan khusus pekerja memakai alur tersendiri.
+
+Push jarak jauh saat aplikasi tertutup belum terhubung. Sebelum rilis, siapkan kredensial platform melalui EAS, registrasi dan pencabutan perangkat per akun serta pengirim server yang mematuhi preferensi. Uji dengan build native dan akun uji. Jangan menyimpan token perangkat di Git.
+
 ## Pembayaran dan monetisasi 09.5
 
 Isi saldo tetap menggunakan Midtrans Sandbox di dalam aplikasi. Buka riwayat lalu cari nomor pesanan dengan awalan NK- atau enam karakter terakhir. Mutasi pengembalian penarikan yang ditolak tetap muncul di Semua dan tidak menambah Total masuk. Pengajuan menunggu mengurangi saldo tersedia. Penarikan dan pembelian Boost memakai saldo simulasi.

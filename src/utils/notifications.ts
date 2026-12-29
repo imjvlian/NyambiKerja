@@ -1,5 +1,5 @@
-import { allowsInstantNotification } from '@/store/notificationSettings';
-import Constants from 'expo-constants';
+import { activeRecipient, allowsInstantNotification } from '@/store/notificationSettings';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
@@ -11,12 +11,17 @@ export function quietPermission(result: Notifications.NotificationPermissionsSta
 }
 
 export async function scheduleInterview(at: number) {
+  const recipient = activeRecipient();
+  if (!recipient || at <= Date.now()) return undefined;
   await ensureAndroidChannel();
-  const permission = await Notifications.getPermissionsAsync();
-  if (!permission.granted && !quietPermission(permission) && !(await Notifications.requestPermissionsAsync()).granted) return undefined;
-  if (at <= Date.now()) return undefined;
+  let permission = await Notifications.getPermissionsAsync();
+  if (!permission.granted && !quietPermission(permission) && permission.canAskAgain) {
+    permission = await Notifications.requestPermissionsAsync();
+  }
+  if (!permission.granted && !quietPermission(permission)) return undefined;
+  if (at <= Date.now() || recipient !== activeRecipient()) return undefined;
   return Notifications.scheduleNotificationAsync({
-    content: { data: { type: 'interview_reminder' }, title: 'Jadwal wawancara', body: 'Wawancara dimulai 30 menit lagi. Periksa rincian di Lamaran saya.', sound: true },
+    content: { data: { type: 'interview_reminder', recipient }, title: 'Jadwal wawancara', body: 'Wawancara dimulai 30 menit lagi. Periksa Lamaran.', sound: !quietPermission(permission) },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at), channelId: DEFAULT_NOTIFICATION_CHANNEL_ID },
   });
 }
@@ -41,12 +46,13 @@ async function ensureAndroidChannel(): Promise<void> {
 export async function configureNotifications(): Promise<void> {
   try {
     Notifications.setNotificationHandler({
-      handleNotification: async () => ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: true,
-        shouldSetBadge: true,
-      }),
+      handleNotification: async notification => {
+        const { recipient, type } = notification.request.content.data ?? {};
+        const show = !!recipient && recipient === activeRecipient()
+          && (type === 'interview_reminder' || allowsInstantNotification(type));
+        return { shouldShowBanner: show, shouldShowList: show,
+          shouldPlaySound: show && !!notification.request.content.sound, shouldSetBadge: false };
+      },
     });
     await ensureAndroidChannel();
   } catch {
@@ -60,7 +66,8 @@ export async function configureNotifications(): Promise<void> {
  */
 export async function registerForPushNotificationsAsync(): Promise<string | null> {
   try {
-    if (Platform.OS !== 'android' && Platform.OS !== 'ios') return null;
+    if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+        (Platform.OS !== 'android' && Platform.OS !== 'ios')) return null;
 
     // Channel harus dibuat sebelum prompt izin Android 13+.
     await ensureAndroidChannel();
@@ -69,9 +76,8 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
 
     const projectId =
       Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
-    const token = projectId
-      ? await Notifications.getExpoPushTokenAsync({ projectId })
-      : await Notifications.getExpoPushTokenAsync();
+    if (!projectId) return null;
+    const token = await Notifications.getExpoPushTokenAsync({ projectId });
     return token.data ?? null;
   } catch {
     return null;
@@ -89,11 +95,13 @@ export async function sendLocalNotification(
   data?: Record<string, unknown>,
 ): Promise<void> {
   try {
-    if (!allowsInstantNotification(data?.type)) return;
+    const recipient = activeRecipient();
+    if (!recipient || !allowsInstantNotification(data?.type)) return;
     const permission = await Notifications.getPermissionsAsync();
     if (!permission.granted && !quietPermission(permission)) return;
+    if (activeRecipient() !== recipient || !allowsInstantNotification(data?.type)) return;
     await Notifications.scheduleNotificationAsync({
-      content: { title, body, sound: true, priority: 'high', data: data ?? {} },
+      content: { title, body, sound: !quietPermission(permission), priority: 'high', data: { ...data, recipient } },
       trigger: { channelId: DEFAULT_NOTIFICATION_CHANNEL_ID },
     });
   } catch {

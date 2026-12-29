@@ -1,6 +1,7 @@
 import '../../global.css';
 import * as SplashScreen from 'expo-splash-screen';
 import { AppIcon, LaunchScreen } from '@/components/AppBrand';
+import { AdminNoticeDelivery, NoticeDelivery } from '@/components/NoticeDelivery';
 import { useEffect, useRef, useState } from 'react';
 import { useNotificationRoute } from '@/hooks/useNotificationRoute';
 import { useCatalogClock } from '@/hooks/useEmployer';
@@ -131,6 +132,10 @@ function Navigation() {
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-950">
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      {user?.authId && isAdmin && <AdminNoticeDelivery key={user.authId} account={user.authId} />}
+      {user?.authId && (isEmployer || isJobSeeker) && (
+        <NoticeDelivery key={user.authId + user.role} account={user.authId} />
+      )}
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={isGuest} redirectTo={home}>
           <Stack.Screen name="index" />

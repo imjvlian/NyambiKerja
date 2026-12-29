@@ -17,8 +17,8 @@ import { quietPermission, sendAnnouncementNotification } from '@/utils/notificat
 type Permission = 'loading' | 'allowed' | 'quiet' | 'ask' | 'blocked' | 'unavailable';
 const permissionLabels: Record<Permission, string> = {
   loading: 'Memeriksa izin perangkat…',
-  allowed: 'Notifikasi aktif.',
-  quiet: 'Notifikasi tanpa suara.',
+  allowed: 'Izin perangkat aktif.',
+  quiet: 'Izin perangkat aktif tanpa suara.',
   ask: 'Izin notifikasi diperlukan.',
   blocked: 'Notifikasi diblokir oleh perangkat.',
   unavailable: 'Izin perangkat tidak dapat diperiksa.',
@@ -32,7 +32,7 @@ async function checkPermission(request = false): Promise<Permission> {
       : await Notifications.getPermissionsAsync();
     if (quietPermission(result)) return 'quiet';
     if (result.granted) return 'allowed';
-    return result.canAskAgain && result.status !== 'denied' ? 'ask' : 'blocked';
+    return result.canAskAgain ? 'ask' : 'blocked';
   } catch {
     return 'unavailable';
   }
@@ -89,6 +89,9 @@ export function NotificationPreferences() {
             <View>
               {(Object.keys(categoryLabels) as Category[]).map(category => {
                 if (category === 'jobs' && user?.role !== 'job_seeker') return null;
+                const adminOnly = category === 'moderation' || category === 'withdrawals';
+                if (category !== 'other' && adminOnly !== (user?.role === 'admin')) return null;
+                if (category === 'other' && !__DEV__) return null;
                 return (
                   <View key={category} className="min-h-11 flex-row items-center justify-between gap-3">
                     <Text className="flex-1 text-slate-700 dark:text-slate-200">{categoryLabels[category]}</Text>
@@ -107,8 +110,8 @@ export function NotificationPreferences() {
         <Text className="text-slate-600 dark:text-slate-300">Memuat preferensi…</Text>
       )}
       <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300">
-        Berlaku untuk akun dan perangkat ini.
-        {user?.role === 'job_seeker' ? ' Atur pengingat wawancara di Lamaran.' : ''}
+        Pembaruan lokal saat aplikasi aktif.
+        {user?.role === 'job_seeker' ? ' Pengingat wawancara diatur di Lamaran.' : ''}
       </Text>
     </Card>
   );

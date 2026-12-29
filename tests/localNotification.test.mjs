@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { compileFunction } from 'node:vm';
+import ts from 'typescript';
+
+const source = readFileSync(new URL('../src/utils/notifications.ts', import.meta.url), 'utf8');
+const { outputText } = ts.transpileModule(source, {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+});
+
+function device() {
+  const state = { owner: 'worker', allowed: true, permission: { granted: true }, scheduled: [] };
+  const sdk = {
+    IosAuthorizationStatus: { PROVISIONAL: 3 },
+    SchedulableTriggerInputTypes: { DATE: 'date' },
+    getPermissionsAsync: async () => state.permission,
+    setNotificationHandler(handler) { state.handler = handler; },
+    async scheduleNotificationAsync(request) { state.scheduled.push(request); return 'fixture'; },
+  };
+  const modules = {
+    'expo-notifications': sdk, 'expo-constants': {}, 'react-native': { Platform: { OS: 'ios' } },
+    '@/store/notificationSettings': {
+      activeRecipient: () => state.owner, allowsInstantNotification: () => state.allowed,
+    },
+  };
+  const api = {};
+  compileFunction(outputText, ['require', 'exports'])(key => modules[key], api);
+  return { api, state };
+}
+
+test('Pengiriman dibatalkan jika akun atau preferensi berubah selama pemeriksaan izin', async () => {
+  for (const patch of [{ owner: 'other' }, { allowed: false }]) {
+    const { api, state } = device();
+    const pending = api.sendLocalNotification('Pesan', 'Uji', { type: 'chat_message' });
+    Object.assign(state, patch);
+    await pending;
+    assert.equal(state.scheduled.length, 0);
+  }
+});
+
+test('Izin ditolak tidak mengirim pemberitahuan dan izin sementara tidak bersuara', async () => {
+  const { api, state } = device();
+  state.permission = { granted: false };
+  await api.sendLocalNotification('Pesan', 'Uji');
+  assert.equal(state.scheduled.length, 0);
+  state.permission.ios = { status: 3 };
+  await api.sendLocalNotification('Pesan', 'Uji');
+  assert.equal(state.scheduled[0].content.sound, false);
+});
+
+test('Pengingat terpisah dari preferensi instan dan hanya tampil untuk akun penerima', async () => {
+  const { api, state } = device();
+  await api.configureNotifications();
+  state.allowed = false;
+  await api.scheduleInterview(Date.now() + 60000);
+  const request = state.scheduled[0];
+  assert.equal(request.content.data.recipient, 'worker');
+  const display = () => state.handler.handleNotification({ request });
+  assert.equal((await display()).shouldShowBanner, true);
+  state.owner = 'other';
+  assert.equal((await display()).shouldShowBanner, false);
+});

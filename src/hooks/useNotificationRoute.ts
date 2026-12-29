@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { useAppStore, useStoreHydrated } from '@/store/useAppStore';
 import { notificationRoute } from '@/utils/notificationPolicy';
+import { activeRecipient } from '@/store/notificationSettings';
 
 export function useNotificationRoute() {
   const role = useAppStore(s => s.user?.role);
@@ -19,6 +20,7 @@ export function useNotificationRoute() {
       handled.current = identifier;
       Notifications.clearLastNotificationResponse();
       if (!role || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+      if (!content.data?.recipient || content.data.recipient !== activeRecipient()) return;
       const route = notificationRoute(role, content.data?.type);
       if (route) router.navigate(route);
     }

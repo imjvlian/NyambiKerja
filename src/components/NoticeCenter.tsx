@@ -34,7 +34,7 @@ export default function NoticeCenter() {
           <Pressable accessibilityRole="button" disabled={!unreadCount} accessibilityState={{ disabled: !unreadCount }}
             onPress={() => markRead(items)} className="min-h-11 justify-center">
             <Text className={unreadCount ? 'font-bold text-lime-800 dark:text-primary' : 'text-slate-500 dark:text-slate-400'}>
-              Tandai semua dibaca
+              Baca semua
             </Text>
           </Pressable>
         </View>

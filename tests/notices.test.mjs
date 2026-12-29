@@ -12,6 +12,18 @@ const sources = {
   projectLabels: { active: 'Dikerjakan' }, stageLabels: { submitted: 'Terkirim', invited: 'Undangan' },
 };
 
+test('Bukti tugas muncul untuk pemilik, status baru belum dibaca, dan perusahaan diarahkan ke tinjauan', () => {
+  const claim = { title: 'Tugas uji', startedAt: 10, status: 'submitted', proofId: 'p1' };
+  const data = { ...sources, claims: { task: claim }, proofs: [{ gigId: 'task', claim }] };
+  const task = props => buildNotices(props).filter(item => item.category === 'Tugas' && !item.example);
+  const [notice] = task(data);
+  assert.equal(notice.href, '/(jobseeker)/gigs');
+  assert.equal(task({ ...data, readIds: [notice.id] })[0].unread, false);
+  assert.equal(task({ ...data, readIds: [notice.id], claims: { task: { ...claim, status: 'verified' } } })[0].unread, true);
+  assert.equal(task({ ...data, employer: true })[0].href, '/(employer)/proofs');
+  assert.deepEqual(task({ ...data, employer: true, proofs: [] }), []);
+});
+
 test('Notifikasi dibatasi per akun, dengan lamaran perangkat tersedia untuk pemberi kerja', () => {
   const mine = buildNotices(sources);
   assert.deepEqual(mine.map(n => n.category), ['Proyek', 'Lamaran', 'Lamaran']);

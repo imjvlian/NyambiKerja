@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/Input';
 import { SwitchToggle } from '@/components/ui/SwitchToggle';
 import { BOOST_PACKAGES } from '@/data/options';
 import { useAppStore } from '@/store/useAppStore';
+import { NotificationPreferences } from '@/components/NotificationPreferences';
 
 export default function AdminSettingsScreen() {
   const theme = useAppStore((s) => s.theme);
@@ -29,6 +30,7 @@ export default function AdminSettingsScreen() {
         <Text className="text-2xl font-black text-slate-900 dark:text-white">Pengaturan</Text>
         <Button title="Ubah kata sandi" className="my-4" variant="outline" onPress={() => router.push('/change-password')} />
         <Button title="Penghapusan akun" className="mb-4" variant="outline" onPress={() => router.push('/delete-account')} />
+        <NotificationPreferences />
         <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
           Selain tema, opsi di bawah hanya untuk simulasi.
         </Text>

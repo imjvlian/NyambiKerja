@@ -144,13 +144,18 @@ export const useAppStore = create<AppState>()(
       reports: [],
 
       logout: () => {
+        const submissions = get().submissions.map(item => {
+          if (!item.reminderId) return item;
+          void cancelInterview(item.reminderId).catch(() => console.warn('Pengingat belum dibatalkan.'));
+          return { ...item, reminderId: undefined };
+        });
         try {
           removeResume(get().user?.resume, get().user?.authId);
         } catch {
           console.warn('Salinan CV tidak dapat dibersihkan saat keluar.');
         }
         const connected = !!get().user?.authId;
-        set({ user: null, ...switchWallet(get(), null) });
+        set({ user: null, submissions, ...switchWallet(get(), null) });
         if (connected) {
           useAppStore.persist.setOptions({ name: localKey('nyambi-kerja-guest') });
           set({ ...useAppStore.getInitialState(), theme: get().theme }, true);
@@ -312,9 +317,6 @@ export const useAppStore = create<AppState>()(
         }
         if (item.reminderId) void cancelInterview(item.reminderId).catch(() => console.warn('Pengingat lama belum dibatalkan.'));
         set(s => ({ submissions: s.submissions.map(x => x.id === id ? updated : x) }));
-        void sendLocalNotification('Perubahan lamaran', 'Lihat status terbaru di daftar lamaran.', {
-          type: 'application_status_updated',
-        });
         return true;
       },
 

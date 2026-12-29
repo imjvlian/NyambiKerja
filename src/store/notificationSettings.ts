@@ -1,10 +1,10 @@
 import { localKey } from '@/utils/environment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { AppUser } from '@/types';
-import { allowsInstant, defaultPreferences, notificationOwner, type NotificationPreferences } from '@/utils/notificationPolicy';
+import { allowsInstant, resolvePreferences, notificationOwner, type NotificationPreferences } from '@/utils/notificationPolicy';
 
 const usePreferences = create<{ accounts: Record<string, NotificationPreferences> }>()(
   persist(() => ({ accounts: {} }), {
@@ -19,15 +19,21 @@ export function bindNotificationAccount(getUser: typeof activeUser) {
   activeUser = getUser;
 }
 
+export function activeRecipient() {
+  const user = activeUser();
+  return user?.authId ? localKey(notificationOwner(user)) : undefined;
+}
+
 export function allowsInstantNotification(type?: unknown) {
   const owner = notificationOwner(activeUser());
   if (!owner || !usePreferences.persist.hasHydrated()) return false;
-  return allowsInstant(usePreferences.getState().accounts[owner] ?? defaultPreferences, type);
+  return allowsInstant(resolvePreferences(usePreferences.getState().accounts[owner]), type);
 }
 
 export function useNotificationSettings(user: AppUser | null) {
   const owner = notificationOwner(user);
-  const preferences = usePreferences(s => s.accounts[owner] ?? defaultPreferences);
+  const saved = usePreferences(s => s.accounts[owner]);
+  const preferences = useMemo(() => resolvePreferences(saved), [saved]);
   const hydrated = useSyncExternalStore(
     usePreferences.persist.onFinishHydration, usePreferences.persist.hasHydrated, () => false,
   );
@@ -36,7 +42,7 @@ export function useNotificationSettings(user: AppUser | null) {
   function update(key: keyof NotificationPreferences, value: boolean) {
     if (!ready || owner !== notificationOwner(activeUser())) return;
     usePreferences.setState(({ accounts }) => ({
-      accounts: { ...accounts, [owner]: { ...(accounts[owner] ?? defaultPreferences), [key]: value } },
+      accounts: { ...accounts, [owner]: { ...resolvePreferences(accounts[owner]), [key]: value } },
     }));
   }
 

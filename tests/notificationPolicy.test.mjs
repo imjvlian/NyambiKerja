@@ -15,7 +15,7 @@ test('Setiap kategori hanya mengendalikan jenis pemberitahuannya sendiri', () =>
   const entries = [
     ['chat_message', 'chat'], ['message-received', 'chat'], ['project_updated', 'projects'],
     ['application_status_updated', 'applications'], ['job_applied', 'applications'],
-    ['saved-search-match', 'jobs'], ['wallet_top_up', 'other'], [undefined, 'other'],
+    ['saved-search-match', 'jobs'], ['wallet_top_up', 'wallet'], ['gig_updated', 'tasks'], [undefined, 'other'],
   ];
   for (const [type, category] of entries) {
     assert.equal(categoryFor(type), category);

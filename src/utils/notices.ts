@@ -1,5 +1,6 @@
 import type { Href } from 'expo-router';
-import type { Job, WalletTransaction } from '../types/index';
+import type { GigClaim, Job, WalletTransaction } from '../types/index';
+import type { Proof } from './taskSync';
 import type { Thread } from './chats';
 import type { Project } from './projects';
 import type { Stage, Submission } from './recruitment';
@@ -37,6 +38,8 @@ interface Sources {
   applicantKey?: string;
   projects: Project[];
   transactions?: WalletTransaction[];
+  claims?: Record<string, GigClaim>;
+  proofs?: Proof[];
   submissions: Submission[];
   alerts: { id: string; job: Job }[];
   threads: Thread[];
@@ -55,6 +58,19 @@ export function buildNotices(s: Sources): Notice[] {
   if (!s.account) return [];
   const result: Notice[] = [];
   const read = new Set(s.readIds);
+
+  const tasks = s.employer ? s.proofs ?? [] :
+    Object.entries(s.claims ?? {}).map(([gigId, claim]) => ({ gigId, claim }));
+  for (const { gigId, claim } of tasks) {
+    if (s.employer && claim.status !== 'submitted') continue;
+    if (claim.status === 'claimed' || claim.status === 'expired') continue;
+    const id = [s.account, 'task', gigId, claim.proofId ?? claim.startedAt, claim.status].join(':');
+    const desc = claim.status === 'verified' ? 'Bukti diterima' : claim.status === 'rejected'
+      ? 'Bukti ditolak' : s.employer ? 'Bukti perlu ditinjau' : 'Menunggu verifikasi';
+    result.push({ id, category: 'Tugas', title: claim.title, desc, at: claim.startedAt,
+      time: 'Diambil ' + dateTime(claim.startedAt), unread: !read.has(id),
+      href: s.employer ? '/(employer)/proofs' : '/(jobseeker)/gigs' });
+  }
 
   for (const thread of s.threads) {
     if (!thread.unread) continue;
