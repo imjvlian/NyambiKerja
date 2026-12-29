@@ -6,6 +6,8 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
+- 08.9b berjalan. Tiga peran memiliki profil terverifikasi di dev. Delapan skrip SQL rollback lulus, termasuk alur lamaran ke chat dan alur saldo perusahaan ke imbalan tugas hingga persetujuan penarikan admin. Typecheck, lint, 141 tes dan smoke Dompet Android lulus. Hanya satu HP terdeteksi dengan sesi pekerja. Lanjut uji dua perangkat dengan sesi perusahaan terpisah, media dan pemulihan. Jangan meminta sandi atau OTP. Boost Freelancer tercatat sebagai 08.10 setelah 08.9b.
+
 - Midtrans Sandbox sudah tersambung di dev. Migrasi 20261229013000 dan fungsi nyambi-midtrans sudah diterapkan. Snap mengembalikan URL v4/redirection yang sebelumnya ditolak. Uji checkout sintetis Rp10.000 dari server menghasilkan halaman HTTP 200 tanpa pembayaran atau kredit. Jalur pratinjau admin dan diagnosis sementara sudah dihapus. Lihat BACKEND.md.
 - Snap kini memakai react-native-webview 14.0.1 dalam aplikasi, bukan browser. Fungsi nyambi-midtrans sudah diperbarui di dev. Di HP Android pekerja, checkout baru dan Lanjut bayar menampilkan QRIS dan nomor VA BCA dalam bahasa Indonesia. Dua pesanan uji dibiarkan pending tanpa kredit. GoPay simulator pernah berhasil mengkreditkan satu kali pada alur browser lama. Pembayaran hingga lunas di WebView dan iOS belum diuji. Periksa nama merchant sebelum rilis.
 - Typecheck, lint, 141 tes dan smoke Android lulus. Expo Go mendukung WebView. Buat ulang build native lama sebelum distribusi. Lanjut 08.9b. Jangan melakukan pembayaran sungguhan atau keluar dari akun aktif tanpa izin. Temp dan cache pengujian di drive F sesuai AGENTS.md.

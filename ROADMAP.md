@@ -106,6 +106,26 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] Uji checkout dari HP pekerja melalui Lanjut bayar, simulator GoPay, notifikasi server dan satu kredit saldo
 - [x] Tampilkan Snap, QRIS dan nomor VA di dalam aplikasi serta lanjutkan pembayaran tanpa browser di Android
 - [ ] 08.9b Verifikasi kode di aplikasi, integrasi lintas akun dan perangkat, isolasi data serta pemulihan
+  - [x] Konfirmasi profil terverifikasi untuk pekerja, pemberi kerja dan admin di dev
+  - [x] Uji SQL lintas peran untuk lamaran, percakapan hingga diterima dan status baca
+  - [x] Uji SQL saldo sandbox perusahaan, imbalan tugas, penarikan dan persetujuan admin
+  - [ ] Uji dua sesi aplikasi pada HP berbeda, termasuk sinkronisasi dan sambung ulang
+  - [ ] Uji unggahan gambar Cloudinary dan akses PDF privat memakai berkas sintetis
+  - [ ] Uji OTP di aplikasi, pemulihan sandi dan pergantian sesi dengan pemilik
+
+## 08.10 — Boost Freelancer
+
+- [ ] 08.10.1 Paket dan harga boost freelancer
+- [ ] 08.10.2 Halaman pembelian dan syarat kelayakan profil
+- [ ] 08.10.3 Pembayaran saldo dompet
+- [ ] 08.10.4 Penempatan bergilir sesuai relevansi pencarian
+- [ ] 08.10.5 Label Dipromosikan
+- [ ] 08.10.6 Statistik tayangan, kunjungan profil dan klik chat
+- [ ] 08.10.7 Masa aktif dan kedaluwarsa otomatis
+- [ ] 08.10.8 Pengaturan harga dan pemantauan admin
+- [ ] 08.10.9 Uji lintas akun
+
+Usulan harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 dan Rp79.000. Usulan kelayakan mencakup profil minimal 80% lengkap dan satu portofolio. Batasi promosi hingga dua dari sepuluh hasil dengan mempertimbangkan keahlian dan lokasi.
 
 ## Tahap berikutnya yang perlu diaudit
 

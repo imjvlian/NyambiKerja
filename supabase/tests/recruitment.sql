@@ -13,6 +13,7 @@ declare
   other_worker text := '00000000-0000-4000-8000-000000000094';
   job public.jobs;
   application public.submissions;
+  room uuid;
   data jsonb := '{"title":"QA","company":"Uji","location":"Jakarta","deadline":"2099-01-01",
     "description":"Data sintetis","category":"Teknologi","salary":100,"salaryType":"bulan",
     "jobType":"full_time","workMode":"Remote","minimumEducation":"S1","experience":"Tanpa pengalaman",
@@ -36,6 +37,8 @@ begin
   perform public.set_job_active(job.id,true);
   perform set_config('request.jwt.claim.sub',worker,true);
   application := public.submit_job(job.id,'uji');
+  room := public.open_conversation('job',job.id);
+  perform public.send_chat(room,'worker-1','Pesan uji lamaran');
   begin
     perform public.submit_job(job.id,'test');
     raise exception 'Duplicate';
@@ -46,6 +49,11 @@ begin
   end loop;
   perform set_config('request.jwt.claim.sub',first_company,true);
   perform public.advance_submission(application.id,0,'{"type":"viewed"}');
+  if public.open_conversation('submission',application.id) is distinct from room then
+    raise exception 'Job and submission opened different conversations';
+  end if;
+  perform public.read_chat(room,1);
+  perform public.send_chat(room,'company-1','Undangan uji');
   begin
     perform public.advance_submission(application.id,0,'{"type":"rejected"}');
     raise exception 'Stale change';
@@ -53,10 +61,15 @@ begin
   perform public.advance_submission(application.id,1,'{"type":"invited","interview":{"at":4070908800000,"venue":"Daring"}}');
   perform set_config('request.jwt.claim.sub',worker,true);
   perform public.advance_submission(application.id,2,'{"type":"confirmed"}');
+  if (select count(*) from public.chat_messages where conversation=room) <> 2 then
+    raise exception 'Missing recruitment messages';
+  end if;
+  perform public.read_chat(room,2);
   perform set_config('request.jwt.claim.sub',first_company,true);
   perform public.advance_submission(application.id,3,'{"type":"offered","offer":{"startDate":"01/01/2099","salary":100,"terms":"uji"}}');
   perform set_config('request.jwt.claim.sub',worker,true);
   application := public.advance_submission(application.id,4,'{"type":"hired"}');
+  if public.open_conversation('job',job.id) is distinct from room then raise exception 'Lost chat after hire'; end if;
   perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000094',true);
   perform public.advance_submission((public.submit_job(job.id,'withdraw')).id,0,'{"type":"withdrawn"}');
   perform set_config('request.jwt.claim.sub',first_company,true);
