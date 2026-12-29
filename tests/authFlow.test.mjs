@@ -162,6 +162,43 @@ test('Masuk hanya menghubungi klien setelah pengguna menyetujui dokumen', async 
   form.unmount();
 });
 
+test('Login belum terverifikasi dapat mengirim ulang dan memakai kode tanpa kolom sandi tersembunyi', async () => {
+  const calls = [];
+  const form = mount('login', {
+    async signInWithPassword() { return { error: { code: 'email_not_confirmed' } }; },
+    async resend(input) { calls.push(input); return {}; },
+    async verifyOtp(input) { calls.push(input); return { data: { session } }; },
+  });
+  form.fill({ Email: email, 'Kata sandi': 'uji-masuk' });
+  form.consent(true);
+  await form.submit('Masuk');
+  await form.submit('Kirim ulang kode');
+  assert.equal(form.get('Kata sandi'), undefined);
+  form.fill({ 'Kode verifikasi': '123' });
+  await form.submit('Verifikasi dan masuk');
+  assert.match(form.get('error'), /6 digit/);
+  form.fill({ 'Kode verifikasi': '001234' });
+  assert.equal(form.get('error'), undefined);
+  await form.submit('Verifikasi dan masuk');
+  assert.deepEqual(calls, [{ type: 'signup', email }, { type: 'signup', email, token: '001234' }]);
+  assert.deepEqual(form.entered, [session]);
+  form.unmount();
+});
+
+test('Koreksi email menghapus galat dan kirim ulang untuk alamat sebelumnya', async () => {
+  const form = mount('login', { async signInWithPassword() {
+    return { error: { code: 'email_not_confirmed' } };
+  } });
+  form.fill({ Email: email, 'Kata sandi': 'uji-masuk' });
+  form.consent(true);
+  await form.submit('Masuk');
+  assert.ok(form.get('Kirim ulang kode'));
+  form.fill({ Email: 'other@example.invalid' });
+  assert.equal(form.get('error'), undefined);
+  assert.equal(form.get('Kirim ulang kode'), undefined);
+  form.unmount();
+});
+
 test('Daftar, verifikasi enam digit dengan nol di awal, lalu ganti sandi akun yang sama', async () => {
   const calls = [];
   const client = { auth: {

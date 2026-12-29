@@ -1,5 +1,15 @@
 # Nyambi Kerja
 
+## 10 — Uji internal Android
+
+- [x] 10.1 Promo aktif di Supabase uji. Uji isolasi SQL dan metadata berkas lulus. APK privat dengan registrasi terbuka atas pilihan pemilik.
+- [x] 10.2 Perbaikan OTP dari Masuk, validasi, aksesibilitas dan keyboard formulir. Uji langsung akun sekali pakai di 08.9b masih tertunda.
+- [ ] 10.3 Firebase Android dan pengiriman saat aplikasi tertutup.
+- [ ] 10.4 Jalankan [skenario tim](BETA-TEST.md) lintas HP setelah APK siap.
+- [ ] 10.5 Uji transaksi sandbox dan promo pada APK baru. Simulasi batas kuota, pembayaran, retry Boost dan pembatalan iklan lulus.
+- [ ] 10.6 Audit visual, koneksi dan performa lintas halaman pada APK baru.
+- [ ] 10.7 Siapkan APK beta setelah konfigurasi Firebase dan pembaruan privasi.
+
 ## Izin notifikasi
 
 - [x] Ajakan setelah login, tunda per akun, izin sistem dan akses pengaturan jika diblokir. Simulasi lulus.
@@ -8,7 +18,8 @@
 ## Promo beta Android
 
 - [x] Tombol iklan di Beranda dan Sampingan, penukaran Boost Freelancer 24 jam seharga 50 poin, uji logika lokal.
-- [ ] Pasang dan uji RPC promo di Supabase pengembangan, lalu cek sinkronisasi poin, pencarian dan kedua tombol di APK baru.
+- [x] Pasang dan uji RPC promo di Supabase pengembangan.
+- [ ] Cek sinkronisasi poin, pencarian dan kedua tombol di APK baru.
 - [ ] Perbarui halaman privasi publik sebelum distribusi. Verifikasi reward di server sebelum produksi.
 
 Panduan melanjutkan pekerjaan ada di [HANDOFF.md](HANDOFF.md). Ikuti [AGENTS.md](AGENTS.md) untuk aturan proyek.

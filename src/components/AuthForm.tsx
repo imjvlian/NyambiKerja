@@ -69,8 +69,10 @@ export function AuthForm({ page }: { page: AuthPage }) {
     if (!reset && !accepted) return;
     if (locked.current) return;
     Keyboard.dismiss();
+    // A signup OTP can also be requested from login. Its form no longer has a password field.
+    const validationPage = resend ? 'forgot' : isCode && !reset ? 'register' : page;
     const problem = verified ? newPasswordError(password, confirmation)
-      : validateAuth(resend ? 'forgot' : page, address, password, name,
+      : validateAuth(validationPage, address, password, name,
         isCode && !resend ? code : undefined, { phone, confirmation });
     if (problem) return setError(problem);
     locked.current = true;
@@ -138,6 +140,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
   }
 
   function leaveCode() {
+    Keyboard.dismiss();
     if (recovery.current) void recovery.current.auth.signOut({ scope: 'local' }).catch(() => undefined);
     recovery.current = null;
     setStage('form');
@@ -158,37 +161,40 @@ export function AuthForm({ page }: { page: AuthPage }) {
 
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
-      <ScrollView key={stage} contentContainerClassName="grow justify-center gap-5 px-5 py-8" keyboardShouldPersistTaps="handled">
+      <ScrollView key={stage} contentContainerClassName="grow justify-center gap-5 px-5 py-8"
+        keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         <View className="gap-3">
           <AppBrand />
-          <Text className="text-3xl font-black text-slate-950 dark:text-white">{title}</Text>
+          <Text accessibilityRole="header" className="text-3xl font-black text-slate-950 dark:text-white">{title}</Text>
           {!!subtitle && <Text className="text-base text-slate-600 dark:text-slate-300">{subtitle}</Text>}
         </View>
         {stage === 'done' ? <Button title="Masuk" onPress={login} /> : (
           <>
             <Card className="gap-4">
-              <View pointerEvents={busy ? 'none' : 'auto'} className="gap-4">
+              <View pointerEvents={busy ? 'none' : 'auto'} aria-hidden={busy} className="gap-4">
                 {register && !isCode && (
                   <>
-                    <View className="flex-row gap-2">
+                    <View accessibilityRole="radiogroup" accessibilityLabel="Jenis akun" className="flex-row gap-2">
                       {roles.map(([value, label]) => (
-                        <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: role === value }}
+                        <Pressable key={value} accessibilityRole="radio" disabled={busy} accessibilityState={{ checked: role === value }}
                           onPress={() => setRole(value)} className={`min-h-12 flex-1 items-center justify-center rounded-2xl px-2 ${role === value ? 'bg-primary' : 'bg-slate-100 dark:bg-slate-800'}`}>
                           <Text className={`text-center font-bold ${role === value ? 'text-slate-950' : 'text-slate-700 dark:text-white'}`}>{label}</Text>
                         </Pressable>
                       ))}
                     </View>
-                    <Input label={role === 'employer' ? 'Nama perusahaan' : 'Nama lengkap'} value={name} onChangeText={setName} maxLength={100} />
+                    <Input label={role === 'employer' ? 'Nama perusahaan' : 'Nama lengkap'} value={name}
+                      onChangeText={value => { setName(value); setError(''); }} maxLength={100} />
                     <Input label="Nomor HP" placeholder="8–15 digit" value={phone} autoComplete="tel"
                       onChangeText={value => { setPhone(value); setError(''); }} keyboardType="phone-pad" maxLength={24} />
                   </>
                 )}
                 {verified ? null : isCode ? (
                   <Input label="Kode verifikasi" placeholder="6 digit" keyboardType="number-pad" value={code}
-                    autoComplete="one-time-code" maxLength={otpDigits} onChangeText={value => setCode(value.replace(/\D/g, ''))} />
+                    autoComplete="one-time-code" maxLength={otpDigits}
+                    onChangeText={value => { setCode(value.replace(/\D/g, '')); setError(''); }} />
                 ) : (
                   <Input label="Email" placeholder="nama@contoh.id" keyboardType="email-address" autoComplete="email"
-                    value={email} onChangeText={value => { setEmail(value); setUnconfirmed(false); }} />
+                    value={email} onChangeText={value => { setEmail(value); setUnconfirmed(false); setError(''); }} />
                 )}
                 {(isCode ? reset : !reset) && (
                   <Input label={reset ? 'Kata sandi baru' : 'Kata sandi'} secureTextEntry value={password}
@@ -203,8 +209,11 @@ export function AuthForm({ page }: { page: AuthPage }) {
                 )}
               </View>
               {!reset && !isCode && <TermsConsent accepted={accepted} disabled={busy} onChange={setAccepted} />}
-              {!!error && <Text accessibilityRole="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">{error}</Text>}
-              <Button title={busy ? 'Memproses…' : action} disabled={busy || (!reset && !accepted)} onPress={() => void submit()} />
+              {!!error && <Text accessibilityRole="alert" accessibilityLiveRegion="assertive"
+                className="rounded-xl bg-red-50 p-3 text-sm font-semibold leading-5 text-red-800 dark:bg-red-950 dark:text-red-200">{error}</Text>}
+              <View accessibilityLiveRegion="polite" accessibilityState={{ busy }}>
+                <Button title={busy ? 'Memproses…' : action} disabled={busy || (!reset && !accepted)} onPress={() => void submit()} />
+              </View>
               {!verified && (isCode || unconfirmed) && (
                 <Button variant="outline" title={waiting ? 'Kirim ulang dalam ' + waiting + ' dtk' : 'Kirim ulang kode'}
                   disabled={busy || waiting > 0} onPress={() => void submit(true)} />
@@ -213,7 +222,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
             </Card>
             <Pressable disabled={busy} accessibilityRole="button" onPress={isCode ? leaveCode : page === 'login' ? () => router.push('/(auth)/register') : login}
               className="min-h-12 items-center justify-center">
-              <Text className="font-bold text-primary-700 dark:text-primary">{isCode ? 'Ubah email' : page === 'login' ? 'Belum punya akun? Daftar' : 'Kembali ke halaman masuk'}</Text>
+              <Text className="text-center font-bold text-lime-800 dark:text-primary">{isCode ? 'Ubah email' : page === 'login' ? 'Belum punya akun? Daftar' : 'Kembali ke halaman masuk'}</Text>
             </Pressable>
           </>
         )}
