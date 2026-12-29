@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNotificationRoute } from '@/hooks/useNotificationRoute';
 import { useCatalogClock } from '@/hooks/useEmployer';
 import { useChatReplies } from '@/hooks/useChats';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 import { Button } from '@/components/ui/Button';
@@ -19,6 +19,19 @@ import {
   registerForPushNotificationsAsync,
   sendAnnouncementNotification,
 } from '@/utils/notifications';
+
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  useEffect(() => { SplashScreen.hide(); }, []);
+  return (
+    <View className="flex-1 justify-center gap-4 bg-slate-50 px-6 dark:bg-slate-950">
+      <AppIcon size={64} />
+      <Text accessibilityRole="alert" className="text-xl font-black text-slate-900 dark:text-white">
+        Halaman gagal dimuat
+      </Text>
+      <Button title="Coba lagi" onPress={retry} />
+    </View>
+  );
+}
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 

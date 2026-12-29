@@ -1,4 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
+import { useSyncMonitor } from '@/store/useSyncMonitor';
+import { syncLabels } from '@/utils/refreshQueue';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
@@ -29,6 +32,40 @@ export function LegalLinks({ compact = false, disabled = false }: { compact?: bo
   );
 }
 
+function SyncStatus() {
+  const { resources, results } = useSyncMonitor();
+  const [open, setOpen] = useState(false);
+  const accent = useAccentColor();
+  if (!resources.length) return null;
+  const failed = resources.some(key => results[key]?.ok === false);
+  const pending = resources.some(key => !results[key]);
+  return (
+    <View>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}
+        className="min-h-11 flex-row items-center gap-3 active:opacity-60">
+        <Ionicons name="sync-outline" size={20} color={accent} />
+        <Text className="flex-1 font-semibold text-slate-800 dark:text-slate-100">Sinkronisasi</Text>
+        <Text className={failed ? 'text-amber-800 dark:text-amber-300' : 'text-slate-600 dark:text-slate-300'}>
+          {failed ? 'Tertunda' : pending ? 'Memuat' : 'Berhasil'}
+        </Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={accent} />
+      </Pressable>
+      {open && resources.map(key => {
+        const result = results[key];
+        return (
+          <View key={key} className="flex-row flex-wrap justify-between gap-2 py-1">
+            <Text className="text-slate-700 dark:text-slate-200">{syncLabels[key]}</Text>
+            <Text className="text-slate-600 dark:text-slate-300">
+              {!result ? 'Memuat' : !result.ok ? 'Tertunda' :
+                new Date(result.at).toTimeString().slice(0, 8) + ' · ' + result.elapsed + ' ms'}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 export function AboutCard() {
   const version = Constants.expoConfig?.version;
   return (
@@ -41,6 +78,7 @@ export function AboutCard() {
         </View>
       </View>
       <LegalLinks />
+      <SyncStatus />
     </Card>
   );
 }

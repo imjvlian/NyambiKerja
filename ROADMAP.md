@@ -164,7 +164,10 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
   - [x] Perbarui kedua dokumen dan sediakan akses dari pendaftaran serta pengaturan semua peran
   - [ ] Sebelum rilis, tetapkan identitas pengelola, kontak publik, retensi, tautan web privasi dan penghapusan akun serta tinjau legal
   - [ ] Verifikasi pembaca PDF Android dan iOS dengan berkas sintetis pada akun uji
-- [ ] 09.8 Performa, stabilitas dan pemantauan
+- [x] 09.8 Performa, stabilitas dan pemantauan lokal untuk versi uji
+  - [x] Batasi antrean sinkronisasi admin ke Dompet dan Laporan. Pertahankan enam sumber untuk pekerja dan pemberi kerja.
+  - [x] Pulihkan antrean setelah pembacaan gagal dan sediakan tombol coba lagi saat render halaman gagal.
+  - [x] Tampilkan hasil, waktu dan durasi sinkronisasi terakhir per sumber di Pengaturan. Hapus pengukuran saat sesi berakhir.
 - [ ] 09.9 Uji alur lengkap, lintas akun dan regresi
   - [ ] Uji rute lama pelamar, freelancer dan tugas serta konsistensi penilaian lokal
 - [ ] 09.10 Build beta Android dan persiapan distribusi

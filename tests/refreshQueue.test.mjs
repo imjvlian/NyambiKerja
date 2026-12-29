@@ -1,6 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRefreshQueue } from '../src/utils/refreshQueue.ts';
+import { createRefreshQueue, syncResources } from '../src/utils/refreshQueue.ts';
+
+test('admin polls only the ledger and moderation, including after reconnect', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const calls = [];
+  const keys = syncResources(false);
+  assert.deepEqual(keys, ['inbox', 'recruitment', 'projects', 'tasks', 'wallet', 'moderation']);
+  const queue = createRefreshQueue(Object.fromEntries(keys.map(k => [k, async () => calls.push(k)])),
+    () => true, undefined, syncResources(true));
+  for (const polling of [false, true, false]) {
+    queue.all(polling);
+    queue.request('tasks');
+    t.mock.timers.tick(200);
+    await Promise.resolve();
+    assert.deepEqual(calls.splice(0), ['wallet', 'moderation']);
+  }
+  queue.dispose();
+});
+
+test('rejected reads recover on poll and late results stay out of the next session', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const results = [];
+  let first = true;
+  const queue = createRefreshQueue({ inbox: async () => {
+    if (first) throw new Error('private');
+  } }, () => true, (...args) => results.push(args));
+  for (let i = 0; i < 3; i++) {
+    queue.all(true);
+    t.mock.timers.tick(200);
+    if (i === 2) queue.dispose();
+    await Promise.resolve();
+    first = false;
+  }
+  assert.deepEqual(results.map(([key, ok]) => [key, ok]), [['inbox', false], ['inbox', true]]);
+  assert.ok(results.every(args => args.length === 3 && Number.isInteger(args[2])));
+});
 
 test('startup and reconnect coalesce bursts and reload every resource', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });

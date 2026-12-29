@@ -7,7 +7,8 @@ import { useCallback, useEffect } from 'react';
 import { refreshModeration, refreshWallet, refreshProjects, refreshRecruitment, refreshTasks, useAppStore } from '@/store/useAppStore';
 import { startThread, type Topic, updateInbox, type ChatAction, type Thread } from '@/utils/chats';
 import { ownerKey } from '@/utils/projects';
-import { createRefreshQueue } from '@/utils/refreshQueue';
+import { createRefreshQueue, syncResources } from '@/utils/refreshQueue';
+import { useSyncMonitor } from '@/store/useSyncMonitor';
 
 const emptyThreads: Thread[] = [];
 
@@ -46,9 +47,11 @@ export function useChats() {
 // The root layout owns one Realtime subscription per account across navigation.
 export function useChatReplies() {
   const account = useAppStore(s => s.user?.authId);
+  const admin = useAppStore(s => s.user?.role === 'admin');
   useEffect(() => {
     if (!account) return;
     const client = getSupabase();
+    const resources = syncResources(admin);
     const queue = createRefreshQueue({
       inbox: refreshInbox,
       recruitment: refreshRecruitment,
@@ -57,30 +60,42 @@ export function useChatReplies() {
       wallet: refreshWallet,
       moderation: refreshModeration,
     }, () => useAppStore.getState().user?.authId === account &&
-      (AppState.currentState == null || AppState.currentState === 'active'));
+      (AppState.currentState == null || AppState.currentState === 'active'),
+    (key, completed, elapsed) => {
+      const s = useAppStore.getState();
+      const ready = {
+        inbox: s.chatSync, recruitment: s.recruitmentSync, projects: s.projectSync,
+        tasks: s.taskSync, wallet: s.walletSync, moderation: s.moderationFailed ? 'failed' : 'ready',
+      };
+      const result = { ok: completed && ready[key] === 'ready', elapsed, at: Date.now() };
+      useSyncMonitor.setState(prev => ({ results: { ...prev.results, [key]: result } }));
+    }, resources);
+    useSyncMonitor.setState({ resources, results: {} });
     const channel = client.channel('updates-' + account)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sim_entries' }, () => queue.request('wallet'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'job_boosts' }, () => queue.request('wallet'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'content_reports' }, () => queue.request('moderation'));
+    if (!admin) channel
       .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, () => queue.request('inbox'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notice_reads' }, () => queue.request('inbox'))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions' }, () => queue.request('recruitment'))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'freelance_projects' }, () => queue.request('projects'))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'task_claims' }, () => queue.request('tasks'))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'sim_entries' }, () => queue.request('wallet'))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'job_boosts' }, () => queue.request('wallet'))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'content_reports' }, () => queue.request('moderation'))
-      .subscribe(status => {
-        if (status === 'SUBSCRIBED') queue.all();
-      });
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'task_claims' }, () => queue.request('tasks'));
+    channel.subscribe(status => {
+      if (status === 'SUBSCRIBED') queue.all();
+    });
     // Keep loading and polling even if Realtime cannot connect.
     queue.all();
     const listener = AppState.addEventListener('change', value => { if (value === 'active') queue.all(); });
     const poll = setInterval(() => queue.all(true), 60000);
     return () => {
       queue.dispose();
+      useSyncMonitor.setState({ resources: [], results: {} });
       listener.remove();
       clearInterval(poll);
       void client.removeChannel(channel);
     };
-  }, [account]);
+  }, [account, admin]);
   const owner = useAppStore(s => s.user ? ownerKey(s.user) : '');
   const pending = useAppStore(inbox).filter(t => t.replyAt).sort((a, b) => a.replyAt! - b.replyAt!)[0];
   const id = pending?.id;
