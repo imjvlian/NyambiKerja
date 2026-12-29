@@ -1,4 +1,5 @@
 import { AboutCard } from './LegalLinks';
+import { AdminPushTest } from './AdminPushTest';
 import { useCallback, useState } from 'react';
 import { Alert, AppState, Platform, ScrollView, Text, View } from 'react-native';
 import { openSettings } from 'expo-linking';
@@ -87,7 +88,10 @@ export function NotificationPreferences() {
             </View>
           )}
           {user?.role === 'admin' && preferences.instant && preferences.other && (permission === 'allowed' || permission === 'quiet') && (
-            <Button title="Tes notifikasi lokal" variant="outline" onPress={() => void sendAnnouncementNotification()} />
+            <>
+              <Button title="Tes notifikasi lokal" variant="outline" onPress={() => void sendAnnouncementNotification()} />
+              {permission === 'allowed' && <AdminPushTest />}
+            </>
           )}
         </>
       ) : (

@@ -55,7 +55,7 @@
       "bundleIdentifier": "com.imjvlian.nyambikerja"
     },
     "android": {
-      "package": "com.imjvlian.nyambikerja",
+      "package": "com.devbyjvlian.nyambikerja",
       "adaptiveIcon": {
         "backgroundColor": "#0F172A",
         "foregroundImage": "./assets/android-icon-foreground.png",

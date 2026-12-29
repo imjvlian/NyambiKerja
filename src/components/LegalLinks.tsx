@@ -8,6 +8,7 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useAccentColor } from '@/hooks/useAccentColor';
 import { AppIcon } from './AppBrand';
+import { BetaFeedback } from './BetaFeedback';
 import { Card } from './ui/Card';
 
 const documents = [
@@ -70,6 +71,7 @@ function SyncStatus() {
 export function AboutCard() {
   const admin = useAppStore(s => s.user?.role === 'admin');
   const version = Constants.expoConfig?.version;
+  const preview = Constants.expoConfig?.extra?.internalBeta === true;
   return (
     <Card>
       <View className="flex-row items-center gap-3">
@@ -78,8 +80,10 @@ export function AboutCard() {
           <Text className="font-bold text-slate-900 dark:text-white">Tentang Nyambi Kerja</Text>
           {!!version && <Text className="text-sm text-slate-600 dark:text-slate-300">Versi {version}</Text>}
         </View>
+        {preview && <Text className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-slate-950">Beta</Text>}
       </View>
       <LegalLinks />
+      {preview && <BetaFeedback version={version} />}
       {admin && <SyncStatus />}
     </Card>
   );

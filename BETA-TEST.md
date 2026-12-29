@@ -4,6 +4,8 @@ Gunakan APK preview yang disetujui koordinator. Catat versi, kode build, versi A
 
 ## Persiapan
 
+Gunakan **Nyambi Kerja 0.9.9** dengan package Android `com.devbyjvlian.nyambikerja`. APK lama berlabel Dev menyimpan sesi dan data lokal terpisah. Masuk kembali dan periksa penanda Beta di Pengaturan. Tautan APK hanya untuk tim. Pendaftaran tetap terbuka.
+
 - Gunakan akun uji terpisah. P1 dan P2 adalah pekerja, E1 dan E2 pemberi kerja, A admin. Buka P1 dan E1 bersamaan di dua HP tim. Jika hanya ada satu HP, tandai uji simultan sebagai tertunda.
 - Awali judul data dengan kode sesi, misalnya B01. Gunakan contoh gambar dan PDF buatan tim tanpa data pribadi. Jangan unggah identitas atau dokumen asli.
 - Koordinator memastikan database khusus uji, Midtrans Sandbox, iklan demo, dan penarikan simulasi aktif. Hentikan skenario jika halaman mengarah ke transaksi nyata, tayangan iklan produksi, atau data pengguna di luar tim. Jangan membayar dari aplikasi bank.
@@ -32,6 +34,14 @@ Gunakan APK preview yang disetujui koordinator. Catat versi, kode build, versi A
 | M5 | Setelah koordinator memastikan promo aktif, buka Beranda P1. Tutup iklan uji sebelum hadiah. Selesaikan iklan berikutnya. Lihat Sampingan dan buka ulang aplikasi. | Penutupan dini tidak memberi poin. Satu hadiah memberi 10 poin. Kedua halaman konsisten dan saldo dompet tetap. P2 tidak mewarisi poin P1. |
 | M6 | Lengkapi hingga lima hadiah pada hari yang sama. Saat poin cukup, tukar 50 poin untuk Boost layanan P1. E1 mencari layanan sesuai judulnya. | Batas harian berlaku di kedua halaman. Boost aktif 24 jam dan muncul sebagai promosi pada hasil yang sesuai. Saldo dompet tetap. Muat ulang tidak mengurangi poin lagi. |
 | M7 | Dengan P2, kumpulkan 10 poin dan tukar menjadi kredit CV Navy. Ekspor PDF contoh, lalu ekspor CV Klasik. | Hanya ekspor Navy yang berhasil memakai satu kredit. Klasik tetap gratis. Bandingkan kembali saldo dompet. |
+
+## 10.3 dan 10.6–10.7 Pemeriksaan APK
+
+- Lakukan instalasi baru. Uji Daftar, baca Syarat dan Ketentuan sampai akhir, periksa kirim ulang OTP dari Masuk dan pemulihan sandi dengan akun sekali pakai. Verifikasi persetujuan, tombol kembali dan keyboard pada tema terang dan gelap.
+- Coba Nanti saja, masuk ulang dan periksa bahwa ajakan tidak berulang. Aktifkan izin dari Pengaturan. Pada akun lain uji Aktifkan dari ajakan awal. Ketuk pemberitahuan dan periksa tujuan sesuai peran.
+- Dengan akun admin, bedakan Tes notifikasi lokal dari Tes push di HP ini. Penerimaan permintaan oleh Expo belum memastikan pesan tiba. Periksa panel notifikasi, ketuk pesan dan pastikan Pengaturan admin terbuka. Pengiriman lintas akun ketika aplikasi tertutup perlu diuji terpisah setelah pengirim server tersedia.
+- Pastikan menu diagnostik dan tes notifikasi tidak muncul untuk pekerja dan pemberi kerja. Putuskan jaringan saat menyimpan data contoh, sambungkan lagi dan periksa pemulihan tanpa entri ganda.
+- Di Pengaturan, coba Laporkan bug atau beri masukan. Pastikan versi dan halaman sesuai, lalu batalkan pemilih berbagi. Kirim hanya ke koordinator yang ditunjuk.
 
 ## Catatan hasil
 

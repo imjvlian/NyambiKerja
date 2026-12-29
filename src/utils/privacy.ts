@@ -17,7 +17,11 @@ export const sections = [
   },
   {
     heading: 'Lokasi dan notifikasi',
-    text: 'Dengan izin Anda, aplikasi menggunakan lokasi perangkat untuk mencari pekerjaan di sekitar Anda. Pencarian dan preferensi notifikasi tersimpan di perangkat. Anda dapat mengubah izin melalui pengaturan perangkat.',
+    text: 'Dengan izin Anda, aplikasi menggunakan lokasi perangkat untuk mencari pekerjaan di sekitar Anda. Pencarian dan preferensi notifikasi tersimpan di perangkat. Expo dan Firebase Cloud Messaging dapat memproses token perangkat untuk mengirim notifikasi Android. Tes push admin menyertakan pengenal akun agar notifikasi dibuka di akun yang sesuai. Anda dapat mengubah izin melalui pengaturan perangkat.',
+  },
+  {
+    heading: 'Masukan selama uji internal',
+    text: 'Jika Anda membagikan laporan, aplikasi menyertakan versi, kategori, halaman, dan keterangan yang Anda isi. Anda memilih aplikasi dan penerima. Hindari menyertakan sandi, kode verifikasi, atau data pribadi.',
   },
   {
     heading: 'Data di perangkat',
