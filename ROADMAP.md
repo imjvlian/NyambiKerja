@@ -98,6 +98,7 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] 08.9a Pengiriman OTP nyata melalui Brevo dan penerimaan enam digit dikonfirmasi pemilik
 - [x] Landing tamu, splash dan logo Nyambi Kerja di autentikasi, legal dan pengaturan
 - [x] Kosongkan data contoh sebelum pendaftaran dan mulai akun dengan saldo Rp0
+- [x] Perbaiki layar putih saat sesi pekerja aktif dan periksa pemulihan beranda di Android
 - [ ] 08.9b Verifikasi kode di aplikasi, integrasi lintas akun dan perangkat, isolasi data serta pemulihan
 
 ## Tahap berikutnya yang perlu diaudit

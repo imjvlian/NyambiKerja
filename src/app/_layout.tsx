@@ -131,13 +131,8 @@ function Navigation() {
     <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-950">
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Protected guard={isEmployer || isJobSeeker} redirectTo="index">
-          <Stack.Screen name="projects" />
-          <Stack.Screen name="conversation/[id]" />
-        </Stack.Protected>
-
-        <Stack.Protected guard={isGuest} redirectTo="index">
+        <Stack.Protected guard={isGuest} redirectTo={isJobSeeker ? '(jobseeker)' : isEmployer ? '(employer)' : '(admin)'}>
+          <Stack.Screen name="index" />
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
 
@@ -155,6 +150,10 @@ function Navigation() {
 
         <Stack.Protected guard={isAdmin} redirectTo="index">
           <Stack.Screen name="(admin)" />
+        </Stack.Protected>
+        <Stack.Protected guard={isEmployer || isJobSeeker} redirectTo="index">
+          <Stack.Screen name="projects" />
+          <Stack.Screen name="conversation/[id]" />
         </Stack.Protected>
         <Stack.Screen name="(legal)" />
       </Stack>
