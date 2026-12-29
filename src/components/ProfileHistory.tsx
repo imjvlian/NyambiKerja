@@ -42,7 +42,7 @@ export function ProfileHistory({ user, onEdit }: {
         {!rows.length && (
           <Text className="px-2 pb-2 pt-4 text-sm text-slate-600 dark:text-slate-300">
             {firstJob ? 'Belum pernah bekerja' : field === 'experience'
-              ? 'Belum ada pengalaman kerja yang dicatat.' : 'Belum ada pendidikan yang dicatat.'}
+              ? 'Belum ada pengalaman kerja.' : 'Belum ada riwayat pendidikan.'}
           </Text>
         )}
         {rows.map((row, index) => (

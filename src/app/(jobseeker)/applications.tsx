@@ -51,7 +51,6 @@ export default function ApplicationsScreen() {
             <Text className="text-center font-bold text-slate-900 dark:text-white">
               {query.trim() ? 'Lamaran tidak ditemukan' : tab === 'Jadwal' ? 'Belum ada wawancara mendatang' : tab === 'Semua' ? 'Belum ada lamaran' : 'Belum ada lamaran ' + tab.toLowerCase()}
             </Text>
-            <Text className="text-center text-sm text-slate-600 dark:text-slate-300">Status seleksi akan muncul setelah Anda melamar.</Text>
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
               onPress={() => query ? setQuery('') : router.push('/(jobseeker)/lowongan')}>
               <Text className="font-bold text-lime-800 dark:text-primary">{query ? 'Hapus pencarian' : 'Cari lowongan'}</Text>

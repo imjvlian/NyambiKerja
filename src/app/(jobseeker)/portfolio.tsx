@@ -33,9 +33,6 @@ export default function PortfolioScreen() {
         <View className="mt-16 items-center">
           <Ionicons name="briefcase-outline" size={56} color="#94A3B8" />
           <Text className="mt-4 text-lg font-black text-slate-900 dark:text-white">Belum ada portofolio</Text>
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300 text-center px-8">
-            Tampilkan contoh hasil kerja atau tautan proyek Anda di profil.
-          </Text>
           <Button title="Tambah karya pertama" className="mt-8 w-full" onPress={() => router.push('/(jobseeker)/portfolio/upload')} />
         </View>
       ) : (
@@ -73,7 +70,7 @@ export default function PortfolioScreen() {
                   <Pressable
                     onPress={() => router.push({ pathname: '/(jobseeker)/portfolio/[id]', params: { id: item.id } })}
                     className="flex-1 items-center justify-center py-3 rounded-xl bg-primary/10 dark:bg-primary/5 border border-primary/20 dark:border-primary/10">
-                    <Text className="text-sm font-medium text-primary-700 dark:text-primary">Lihat Detail</Text>
+                    <Text className="text-sm font-medium text-primary-700 dark:text-primary">Lihat detail</Text>
                   </Pressable>
                 </View>
               </Card>
@@ -81,7 +78,7 @@ export default function PortfolioScreen() {
           </View>
           <View className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
             <View className="flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-slate-900 dark:text-white">Total Portofolio</Text>
+              <Text className="text-lg font-bold text-slate-900 dark:text-white">Jumlah karya</Text>
               <Text className="text-lg font-bold text-primary-700 dark:text-primary">{portfolios.length}</Text>
             </View>
           </View>

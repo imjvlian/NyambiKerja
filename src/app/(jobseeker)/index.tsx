@@ -75,9 +75,6 @@ export default function JobseekerHome() {
           <Text numberOfLines={2} className="text-2xl font-black text-slate-900 dark:text-white">
             Selamat datang, {user?.name ?? 'Pengguna'}
           </Text>
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Temukan lowongan dan pekerjaan sampingan yang sesuai untuk Anda.
-          </Text>
         </View>
         <NotificationBell count={unreadCount} onPress={() => router.push('/(jobseeker)/notifications')} />
       </View>
@@ -88,7 +85,7 @@ export default function JobseekerHome() {
           <Pressable accessibilityRole="button" onPress={() => router.navigate('/(jobseeker)/lowongan')}
             className="min-h-[52px] flex-row items-center gap-2 rounded-xl border border-slate-200 px-4 dark:border-slate-700 dark:bg-slate-900">
             <Ionicons name="search" size={20} color="#8492A6" />
-            <Text className="text-base text-slate-500 dark:text-slate-400">Cari lowongan...</Text>
+            <Text className="text-base text-slate-500 dark:text-slate-400">Cari lowongan</Text>
           </Pressable>
         </View>
         <Pressable
@@ -104,7 +101,7 @@ export default function JobseekerHome() {
 
       {locationOptionsVisible && (
         <Card className="mt-3 shadow-xl">
-          <Text className="font-bold text-slate-900 dark:text-white mb-4 text-lg">Pilih Lokasi</Text>
+          <Text className="font-bold text-slate-900 dark:text-white mb-4 text-lg">Pilih lokasi</Text>
           <View className="flex-row flex-wrap gap-2">
             {CITY_OPTIONS.map((city) => {
               const active = city === userLocation;
@@ -150,8 +147,8 @@ export default function JobseekerHome() {
         </Pressable>
       </View>
       <Text className="mb-3 text-sm text-slate-600 dark:text-slate-400">
-        {!jobs.length ? 'Belum ada lowongan aktif. Cek lagi nanti.' : user?.jobPreferences ? 'Lowongan yang sesuai preferensi Anda diutamakan.'
-          : skills.length ? `Berdasarkan lokasi di ${userLocation} dan keahlian Anda.` : `Diutamakan di sekitar ${userLocation}.`}
+        {!jobs.length ? 'Belum ada lowongan aktif.' : user?.jobPreferences ? 'Prioritas sesuai preferensi'
+          : skills.length ? `Prioritas keahlian dan lokasi · ${userLocation}` : `Sekitar ${userLocation}`}
       </Text>
       {recommendations.map(({ job, percent, distance }) => (
         <JobCard
@@ -184,7 +181,7 @@ export default function JobseekerHome() {
         </Pressable>
       </View>
       <View>
-        {!premiumGigs.length && <Text className="text-slate-600 dark:text-slate-300">Belum ada tugas yang bisa diambil.</Text>}
+        {!premiumGigs.length && <Text className="text-slate-600 dark:text-slate-300">Belum ada tugas tersedia.</Text>}
         {premiumGigs.map((gig) => (
           <View key={gig.id} className="w-full shrink-0">
             <GigCard gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />

@@ -36,7 +36,7 @@ export default function EmployerJobsScreen() {
       </ScrollView>
       <View className="gap-3">
         <Text className="text-base font-black text-slate-900 dark:text-white">Milik saya · {visible.length}</Text>
-        {!visible.length && <Card><Text className={body}>{filter === 'Semua' ? 'Anda belum menerbitkan lowongan.' : 'Tidak ada lowongan Anda dengan status ini.'}</Text></Card>}
+        {!visible.length && <Card><Text className={body}>{filter === 'Semua' ? 'Belum ada lowongan.' : 'Tidak ada lowongan dengan status ini.'}</Text></Card>}
         {visible.map(job => {
           const status = jobStatus(job);
           return (

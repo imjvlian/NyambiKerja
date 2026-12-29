@@ -24,7 +24,7 @@ function DeliveryForm({ project, side, onChange }: Props) {
         <Text className="text-xs text-slate-600 dark:text-slate-400">Pastikan pemberi kerja dapat membuka tautan ini.</Text>
       </View>
       <Input label="Catatan penyerahan" value={note} onChangeText={setNote}
-        multiline numberOfLines={3} placeholder="Jelaskan hasil atau perubahan yang dikirim" />
+        multiline numberOfLines={3} placeholder="Rincian hasil atau perubahan" />
       {attempted && error && (
         <Text selectable accessibilityRole="alert" className="text-red-700 dark:text-red-300">{error}</Text>
       )}

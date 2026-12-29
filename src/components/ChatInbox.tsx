@@ -29,7 +29,7 @@ export default function ChatInbox() {
         </Pressable>
       </View>
       {sync === 'failed' && <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => void refreshInbox()}>
-        <Text className="font-semibold text-lime-800 dark:text-primary">Data chat belum diperbarui. Coba lagi</Text>
+        <Text className="font-semibold text-lime-800 dark:text-primary">Chat belum diperbarui. Coba lagi</Text>
       </Pressable>}
       <View className="my-4 flex-row items-center gap-2 rounded-2xl border border-slate-200 bg-white pl-4 dark:border-slate-700 dark:bg-slate-900">
         <Ionicons name="search" size={19} color="#8491a5" />

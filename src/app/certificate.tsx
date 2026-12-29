@@ -60,7 +60,7 @@ export default function CertificateScreen() {
                     value={draft.expires} onChangeText={t => setDraft({ ...draft, expires: formatMonth(t) })} />
                 </View>
               </View>
-              <Text className="text-xs text-slate-600 dark:text-slate-300">Kosongkan akhir masa berlaku jika berlaku seumur hidup.</Text>
+              <Text className="text-xs text-slate-600 dark:text-slate-300">Kosongkan jika berlaku seumur hidup.</Text>
             </Card>
             <Card className="gap-3">
               <Input label="ID kredensial (opsional)" placeholder="Nomor sertifikat atau lisensi"

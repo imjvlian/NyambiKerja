@@ -27,7 +27,7 @@ export function ProfileCertificates({ certificates, accent }: { certificates: Ce
         <Pressable accessibilityRole="button" onPress={add}
           className="flex-row items-center gap-3 rounded-2xl border border-dashed border-slate-300 p-4 dark:border-slate-700">
           <Ionicons name="ribbon-outline" size={24} color="#8492A6" />
-          <Text className="flex-1 text-sm text-slate-600 dark:text-slate-300">Tambahkan sertifikat atau lisensi Anda.</Text>
+          <Text className="flex-1 text-sm text-slate-600 dark:text-slate-300">Belum ada sertifikat.</Text>
         </Pressable>
       )}
       {rows.map(item => (

@@ -17,9 +17,9 @@ const body = 'text-sm leading-5 text-slate-600 dark:text-slate-300';
 const heading = 'text-base font-bold text-slate-900 dark:text-white';
 const labels: Record<BoostReach, string> = { national: 'Nasional', nearby: '50 km', city: 'Satu kota' };
 const descriptions = {
-  national: 'Tampil sebagai unggulan di seluruh Indonesia.',
-  nearby: 'Unggulan dalam perkiraan 50 km dari pusat kota lowongan.',
-  city: 'Unggulan bagi pencari kerja di kota lowongan.',
+  national: 'Seluruh Indonesia',
+  nearby: 'Sekitar 50 km dari pusat kota lowongan',
+  city: 'Kota lowongan',
 };
 
 export default function BoostScreen() {
@@ -65,14 +65,14 @@ export default function BoostScreen() {
         </View>
       )}
       {unavailable ? (
-        <Text className={body}>Lowongan tidak tersedia. Pilih lowongan yang masih aktif.</Text>
+        <Text className={body}>Pilih lowongan aktif.</Text>
       ) : active ? (
         <Card className="gap-2">
           <Text className={heading}>{BOOST_REACH_LABELS[active.reach]}</Text>
           <Text className={body}>Unggulan sampai {new Date(active.expiresAt).toLocaleString('id-ID')}. Paket baru dapat dibeli setelah masa aktif berakhir.</Text>
         </Card>
       ) : !selected ? (
-        <Text className={body}>Sisa waktu lamaran kurang dari tiga hari. Perpanjang batas lamaran sebelum membeli paket.</Text>
+        <Text className={body}>Perpanjang batas lamaran hingga minimal 3 hari.</Text>
       ) : (
         <>
           <Card className="gap-1">
@@ -94,7 +94,7 @@ export default function BoostScreen() {
                 </Pressable>
               );
             })}
-            {plans.length < BOOST_PACKAGES.length && <Text className={body}>Hanya durasi yang selesai sebelum batas lamaran yang tersedia.</Text>}
+            {plans.length < BOOST_PACKAGES.length && <Text className={body}>Durasi mengikuti batas lamaran.</Text>}
           </Card>
           <Text className={body}>Saldo simulasi {formatRupiah(balance)}</Text>
           {balance < amount ? (

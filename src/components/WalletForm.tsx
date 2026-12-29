@@ -47,7 +47,7 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
     ? [100000, 500000, 1000000, 5000000] : [10000, 50000, 100000];
   const title = withdraw ? 'Tarik saldo' : 'Isi saldo';
   const nextBalance = withdraw ? balance - nominal : balance + nominal;
-  const amountError = !nominal ? 'Gunakan angka rupiah utuh, misalnya 50000 atau 50.000.'
+  const amountError = !nominal ? 'Masukkan rupiah bulat, misalnya 50.000.'
     : withdraw && nominal < MIN_WITHDRAWAL ? 'Penarikan minimal ' + formatRupiah(MIN_WITHDRAWAL) + '.'
     : withdraw && nominal > balance ? 'Saldo tersedia tidak mencukupi.'
     : !withdraw && !valid ? 'Isi saldo sandbox Rp10.000 hingga Rp10.000.000.' : '';
@@ -99,7 +99,7 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
                 <Ionicons name="close" size={24} color="#94a3b8" />
               </Pressable>
             </View>
-            <Text className={hint}>{withdraw ? 'Simulasi. Tidak ada uang yang berpindah.' : 'Midtrans Sandbox · Gunakan data uji saja. Saldo simulasi bertambah setelah pembayaran terverifikasi.'}</Text>
+            <Text className={hint}>{withdraw ? 'Simulasi tanpa transfer dana.' : 'Midtrans Sandbox · Gunakan data uji. Saldo simulasi bertambah setelah verifikasi.'}</Text>
             <View className="gap-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 p-4">
               <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">{review ? title : 'Saldo tersedia'}</Text>
               <Text className="text-2xl font-black text-lime-800 dark:text-primary" numberOfLines={1} adjustsFontSizeToFit>
@@ -110,11 +110,11 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
               <>
                 <Text className={label}>{withdraw ? 'Tujuan' : 'Metode pembayaran'}</Text>
                 <Text className={hint}>{withdraw ? target : method}</Text>
-                {withdraw && <Text className={hint}>Saldo ditahan sampai admin meninjau pengajuan. Jika ditolak, saldo dikembalikan.</Text>}
+                {withdraw && <Text className={hint}>Saldo ditahan selama peninjauan dan dikembalikan jika ditolak.</Text>}
                 <Text className={label}>Saldo tersedia setelah konfirmasi</Text>
                 <Text className={hint}>{valid ? formatRupiah(nextBalance) : 'Periksa kembali nominal transaksi.'}</Text>
                 {failed && <Text accessibilityRole="alert" className="text-red-700 dark:text-red-300">
-                  {withdraw ? 'Transaksi belum terkonfirmasi. Periksa riwayat sebelum mencoba lagi.' : 'Snap belum bisa dibuka. Coba lagi atau cek status di Dompet.'}
+                  {withdraw ? 'Belum terkonfirmasi. Periksa riwayat sebelum mencoba lagi.' : 'Pembayaran gagal dibuka. Periksa status di Dompet.'}
                 </Text>}
                 <Button title={withdraw ? 'Konfirmasi penarikan' : 'Pilih metode pembayaran'} disabled={!valid || busy} onPress={submit} />
                 <Button title="Ubah rincian" disabled={busy} variant="outline" onPress={() => setReview(false)} />
@@ -128,7 +128,7 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
                   <Text accessibilityLiveRegion="polite" className="text-red-700 dark:text-red-300">{amountError}</Text>
                 ) : (
                   <Text className={hint}>{nominal ? formatRupiah(nominal) : withdraw
-                    ? 'Minimum ' + formatRupiah(MIN_WITHDRAWAL) : 'Pilih nominal cepat atau isi sendiri.'}</Text>
+                    ? 'Minimum ' + formatRupiah(MIN_WITHDRAWAL) : 'Pilih atau masukkan nominal.'}</Text>
                 )}
                 <View className="flex-row flex-wrap gap-2">
                   {presets.map(value => (
@@ -139,7 +139,7 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
                     </Pressable>
                   ))}
                 </View>
-                {!withdraw ? <Text className={hint}>QRIS, virtual account, dan metode lainnya tersedia di aplikasi.</Text> : (
+                {!withdraw ? <Text className={hint}>QRIS, virtual account, dan lainnya</Text> : (
                   <>
                     <Text className={label}>Bank atau dompet digital</Text>
                     <View className="flex-row flex-wrap gap-2">
@@ -154,7 +154,7 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
                     <Text className={label}>4 digit tujuan simulasi</Text>
                     <TextInput accessibilityLabel="4 digit tujuan simulasi" keyboardType="number-pad" autoComplete="off"
                       value={digits} onChangeText={text => setDigits(/^\d{0,4}$/.test(text) ? text : '')} placeholder="Contoh 1234" placeholderTextColor="#94a3b8" className={field} />
-                    <Text className={hint}>{target || 'Masukkan tepat 4 digit contoh. Hindari nomor rekening asli.'}</Text>
+                    <Text className={hint}>{target || 'Gunakan 4 digit contoh. Hindari rekening asli.'}</Text>
                   </>
                 )}
                 <Button title="Tinjau transaksi" disabled={!valid} onPress={() => {

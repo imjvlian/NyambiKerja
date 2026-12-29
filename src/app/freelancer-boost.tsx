@@ -43,7 +43,7 @@ function BoostStats() {
           </View>)}
       </View> : <Text className="text-slate-600 dark:text-slate-300">{stats === null ? 'Statistik belum tersedia.' : 'Memuat statistik…'}</Text>}
       <Text className="text-xs leading-5 text-slate-600 dark:text-slate-300">
-        Setiap aktivitas dihitung sekali per perusahaan untuk tiap Boost per hari (UTC).
+        Tiap aktivitas dihitung sekali per perusahaan per hari (UTC) untuk setiap Boost.
       </Text>
     </Card>
   );
@@ -55,7 +55,7 @@ function ServicePromotion({ busy }: { busy: boolean }) {
   return (
     <View className="gap-2">
       <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300">
-        Setiap 15 menit, freelancer dengan Boost aktif bergiliran menempati posisi pertama. Hanya layanan yang sudah terbit dan sesuai pencarian yang bisa tampil.
+        Layanan yang sesuai pencarian bergilir di posisi teratas setiap 15 menit.
       </Text>
       {needsService && (
         <Button variant="outline" title="Terbitkan layanan" disabled={busy}

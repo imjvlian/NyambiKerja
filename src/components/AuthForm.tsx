@@ -11,9 +11,9 @@ import { authMessage, otpDigits, registerAccount, validateAuth, verifyCode, type
 
 const roles = [['job_seeker', 'Pencari kerja'], ['employer', 'Pemberi kerja']] as const;
 const copy = {
-  login: ['Selamat datang', 'Masuk dengan email yang terdaftar.'],
-  register: ['Buat akun', 'Pilih peran untuk akun baru Anda.'],
-  forgot: ['Lupa kata sandi?', 'Kami akan mengirim kode ke email Anda jika akun terdaftar.'],
+  login: ['Masuk', ''],
+  register: ['Buat akun', ''],
+  forgot: ['Lupa kata sandi?', 'Kode akan dikirim ke email terdaftar.'],
 };
 
 export function AuthForm({ page }: { page: AuthPage }) {
@@ -121,8 +121,8 @@ export function AuthForm({ page }: { page: AuthPage }) {
   const action = isCode ? (reset ? 'Simpan kata sandi' : 'Verifikasi dan masuk')
     : register ? 'Daftar' : reset ? 'Kirim kode' : 'Masuk';
   const [title, subtitle] = stage === 'done'
-    ? ['Kata sandi diperbarui', 'Silakan masuk dengan kata sandi baru Anda.']
-    : isCode ? [reset ? 'Kata sandi baru' : 'Verifikasi email', 'Masukkan kode 6 digit dari email untuk ' + address + '.']
+    ? ['Kata sandi diperbarui', 'Masuk dengan kata sandi baru.']
+    : isCode ? [reset ? 'Kata sandi baru' : 'Verifikasi email', 'Masukkan kode 6 digit yang dikirim ke ' + address + '.']
       : copy[page];
 
   return (
@@ -131,9 +131,9 @@ export function AuthForm({ page }: { page: AuthPage }) {
         <View className="gap-3">
           <AppBrand />
           <Text className="text-3xl font-black text-slate-950 dark:text-white">{title}</Text>
-          <Text className="text-base text-slate-600 dark:text-slate-300">{subtitle}</Text>
+          {!!subtitle && <Text className="text-base text-slate-600 dark:text-slate-300">{subtitle}</Text>}
         </View>
-        {stage === 'done' ? <Button title="Kembali masuk" onPress={login} /> : (
+        {stage === 'done' ? <Button title="Masuk" onPress={login} /> : (
           <>
             <Card className="gap-4">
               <View pointerEvents={busy ? 'none' : 'auto'} className="gap-4">
@@ -181,7 +181,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
             </Card>
             <Pressable disabled={busy} accessibilityRole="button" onPress={isCode ? leaveCode : page === 'login' ? () => router.push('/(auth)/register') : login}
               className="min-h-12 items-center justify-center">
-              <Text className="font-bold text-primary-700 dark:text-primary">{isCode ? 'Ubah email' : page === 'login' ? 'Belum punya akun? Daftar' : 'Kembali masuk'}</Text>
+              <Text className="font-bold text-primary-700 dark:text-primary">{isCode ? 'Ubah email' : page === 'login' ? 'Belum punya akun? Daftar' : 'Kembali ke halaman masuk'}</Text>
             </Pressable>
           </>
         )}

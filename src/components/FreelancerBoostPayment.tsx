@@ -61,19 +61,19 @@ export function FreelancerBoostPayment({ plan, eligible, profileReady, balance, 
     if (remaining === undefined || busy || !eligible) return;
     Alert.alert('Konfirmasi Boost Freelancer',
       plan.name + ' · ' + plan.days + ' hari\nSaldo dipotong ' + formatRupiah(plan.price) +
-      '. Sisa saldo ' + formatRupiah(remaining) + '.\n\nSaldo simulasi. Masa Boost langsung berjalan meski belum ada layanan yang terbit.',
+      '. Sisa saldo ' + formatRupiah(remaining) + '.\n\nSimulasi. Boost langsung aktif meski belum ada layanan terbit.',
       [{ text: 'Batal', style: 'cancel' }, { text: 'Bayar', onPress: () => void pay() }]);
   }
 
   return (
     <View className="gap-3">
       <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300">
-        Pembayaran memakai saldo simulasi. Terbitkan layanan sebelum membeli agar Boost bisa langsung digunakan.
+        Pembayaran menggunakan saldo simulasi.
       </Text>
       {!!message && (
         <View className="gap-2">
           <Text accessibilityRole="alert" className="text-sm text-red-700 dark:text-red-300">{message}</Text>
-          <Button variant="outline" title="Periksa status dan paket" onPress={onRefresh} />
+          <Button variant="outline" title="Periksa status" onPress={onRefresh} />
         </View>
       )}
       {!eligible ? (

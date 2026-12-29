@@ -22,9 +22,6 @@ export default function ApplicantsScreen() {
           <Text className="font-bold text-slate-950">Cari freelancer</Text>
         </Pressable>
       </View>
-      <Text className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-        Tinjau lamaran masuk dan perbarui status seleksi.
-      </Text>
       <RecruitmentSync />
 
       <Button title="Proyek freelance" variant="outline" className="mt-4" onPress={() => router.push('/projects')} />

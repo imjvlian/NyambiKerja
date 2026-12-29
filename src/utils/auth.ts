@@ -11,7 +11,7 @@ function validPhone(phone: string) {
 
 export function validateAuth(page: AuthPage, email: string, password: string, name: string, code?: string,
   registration?: { phone: string; confirmation: string }) {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Periksa alamat email Anda.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Periksa alamat email.';
   if (code !== undefined && !/^\d{6}$/.test(code)) return 'Masukkan 6 digit kode dari email.';
   if (page === 'register' && !code && (!name.trim() || name.trim().length > 100)) return 'Isi nama dengan 1–100 karakter.';
   if (page === 'login' && !password) return 'Masukkan kata sandi.';
@@ -20,9 +20,9 @@ export function validateAuth(page: AuthPage, email: string, password: string, na
   }
   if (page === 'register' && code === undefined) {
     const { phone = '', confirmation = '' } = registration ?? {};
-    if (!phone.trim()) return 'Masukkan nomor HP Anda.';
+    if (!phone.trim()) return 'Masukkan nomor HP.';
     if (!validPhone(phone)) return 'Gunakan nomor HP dengan 8–15 digit.';
-    if (!confirmation) return 'Ulangi kata sandi Anda.';
+    if (!confirmation) return 'Ulangi kata sandi.';
     if (password !== confirmation) return 'Kata sandi dan konfirmasi tidak sama.';
   }
   return '';
@@ -41,7 +41,7 @@ export function authMessage(error: unknown) {
     case 'same_password': return 'Gunakan kata sandi yang berbeda dari sebelumnya.';
     case 'email_address_invalid':
     case 'validation_failed': return 'Periksa kembali email dan data yang dimasukkan.';
-    case 'profile_missing': return 'Profil belum dapat dimuat. Silakan masuk kembali.';
+    case 'profile_missing': return 'Profil gagal dimuat. Masuk kembali.';
     case 'user_already_exists': return 'Periksa email Anda atau coba masuk.';
     default: return 'Permintaan belum berhasil. Periksa koneksi dan coba lagi.';
   }

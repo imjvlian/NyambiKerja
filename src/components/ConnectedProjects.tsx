@@ -101,13 +101,13 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
       if (useAppStore.getState().user?.authId !== account) return;
       if (operation === 'publish_project') {
         setTitle(''); setScope(''); setPrice('');
-        Alert.alert('Publikasi berhasil', 'Anda dapat menutup publikasi kapan saja.');
+        Alert.alert('Publikasi berhasil', 'Publikasi dapat ditutup kapan saja.');
       }
       if (operation === 'offer_project') {
         select(undefined); setBrief(''); setPrice(''); setTab(0);
       }
     } catch {
-      Alert.alert('Perubahan belum terkonfirmasi', 'Periksa koneksi dan status terbaru. Hanya satu penawaran tertunda per pasangan untuk setiap publikasi.');
+      Alert.alert('Perubahan belum terkonfirmasi', 'Periksa koneksi dan penawaran tertunda untuk publikasi ini.');
     } finally {
       await refreshProjects();
       locked.current = false;
@@ -120,7 +120,7 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
       || !/^\d+$/.test(days) || +days < 1 || +days > 365 || !/^\d+$/.test(revisions) || +revisions > 20) {
       return Alert.alert('Periksa publikasi', 'Isi judul minimal 3 karakter, deskripsi minimal 10 karakter, harga positif, durasi 1–365 hari dan 0–20 revisi.');
     }
-    Alert.alert('Terbitkan untuk pengguna lain?', 'Nama tampilan dan rincian publikasi akan terlihat oleh pengguna yang masuk. Hindari data pribadi.', [
+    Alert.alert('Terbitkan untuk pengguna lain?', 'Pengguna lain dapat melihat nama dan publikasi Anda. Hindari data pribadi.', [
       { text: 'Batal' }, { text: 'Terbitkan', onPress: () => void send('publish_project',
         { title, scope, price: +price, days: +days, revisions: +revisions }) },
     ]);
@@ -158,7 +158,6 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
         {tab === 0 && <>
           {!projects.length && sync === 'ready' && <Card className="gap-3">
             <Text className={titleStyle}>Belum ada penawaran</Text>
-            <Text className={body}>Cari {employer ? 'layanan freelancer' : 'proyek terbuka'} atau terbitkan {employer ? 'kebutuhan Anda' : 'layanan Anda'} untuk menerima penawaran.</Text>
             <Button title={employer ? 'Cari freelancer' : 'Cari proyek'} onPress={() => setTab(1)} />
           </Card>}
           {projects.map(item => <Pressable accessibilityRole="button" key={item.id}

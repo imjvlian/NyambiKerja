@@ -19,7 +19,7 @@ export function LocationPicker({ visible, onClose }: LocationPickerProps) {
 
   return (
     <View className="mt-3">
-      <Text className="font-bold text-slate-900 dark:text-white mb-3">Pilih Lokasi</Text>
+      <Text className="font-bold text-slate-900 dark:text-white mb-3">Pilih lokasi</Text>
 
       <Pressable
         onPress={() => {

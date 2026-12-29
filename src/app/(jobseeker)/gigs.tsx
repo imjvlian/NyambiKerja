@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/Button';
 import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { GigCard } from '@/components/GigCard';
-import { Card } from '@/components/ui/Card';
 
 export default function GigsScreen() {
   const gigs = useGigs();
@@ -12,9 +11,6 @@ export default function GigsScreen() {
   return (
     <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <Text className="text-2xl font-black text-slate-900 dark:text-white">Sampingan</Text>
-      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-        Pilih tugas dan kirim bukti untuk mendapatkan imbalan.
-      </Text>
 
       <Button title="Proyek freelance" variant="outline" className="mt-4" onPress={() => router.push('/projects')} />
       <TaskSync empty={!gigs.length} />
@@ -24,12 +20,6 @@ export default function GigsScreen() {
         ))}
       </View>
 
-      <Card className="mt-5">
-        <Text className="font-bold text-slate-900 dark:text-white">Cara kerjanya</Text>
-        <Text className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-300">
-          1. Pilih tugas, lalu baca langkah pengerjaannya.{'\n'}2. Kerjakan melalui aplikasi terkait (Instagram, Google Maps, dan lain-lain).{'\n'}3. Unggah bukti, lalu klaim imbalan setelah diverifikasi pemberi kerja.
-        </Text>
-      </Card>
     </ScrollView>
   );
 }

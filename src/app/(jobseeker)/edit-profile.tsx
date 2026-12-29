@@ -113,8 +113,8 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
     const { fields } = profileCompletion({ ...user, ...draft }, nextSkills.map(item => item.name));
     const valid = (key: ProfileField) => fields.some((item) => item.key === key && item.complete);
     if (show('name') && !valid('name')) return Alert.alert('Isi nama lengkap Anda.');
-    if (show('email') && !valid('email')) return Alert.alert('Periksa kembali alamat email Anda.');
-    if (show('phone') && draft.phone && !valid('phone')) return Alert.alert('Nomor HP harus berisi 8 hingga 15 digit.');
+    if (show('email') && !valid('email')) return Alert.alert('Periksa alamat email.');
+    if (show('phone') && draft.phone && !valid('phone')) return Alert.alert('Gunakan 8–15 digit.');
     if (show('education') && draft.education.some((item) => !item.sekolah.trim())) {
       return Alert.alert('Isi nama sekolah atau perguruan tinggi.');
     }
@@ -136,7 +136,7 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <ScreenHeading title={section === 'all' ? 'Edit profil' : profileLabels[section]} />
-        {show('photo') && user?.authId && <Text className="mb-2 text-sm text-slate-500 dark:text-slate-300">Foto profil dapat dilihat melalui tautan publik. Maksimal 5 MB.</Text>}
+        {show('photo') && user?.authId && <Text className="mb-2 text-sm text-slate-500 dark:text-slate-300">Foto profil bersifat publik. Maks. 5 MB.</Text>}
         {show('photo') && (
           <View className="mt-3 items-center gap-2">
             <Pressable accessibilityRole="button" accessibilityLabel="Ganti foto profil" onPress={handleChangePhoto} className="relative">

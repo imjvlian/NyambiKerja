@@ -63,7 +63,7 @@ export default function CompanyProfileScreen() {
   }
 
   function confirmLogout() {
-    Alert.alert('Keluar dari akun?', 'Anda perlu masuk kembali untuk mengelola perusahaan.', [
+    Alert.alert('Keluar dari akun?', 'Masuk kembali untuk mengelola perusahaan.', [
       { text: 'Batal', style: 'cancel' },
       { text: 'Keluar', style: 'destructive', onPress: () => logout() },
     ]);
@@ -99,11 +99,11 @@ export default function CompanyProfileScreen() {
         <Card className="gap-4">
           <Text className="text-lg font-black text-slate-900 dark:text-white">Edit profil</Text>
           <Button title={logo ? 'Ganti logo' : 'Pilih logo'} variant="outline" disabled={saving} onPress={pickLogo} />
-          <Text className="text-sm text-slate-500 dark:text-slate-300">Logo dapat dilihat melalui tautan publik. Maksimal 5 MB.</Text>
+          <Text className="text-sm text-slate-500 dark:text-slate-300">Logo bersifat publik. Maks. 5 MB.</Text>
           <Input label="Nama perusahaan" {...field('name')} />
           <Input label="Kota atau kabupaten" {...field('city')} />
           <Input label="Bidang usaha" {...field('industry')} />
-          <Input label="Deskripsi perusahaan" placeholder="Ceritakan kegiatan dan lingkungan kerja perusahaan"
+          <Input label="Deskripsi perusahaan" placeholder="Kegiatan dan lingkungan kerja"
             {...field('description')} multiline numberOfLines={4} />
           <Text className="text-xs text-slate-600 dark:text-slate-400">Minimal 20 karakter · {draft.description.trim().length}/600</Text>
           <Input label="Situs (opsional)" placeholder="https://contoh.id" {...field('website')} />
@@ -122,7 +122,7 @@ export default function CompanyProfileScreen() {
                 {!!company.website && <Text selectable className="font-semibold text-blue-700 dark:text-blue-300">{company.website}</Text>}
               </>
             ) : (
-              <Text className="leading-6 text-slate-600 dark:text-slate-300">Tambahkan kota, bidang usaha, dan deskripsi agar calon pelamar mengenal perusahaan Anda.</Text>
+              <Text className="leading-6 text-slate-600 dark:text-slate-300">Lengkapi kota, bidang usaha, dan deskripsi.</Text>
             )}
             {reviews.length > 0 && (
               <Text className="font-semibold text-slate-700 dark:text-slate-200">

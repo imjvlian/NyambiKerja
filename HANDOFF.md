@@ -6,7 +6,9 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 08.10.9 selesai. 08.10 lengkap. Uji rollback pekerja, dua perusahaan dan admin mencakup pembelian, promosi, statistik, perubahan harga, kedaluwarsa dan pembelian ulang. 153 tes aplikasi, typecheck, lint, 15 skrip SQL dan smoke Android lulus. HP tetap dalam sesi pekerja. Tampilan perusahaan dan admin diuji lewat pratinjau sintetis sementara yang sudah dihapus. Uji UI lintas sesi nyata masih terbuka bersama 08.9b. Lanjut audit persiapan rilis 09. Pembayaran Boost tetap simulasi.
+- 09.2 bagian teks antarmuka selesai atas permintaan pemilik. Gunakan bahasa Indonesia profesional, singkat dan konsisten. Menu cukup dengan nama tindakan. Hindari deskripsi yang mengulang judul atau tombol. Pertahankan informasi biaya, privasi, simulasi, batasan, status dan konfirmasi penting. Uji HP pekerja mencakup Sampingan, Profil, Lamaran, Dompet dan Boost. Belum ada uji visual ulang sesi perusahaan, admin dan tamu. Lanjut 09.1 audit fungsi, navigasi dan simulasi sesuai ROADMAP.md. Sisa 08.9b tetap terbuka.
+
+- 08.10 selesai. Uji SQL lintas akun sintetis dan pratinjau tampilan peran terpisah lulus. Pembayaran Boost tetap simulasi.
 
 - Pemilik hanya memiliki satu HP. Sesi pekerja dipulihkan setelah Expo Go dibuka ulang. Saldo, riwayat dan daftar pesanan tertunda konsisten. Uji dua perangkat ditunda sampai tersedia, bukan syarat memulai 08.10. Jangan mengganti sesi akun tanpa izin. Uji media, OTP dan pemulihan sandi masih terbuka.
 

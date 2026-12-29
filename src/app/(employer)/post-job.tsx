@@ -90,7 +90,6 @@ function Editor({ previous, draft, companyName, publishJob, saveDraft }: Props) 
           {!!preview.benefits.length && <Text className={heading}>Fasilitas</Text>}
           {preview.benefits.map(item => <Text key={'b-' + item} className={body}>• {item}</Text>)}
         </Card>
-        <Text className={body}>Hanya lowongan aktif yang tampil di pencarian hingga batas lamaran.</Text>
         <Button title={previous ? 'Simpan perubahan' : 'Terbitkan lowongan'} onPress={publish} />
         <Button title="Kembali ke formulir" variant="outline" onPress={() => setPreview(undefined)} />
       </ScrollView>
@@ -108,7 +107,7 @@ function Editor({ previous, draft, companyName, publishJob, saveDraft }: Props) 
       )}
       {!previous && (
         <View className="gap-2">
-          <Text className={body}>{draft ? 'Draf tersimpan di akun ini. Simpan lagi setelah mengedit.' : 'Simpan draf untuk melanjutkan nanti di perangkat ini.'}</Text>
+          <Text className={body}>{draft ? 'Draf tersimpan. Simpan kembali setelah mengedit.' : 'Draf hanya tersedia di perangkat ini.'}</Text>
           <View className="flex-row flex-wrap gap-2">
             <Button title="Simpan draf" variant="outline" onPress={() => {
               if (!saveDraft(form)) return Alert.alert('Draf gagal disimpan');

@@ -51,10 +51,10 @@ export function Landing() {
         <AppBrand />
         <OpportunityArt />
         <Text accessibilityRole="header" className="text-[36px] font-black leading-[41px] tracking-tight text-slate-950 dark:text-white">
-          Kerja sesuai{'\n'}<Text className="text-lime-700 dark:text-primary">ritmemu.</Text>
+          Temukan{'\n'}<Text className="text-lime-700 dark:text-primary">peluang baru</Text>
         </Text>
         <Text className="mb-6 mt-3 text-base leading-6 text-slate-600 dark:text-slate-300">
-          Temukan lowongan, ambil kerja sampingan, atau cari orang yang tepat untuk timmu.
+          Cari pekerjaan atau rekrut tenaga kerja.
         </Text>
         <Pressable accessibilityRole="button" onPress={() => router.push('/(auth)/register')}
           className="min-h-14 flex-row items-center justify-center gap-3 rounded-2xl bg-primary px-5 active:opacity-75">

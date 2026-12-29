@@ -36,9 +36,9 @@ export function ReportModal({ visible, targetTitle, onClose, onSubmit }: Props) 
           <View className="items-center">
             <View className="h-1.5 w-12 rounded-full bg-slate-200 dark:bg-slate-700" />
           </View>
-          <Text className="mt-4 text-xl font-black text-slate-900 dark:text-white">Laporkan Konten</Text>
+          <Text className="mt-4 text-xl font-black text-slate-900 dark:text-white">Laporkan konten</Text>
           <Text className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-300">
-            Laporkan {targetTitle}. Laporan akan ditinjau oleh tim moderasi platform.
+            Laporkan {targetTitle} untuk ditinjau?
           </Text>
 
           <View className="mt-4 gap-2">
@@ -67,7 +67,7 @@ export function ReportModal({ visible, targetTitle, onClose, onSubmit }: Props) 
           <View className="mt-5 flex-row gap-3">
             <Button title="Batal" variant="outline" className="flex-1" onPress={close} />
             <Button
-              title="Kirim Laporan"
+              title="Kirim laporan"
               variant="danger"
               className="flex-1"
               disabled={busy}

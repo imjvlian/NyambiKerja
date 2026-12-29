@@ -48,7 +48,7 @@ export function ProfileResume({ accent }: { accent: string }) {
   }
 
   function confirmDelete() {
-    Alert.alert('Hapus CV dari profil?', 'File asli tetap tersedia di perangkat Anda.', [
+    Alert.alert('Hapus CV dari profil?', 'File asli tetap tersimpan.', [
       { text: 'Batal', style: 'cancel' },
       { text: 'Hapus', style: 'destructive', onPress: async () => {
         if (useAppStore.getState().user !== user) return;
@@ -106,7 +106,7 @@ export function ProfileResume({ accent }: { accent: string }) {
         <Pressable accessibilityRole="button" onPress={pick} disabled={busy}
           className="flex-row items-center gap-3 rounded-2xl border border-dashed border-slate-300 p-4 dark:border-slate-700">
           <Ionicons name="document-text-outline" size={24} color="#8492A6" />
-          <Text className="flex-1 text-sm text-slate-600 dark:text-slate-300">Simpan satu CV di perangkat ini · Maks. 5 MB</Text>
+          <Text className="flex-1 text-sm text-slate-600 dark:text-slate-300">Pilih CV dalam format PDF · Maks. 5 MB</Text>
         </Pressable>
       )}
     </View>

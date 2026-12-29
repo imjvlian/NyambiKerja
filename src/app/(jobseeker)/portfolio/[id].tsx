@@ -107,17 +107,17 @@ export default function PortfolioDetailScreen() {
         <Card className="mt-4 p-5">
           <View className="flex-row items-center gap-2 mb-4">
             <Ionicons name="mail-outline" size={18} color="#D4FF00" />
-            <Text className="font-bold text-slate-900 dark:text-white">Kirim Tawaran Pekerjaan</Text>
+            <Text className="font-bold text-slate-900 dark:text-white">Tawarkan pekerjaan</Text>
           </View>
           <Input
             label="Pesan Tawaran"
             value={offerMessage}
             onChangeText={setOfferMessage}
-            placeholder="Ceritakan singkat pekerjaan yang ingin Anda tawarkan..."
+            placeholder="Rincian pekerjaan"
             multiline
             numberOfLines={4}
           />
-          <Button title="Kirim Tawaran" className="mt-5 w-full" onPress={handleOffer} />
+          <Button title="Kirim tawaran" className="mt-5 w-full" onPress={handleOffer} />
         </Card>
       </View>
     </ScrollView>

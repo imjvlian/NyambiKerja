@@ -31,7 +31,7 @@ function ReviewForm({ project, side, onChange }: Props) {
   return (
     <View className="gap-3">
       <Text className="text-sm text-slate-600 dark:text-slate-300">
-        {remaining ? `Sisa revisi ${remaining} dari ${project.revisions}` : 'Tidak ada sisa revisi dalam kontrak ini.'}
+        {remaining ? `Sisa revisi ${remaining} dari ${project.revisions}` : 'Kuota revisi habis.'}
       </Text>
       {!choice && (
         <>
@@ -42,7 +42,7 @@ function ReviewForm({ project, side, onChange }: Props) {
       {choice === 'approve' && (
         <>
           <Text className="text-slate-700 dark:text-slate-200">
-            Setelah disetujui, kontrak selesai dan Anda tidak dapat meminta revisi lagi.
+            Persetujuan mengakhiri kontrak dan hak revisi.
           </Text>
           <Button title="Setujui dan selesaikan" onPress={() => onChange(reviewDelivery(project, side, { type: 'approve' }))} />
         </>

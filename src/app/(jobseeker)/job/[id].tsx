@@ -111,12 +111,12 @@ export default function JobDetailScreen() {
         }}
       />
       <Pressable onPress={() => router.push('/(jobseeker)/applications')} className="mt-3 items-center py-2">
-        <Text className="font-bold text-primary-700 dark:text-primary uppercase tracking-wider text-sm">Lihat Lamaran Saya</Text>
+        <Text className="font-bold text-primary-700 dark:text-primary uppercase tracking-wider text-sm">Lihat lamaran</Text>
       </Pressable>
       <View className="my-2">
         <ChatLink label="Chat perusahaan" topic={{ kind: 'job', reference: job.id, name: job.company, title: job.title }} />
       </View>
-      <Button title="Laporkan Lowongan" variant="outline" className="mt-1" onPress={() => setReportVisible(true)} />
+      <Button title="Laporkan lowongan" variant="outline" className="mt-1" onPress={() => setReportVisible(true)} />
 
       <Modal visible={applyModalVisible} transparent animationType="slide" onRequestClose={() => { if (!sending) setApplyModalVisible(false); }}>
         <KeyboardAvoidingView behavior="padding" className="flex-1 justify-end bg-black/60">
@@ -135,7 +135,7 @@ export default function JobDetailScreen() {
                   <Ionicons name={attach ? 'checkbox' : 'square-outline'} size={22} color="#65A30D" />
                   <Text className="flex-1 text-slate-800 dark:text-slate-100">Lampirkan salinan {user.resume.name}</Text>
                 </Pressable>
-              ) : <Text className="text-sm text-slate-600 dark:text-slate-300">Tanpa CV · Tambahkan CV melalui Profil jika diperlukan.</Text>}
+              ) : <Text className="text-sm text-slate-600 dark:text-slate-300">Tanpa CV · Tambahkan di Profil</Text>}
               {preview ? (
                 <Text className="rounded-xl bg-slate-100 p-3 text-sm leading-6 text-slate-800 dark:bg-slate-800 dark:text-white">{coverLetter.trim()}</Text>
               ) : (
@@ -160,7 +160,7 @@ export default function JobDetailScreen() {
                   </Text>
                 </Pressable>
               </View>
-              <Text className="text-xs leading-5 text-slate-600 dark:text-slate-300">{user?.authId ? 'Perusahaan pemilik lowongan dapat melihat data di atas dan salinan CV yang Anda lampirkan. Mengganti CV di profil tidak mengubah salinan ini.' : 'Simulasi lokal. Data di atas dan lampiran tersimpan setelah keluar dan bisa dilihat akun pemberi kerja di perangkat ini.'}</Text>
+              <Text className="text-xs leading-5 text-slate-600 dark:text-slate-300">{user?.authId ? 'Perusahaan dapat melihat data dan CV terlampir. Perubahan CV di profil tidak mengubah lampiran.' : 'Simulasi lokal. Data di atas dan lampiran tersimpan setelah keluar dan bisa dilihat akun pemberi kerja di perangkat ini.'}</Text>
               <View className="flex-row gap-3">
                 <Button title="Batal" variant="outline" disabled={sending} onPress={() => setApplyModalVisible(false)} />
                 <Button title={sending ? 'Memproses…' : 'Kirim lamaran'} disabled={sending} className="flex-1" onPress={async () => {
@@ -187,7 +187,7 @@ export default function JobDetailScreen() {
       <Card className="mt-8 p-6 shadow-sm">
         <View className="flex-row items-center gap-2 mb-4">
           <Ionicons name="document-text-outline" size={20} color="#D4FF00" />
-          <Text className="font-bold text-slate-900 dark:text-white text-lg">Deskripsi Pekerjaan</Text>
+          <Text className="font-bold text-slate-900 dark:text-white text-lg">Deskripsi pekerjaan</Text>
         </View>
         <Text className="text-sm leading-7 text-slate-600 dark:text-slate-400">{job.description}</Text>
       </Card>
@@ -230,10 +230,10 @@ export default function JobDetailScreen() {
         onClose={() => setReportVisible(false)}
         onSubmit={async (reason, description) => {
           if (!await addReport({ targetKind: 'job', targetId: job.id, targetTitle: `${job.title} — ${job.company}`, reason, description })) {
-            Alert.alert('Laporan belum dikirim', 'Periksa koneksi dan pastikan tidak ada laporan yang sama menunggu tinjauan.');
+            Alert.alert('Laporan belum dikirim', 'Periksa koneksi atau status laporan sebelumnya.');
             return false;
           }
-          Alert.alert('Laporan Terkirim', 'Terima kasih atas laporan Anda. Tim moderasi akan meninjau lowongan ini.');
+          Alert.alert('Laporan menunggu tinjauan');
           return true;
         }}
       />

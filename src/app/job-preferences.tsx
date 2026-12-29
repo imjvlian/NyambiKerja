@@ -43,7 +43,7 @@ export default function JobPreferencesScreen() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-5 pb-16 pt-6">
         <ScreenHeading title="Preferensi pekerjaan" />
         <Text className="mb-2 mt-1 text-sm leading-5 text-slate-600 dark:text-slate-300">
-          Pilih satu atau beberapa opsi untuk mengurutkan rekomendasi di Beranda. Kosongkan jika fleksibel.
+          Kosongkan jika tidak ada preferensi.
         </Text>
         <FilterChoices title="Bidang pekerjaan" options={categories} value={fields} onChange={setFields} />
         <FilterChoices<JobType> title="Jenis pekerjaan" labels={JOB_TYPE_LABELS}

@@ -188,7 +188,6 @@ export default function ProfileScreen() {
         <Ionicons name="rocket-outline" size={22} color={accent} />
         <View className="flex-1 gap-1">
           <Text className="font-bold text-slate-900 dark:text-white">Boost Freelancer</Text>
-          <Text className="text-sm text-slate-700 dark:text-slate-200">Lihat durasi dan harga promosi profil</Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={accent} />
       </Pressable>
@@ -197,7 +196,6 @@ export default function ProfileScreen() {
         <Ionicons name="options-outline" size={22} color={accent} />
         <View className="flex-1 gap-1">
           <Text className="text-base font-bold text-slate-900 dark:text-white">Preferensi pekerjaan</Text>
-          {!prefs && <Text className="text-sm text-slate-600 dark:text-slate-300">Atur bidang, sistem kerja, dan gaji.</Text>}
           {!!preferenceSummary && <Text numberOfLines={2} className="text-sm text-slate-600 dark:text-slate-300">{preferenceSummary}</Text>}
           {prefs && (prefs.minMonthly || prefs.maxMonthly) ? (
             <Text className="text-sm font-semibold text-lime-800 dark:text-primary">
@@ -242,16 +240,16 @@ export default function ProfileScreen() {
         <Pressable accessibilityRole="button" onPress={() => router.push('/(jobseeker)/portfolio/upload')}
           className="flex-row items-center gap-3 rounded-2xl border border-dashed border-slate-300 p-4 dark:border-slate-700">
           <Ionicons name="images-outline" size={24} color="#8492A6" />
-          <Text className="flex-1 text-sm text-slate-600 dark:text-slate-300">Tambahkan contoh hasil kerja pertama Anda.</Text>
+          <Text className="flex-1 text-sm text-slate-600 dark:text-slate-300">Tambah karya</Text>
         </Pressable>
       )}
 
       <InfoGroup title="Akun">
         <MenuRow icon="settings-outline" title="Pengaturan" onPress={() => router.push('/(jobseeker)/settings')} />
         <MenuRow icon="id-card-outline" title="Verifikasi KTP" detail="Belum terverifikasi"
-          onPress={() => Alert.alert('Verifikasi KTP', 'Verifikasi belum tersedia. Aplikasi tidak menyimpan KTP Anda.')} />
+          onPress={() => Alert.alert('Verifikasi KTP', 'Verifikasi belum tersedia. KTP tidak disimpan.')} />
         <MenuRow icon="shield-checkmark-outline" title="Privasi dan keamanan"
-          onPress={() => Alert.alert('Privasi dan keamanan', 'Perubahan kata sandi dan penghapusan akun belum tersedia.')} />
+          onPress={() => Alert.alert('Privasi dan keamanan', 'Ubah kata sandi dan hapus akun belum tersedia.')} />
       </InfoGroup>
       <InfoGroup title="Bantuan dan kebijakan">
         <MenuRow icon="help-circle-outline" title="Pusat bantuan"
@@ -261,8 +259,8 @@ export default function ProfileScreen() {
       </InfoGroup>
       <Pressable accessibilityRole="button" className="mt-5 min-h-[48px] flex-row items-center justify-center gap-2 rounded-xl bg-red-50 dark:bg-red-500/10"
         onPress={() => Alert.alert('Keluar dari akun?', user?.resume
-          ? 'Salinan CV di aplikasi akan dihapus. File asli tetap tersedia di perangkat Anda.'
-          : 'Anda perlu masuk kembali untuk menggunakan aplikasi.', [
+          ? 'Salinan CV di aplikasi akan dihapus. File asli tetap tersimpan.'
+          : 'Anda perlu masuk kembali.', [
           { text: 'Batal', style: 'cancel' }, { text: 'Keluar', style: 'destructive', onPress: logout },
         ])}>
         <Ionicons name="log-out-outline" size={20} color="#EF4444" />

@@ -19,7 +19,7 @@ export function SubmissionCard({ item }: { item: Submission }) {
   const redacted = employer && stage === 'withdrawn';
   async function toggle() {
     if (employer && !expanded && stage === 'submitted' && !await change(item.id, { type: 'viewed' })) {
-      return Alert.alert('Lamaran belum dapat dibuka. Periksa koneksi dan coba lagi.');
+      return Alert.alert('Lamaran gagal dibuka. Coba lagi.');
     }
     setExpanded(!expanded);
   }
@@ -76,7 +76,7 @@ export function SubmissionCard({ item }: { item: Submission }) {
           <OfferPanel item={item} employer={employer} />
           {!employer && !isClosed(item) && !item.offer && (
             <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
-              onPress={() => Alert.alert('Tarik lamaran?', 'Lamaran akan masuk ke Selesai. Anda tidak bisa melamar ulang untuk posisi ini.', [
+              onPress={() => Alert.alert('Tarik lamaran?', 'Anda tidak dapat melamar kembali untuk posisi ini.', [
                 { text: 'Batal', style: 'cancel' },
                 { text: 'Tarik lamaran', style: 'destructive', onPress: async () => {
                   if (!await change(item.id, { type: 'withdrawn' })) Alert.alert('Status sudah berubah.');

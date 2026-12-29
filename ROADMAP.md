@@ -128,6 +128,17 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 
 Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 dan Rp79.000. Syarat kelayakan mencakup profil minimal 80% lengkap dan satu portofolio. Batasi promosi hingga dua dari sepuluh hasil dengan mempertimbangkan keahlian dan lokasi.
 
-## Tahap berikutnya yang perlu diaudit
+## 09 — Persiapan rilis
 
-- [ ] 09 Persiapan rilis
+- [ ] 09.1 Audit fungsi, navigasi dan fitur simulasi untuk setiap peran
+- [ ] 09.2 Penyempurnaan tampilan dan pengalaman pengguna
+  - [x] Ringkas teks antarmuka pekerja, perusahaan dan admin. Hilangkan deskripsi yang mengulang judul atau tindakan.
+  - [ ] Periksa tema, ukuran layar, keyboard, navigasi, serta tampilan saat memuat, kosong dan gagal
+- [ ] 09.3 Autentikasi, pemulihan dan penghapusan akun
+- [ ] 09.4 Backend, media, sinkronisasi dan pemisahan lingkungan
+- [ ] 09.5 Pembayaran, penarikan dan monetisasi
+- [ ] 09.6 Notifikasi dan preferensi
+- [ ] 09.7 Keamanan, privasi dan dokumen legal
+- [ ] 09.8 Performa, stabilitas dan pemantauan
+- [ ] 09.9 Uji alur lengkap, lintas akun dan regresi
+- [ ] 09.10 Build beta Android dan persiapan distribusi

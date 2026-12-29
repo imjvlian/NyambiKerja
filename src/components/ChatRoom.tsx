@@ -43,7 +43,7 @@ export default function ChatRoom() {
         </View>
       </View>
       <Text onPress={connected ? () => void refreshInbox() : undefined} className="px-5 py-3 text-center text-xs text-slate-600 dark:text-slate-400">
-        {connected ? sync === 'failed' ? 'Koneksi terganggu · Ketuk untuk memuat ulang' : 'Percakapan privat · Muat ulang' : 'Simulasi lokal · Balasan otomatis'}
+        {connected ? sync === 'failed' ? 'Koneksi terputus · Coba lagi' : 'Percakapan privat · Muat ulang' : 'Simulasi lokal · Balasan otomatis'}
       </Text>
       <FlatList ref={list} data={messages} inverted className="flex-1" contentContainerClassName="gap-3 px-5 py-3"
         keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"

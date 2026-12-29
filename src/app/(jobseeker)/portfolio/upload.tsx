@@ -82,11 +82,10 @@ export default function PortfolioUploadScreen() {
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <ScreenHeading title="Tambah portofolio" />
-        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">Bagikan hasil kerja Anda untuk ditampilkan di profil.</Text>
 
         <View className="mt-4 gap-4">
           <Input label="Judul portofolio" value={title} onChangeText={setTitle} placeholder="Contoh: Desain Logo Perusahaan X" />
-          <Input label="Deskripsi" value={description} onChangeText={setDescription} placeholder="Ceritakan singkat tentang hasil pekerjaan ini..." multiline numberOfLines={3} />
+          <Input label="Deskripsi" value={description} onChangeText={setDescription} placeholder="Deskripsi karya" multiline numberOfLines={3} />
         </View>
 
         <Card className="mt-6 gap-3 p-5">
@@ -115,7 +114,7 @@ export default function PortfolioUploadScreen() {
             <>
               {mediaKind === 'image' && !!url && <Image source={{ uri: url }} className="h-44 w-full rounded-xl" resizeMode="contain" />}
               <Text className="text-sm text-slate-500 dark:text-slate-300">
-                {mediaKind === 'image' ? 'Gambar akan memiliki tautan publik. JPG, PNG, WebP hingga 5 MB.' : filename || 'PDF privat hingga 5 MB.'}
+                {mediaKind === 'image' ? 'Gambar bersifat publik. JPG, PNG, atau WebP, maks. 5 MB.' : filename || 'PDF privat hingga 5 MB.'}
               </Text>
               <Button title={mediaKind === 'image' ? 'Pilih gambar' : 'Pilih PDF'} disabled={busy} onPress={pick} variant="outline" />
             </>

@@ -119,7 +119,7 @@ export default function CreateResume() {
             <Card className="gap-2">
               <Text className="font-bold text-slate-900 dark:text-white">{name}</Text>
               <Text className="text-sm text-slate-600 dark:text-slate-300">{pdf.pages} halaman · {resumeSize(pdf.file.size)}</Text>
-              <Text className="text-sm text-slate-600 dark:text-slate-300">Simpan atau bagikan PDF sebelum meninggalkan halaman ini.</Text>
+              <Text className="text-sm text-slate-600 dark:text-slate-300">Simpan atau bagikan PDF sebelum keluar.</Text>
               <View className="flex-row gap-2">
                 <Button title="Pratinjau" variant="outline" className="flex-1" disabled={busy} onPress={() => perform('preview')} />
                 <Button title="Bagikan" variant="outline" className="flex-1" disabled={busy} onPress={() => perform('share')} />

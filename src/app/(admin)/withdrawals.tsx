@@ -27,7 +27,7 @@ function WithdrawalCard({ item }: { item: Withdrawal }) {
   function confirm(approve: boolean) {
     if (!approve && !reason) return;
     const effect = approve
-      ? 'Saldo yang ditahan akan dicatat sebagai penarikan selesai.'
+      ? 'Penarikan akan ditandai selesai.'
       : reason + '. Saldo yang ditahan akan dikembalikan.';
     Alert.alert(
       approve ? 'Setujui penarikan?' : 'Tolak penarikan?',
@@ -119,7 +119,7 @@ function WithdrawalList({ withdrawals }: { withdrawals: Withdrawal[] }) {
             <Text className="text-2xl font-black tabular-nums text-lime-800 dark:text-primary">
               {formatRupiah(pending.reduce((sum, item) => sum + item.amount, 0))}
             </Text>
-            <Text className="mt-1 text-sm text-slate-600 dark:text-slate-300">Simulasi penarikan. Tidak ada transfer dana.</Text>
+            <Text className="mt-1 text-sm text-slate-600 dark:text-slate-300">Simulasi tanpa transfer dana.</Text>
           </View>
           <View className="flex-row gap-2">
             {filters.map(label => (
@@ -136,7 +136,7 @@ function WithdrawalList({ withdrawals }: { withdrawals: Withdrawal[] }) {
       }
       ListEmptyComponent={
         <Text accessibilityLiveRegion="polite" className="py-8 text-center text-slate-600 dark:text-slate-300">
-          {waiting ? 'Tidak ada pengajuan yang menunggu.' : 'Belum ada pengajuan yang diproses.'}
+          {waiting ? 'Tidak ada pengajuan tertunda.' : 'Belum ada pengajuan yang diproses.'}
         </Text>
       } />
   );

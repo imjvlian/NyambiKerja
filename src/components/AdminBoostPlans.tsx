@@ -83,8 +83,8 @@ export function AdminBoostPlans() {
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-3 px-5 pt-6"
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
       <ScreenHeading title="Paket Boost Freelancer" />
-      {!account ? <Text className={body}>Halaman ini hanya tersedia untuk admin.</Text>
-        : failed ? <Text accessibilityRole="alert" className={body}>Paket belum bisa dimuat. Periksa koneksi dan akses admin.</Text>
+      {!account ? <Text className={body}>Khusus admin.</Text>
+        : failed ? <Text accessibilityRole="alert" className={body}>Paket gagal dimuat. Periksa akses admin.</Text>
         : !plans ? <ActivityIndicator accessibilityLabel="Memuat paket" />
         : !plans.length ? <Text className={body}>Belum ada paket.</Text>
         : <>
@@ -93,7 +93,7 @@ export function AdminBoostPlans() {
             <Text className="text-2xl font-black text-lime-800 dark:text-primary">
               {formatRupiah(plans.reduce((sum, p) => sum + Number(p.revenue), 0))}
             </Text>
-            <Text className={body}>Perubahan harga dan status hanya berlaku untuk pembelian baru.</Text>
+            <Text className={body}>Perubahan hanya berlaku untuk pembelian baru.</Text>
           </Card>
           {plans.map(plan => (
             <Card key={plan.id} className="gap-3">
@@ -111,7 +111,7 @@ export function AdminBoostPlans() {
               {draft?.id === plan.id ? saving ? <ActivityIndicator accessibilityLabel="Menyimpan paket" /> : <>
                 <Input label="Harga paket (Rp)" keyboardType="number-pad" value={draft.price}
                   onChangeText={value => edit({ ...draft, price: value })} />
-                {!valid && <Text className="text-sm text-red-700 dark:text-red-300">Masukkan angka 1 sampai 2.147.483.647 tanpa pemisah.</Text>}
+                {!valid && <Text className="text-sm text-red-700 dark:text-red-300">Gunakan 1–2.147.483.647 tanpa pemisah.</Text>}
                 <View className="min-h-12 flex-row items-center justify-between gap-2">
                   <Text className={body}>Tampilkan di katalog</Text>
                   <Switch accessibilityLabel="Tampilkan di katalog" value={draft.active}

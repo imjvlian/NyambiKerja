@@ -31,7 +31,7 @@ export default function EmployerProofsScreen() {
   function review(worker: string, id: string, approved: boolean, reward: number) {
     Alert.alert(approved ? 'Setujui dan bayar?' : 'Tolak bukti?',
       approved ? 'Saldo simulasi Anda akan berkurang ' + formatRupiah(reward) + ' dan masuk ke dompet pekerja.'
-        : 'Pekerja tidak menerima imbalan untuk bukti ini.', [
+        : 'Pekerja tidak akan menerima imbalan.', [
         { text: 'Batal', style: 'cancel' },
         { text: approved ? 'Setujui' : 'Tolak', onPress: async () => {
           if (!await completeGig(worker, id, approved)) Alert.alert('Belum dapat diproses', 'Periksa saldo dan status bukti.');
@@ -42,17 +42,14 @@ export default function EmployerProofsScreen() {
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
       <BackButton className="mb-2 self-start" />
-      <Text className="mt-2 text-2xl font-black text-slate-900 dark:text-white">Verifikasi Bukti Tugas</Text>
-      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-        Periksa bukti pengerjaan. Jika disetujui, imbalan akan masuk ke saldo pekerja.
-      </Text>
+      <Text className="mt-2 text-2xl font-black text-slate-900 dark:text-white">Verifikasi bukti</Text>
 
       <TaskSync />
       {submitted.length === 0 ? (
         <View className="mt-10 items-center gap-3 px-6">
           <Ionicons name="receipt-outline" size={48} color="#D4FF00" />
           <Text className="text-center text-base font-semibold text-slate-500 dark:text-slate-300">
-            Tidak ada bukti yang menunggu verifikasi.
+            Tidak ada bukti tertunda.
           </Text>
         </View>
       ) : (

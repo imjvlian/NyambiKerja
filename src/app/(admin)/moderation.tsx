@@ -14,7 +14,7 @@ export default function ModerationQueue() {
   function confirm(kind: string, id: string, block: boolean, report?: string) {
     const label = block ? 'Blokir konten' : report ? 'Abaikan laporan' : 'Buka blokir';
     Alert.alert(label + '?', block ? 'Konten akan disembunyikan. Pemilik tidak dapat mengaktifkannya selama diblokir.' :
-      report ? 'Laporan akan ditutup.' : 'Pemilik dapat mengaktifkan kembali konten secara manual.', [
+      report ? 'Laporan akan ditutup.' : 'Pemilik dapat mengaktifkan kembali konten.', [
       { text: 'Batal' }, { text: label, onPress: async () => {
         if (!await moderate(kind,id,block,report)) Alert.alert('Keputusan belum tersimpan', 'Periksa akses dan status terbaru.');
       } },
@@ -39,7 +39,7 @@ export default function ModerationQueue() {
       </View>
       {failed ? <Text className={body}>Data belum diperbarui. Periksa koneksi dan akses admin.</Text> :
         !dashboard ? <Text className={body}>Memuat data…</Text> :
-        !(tab ? items : pending).length && <Text className={body}>Tidak ada item dalam daftar ini.</Text>}
+        !(tab ? items : pending).length && <Text className={body}>Belum ada data.</Text>}
       {tab === 0 ? pending.map(item => <Card key={item.id} className="gap-2">
         <Text className={heading}>{item.targetTitle}</Text>
         <Text className={body}>{item.date} · {item.reason}</Text>

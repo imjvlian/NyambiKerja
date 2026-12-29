@@ -121,7 +121,7 @@ export default function SearchScreen() {
       <View className="mt-4 flex-row items-center rounded-2xl border border-slate-200 bg-slate-50 pl-4 pr-1 dark:border-slate-700 dark:bg-slate-900">
         <Ionicons name="search" size={21} color="#64748B" />
         <TextInput
-          accessibilityLabel="Cari posisi, perusahaan, atau keahlian"
+          accessibilityLabel="Posisi, perusahaan, atau keahlian"
           value={query}
           onChangeText={setQuery}
           onFocus={() => setLocationOptionsVisible(false)}
@@ -246,7 +246,7 @@ export default function SearchScreen() {
           <Ionicons name="search-outline" size={32} color="#94A3B8" />
           <Text className="mt-3 text-center text-lg font-bold text-slate-900 dark:text-white">Belum ada yang cocok</Text>
           <Text className="mt-1 text-center text-sm text-slate-600 dark:text-slate-300">
-            Coba ubah kata kunci atau filter yang dipilih.
+            Ubah kata kunci atau filter.
           </Text>
           <Pressable accessibilityRole="button" onPress={resetSearch} className="mt-5 rounded-full bg-primary px-5 py-3">
             <Text className="font-bold text-slate-950">Lihat semua lowongan</Text>

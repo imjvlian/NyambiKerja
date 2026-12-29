@@ -110,28 +110,28 @@ export default function GigDetailScreen() {
       {status === 'verified' && (
         <Card className="mt-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
           <Text className="text-sm font-semibold text-green-700 dark:text-green-300">
-            ✅ Tugas selesai — imbalan {formatRupiah(claim?.reward ?? 0)} telah masuk ke saldo Anda.
+            Tugas selesai. Saldo bertambah {formatRupiah(claim?.reward ?? 0)}.
           </Text>
         </Card>
       )}
       {status === 'rejected' && (
         <Card className="mt-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
           <Text className="text-sm font-semibold text-red-700 dark:text-red-300">
-            ❌ Bukti ditolak oleh pemberi tugas. Silakan coba tugas lain.
+            Bukti ditolak.
           </Text>
         </Card>
       )}
       {status === 'submitted' && (
         <Card className="mt-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
           <Text className="text-sm font-semibold text-blue-700 dark:text-blue-300">
-            ⏳ Bukti telah dikirim, menunggu verifikasi pemberi tugas.
+            Bukti menunggu verifikasi.
           </Text>
         </Card>
       )}
       {isExpired && (
         <Card className="mt-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
           <Text className="text-sm font-semibold text-orange-700 dark:text-orange-300">
-            ⏰ Waktu tugas telah habis. Silakan ambil tugas lain.
+            Waktu pengerjaan habis.
           </Text>
         </Card>
       )}
@@ -151,13 +151,10 @@ export default function GigDetailScreen() {
           {claimed && status === 'claimed' && !isExpired ? (
             <>
               <Card className="mt-4 bg-slate-100 dark:bg-slate-800 p-4">
-                <View className="flex-row items-center justify-between mb-3">
-                  <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">Batas waktu tersisa</Text>
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">Sisa waktu</Text>
                   <Text className="text-lg font-black text-red-600 dark:text-red-400">{timeLabel}</Text>
                 </View>
-                <Text className="text-xs text-slate-500 dark:text-slate-400">
-                  Selesaikan dan kirim bukti sebelum waktu habis.
-                </Text>
               </Card>
 
               <Pressable
@@ -173,13 +170,13 @@ export default function GigDetailScreen() {
                   </>
                 ) : (
                   <>
-                    <Text className="font-bold text-slate-900 dark:text-white">Ketuk untuk memilih bukti dari galeri</Text>
+                    <Text className="font-bold text-slate-900 dark:text-white">Pilih bukti dari galeri</Text>
                     <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">Yang dibutuhkan: {gig.proofRequired}</Text>
                   </>
                 )}
               </Pressable>
 
-              {connected && <Text className="mt-3 text-sm text-slate-600 dark:text-slate-300">Bukti privat untuk verifikasi perusahaan. JPG, PNG atau WebP hingga 5 MB.</Text>}
+              {connected && <Text className="mt-3 text-sm text-slate-600 dark:text-slate-300">Bukti privat untuk perusahaan. JPG, PNG, atau WebP, maks. 5 MB.</Text>}
               <Button
                 title={sending ? 'Mengirim…' : 'Kirim Bukti & Tunggu Verifikasi'}
                 disabled={!proofUri || sending}
@@ -190,13 +187,13 @@ export default function GigDetailScreen() {
                   const sent = await submitGigProof(gig.id, proofUri);
                   setSending(false);
                   if (!sent) return Alert.alert('Bukti gagal dikirim', 'Periksa status tugas dan batas waktu.');
-                  Alert.alert('Bukti Terkirim', 'Pemberi tugas akan memverifikasi bukti Anda segera.');
+                  Alert.alert('Bukti menunggu verifikasi');
                 }}
               />
             </>
           ) : (
             <Button
-              title="Ambil Tugas"
+              title="Ambil tugas"
               className="mt-6"
               onPress={async () => {
                 if (!await claimGig(gig.id)) return Alert.alert('Tugas tidak tersedia', 'Periksa status dan sisa kuota.');
@@ -213,20 +210,20 @@ export default function GigDetailScreen() {
             Anda menilai pemberi tugas {myEmployerRating.stars}/5
           </Text>
         ) : (
-          <Button title="Beri Rating Pemberi Tugas" variant="outline" className="mt-3" onPress={() => setRatingVisible(true)} />
+          <Button title="Nilai pemberi tugas" variant="outline" className="mt-3" onPress={() => setRatingVisible(true)} />
         )
       ) : null}
 
-      <Button title="Laporkan Tugas" variant="outline" className="mt-3" onPress={() => setReportVisible(true)} />
+      <Button title="Laporkan tugas" variant="outline" className="mt-3" onPress={() => setReportVisible(true)} />
 
       <RatingModal
         visible={ratingVisible}
-        title="Beri Rating Pemberi Tugas"
+        title="Nilai pemberi tugas"
         subtitle={gig.employerName ? `Bagaimana pengalaman Anda dengan ${gig.employerName}?` : 'Bagaimana pengalaman Anda?'}
         onClose={() => setRatingVisible(false)}
         onSubmit={(stars, comment) => {
           addRating({ targetKind: 'employer', targetKey: `gig:${gig.id}`, stars, comment });
-          Alert.alert('Rating Terkirim', 'Terima kasih atas penilaian Anda.');
+          Alert.alert('Penilaian tersimpan');
         }}
       />
       <ReportModal
@@ -235,10 +232,10 @@ export default function GigDetailScreen() {
         onClose={() => setReportVisible(false)}
         onSubmit={async (reason, description) => {
           if (!await addReport({ targetKind: 'gig', targetId: gig.id, targetTitle: gig.title, reason, description })) {
-            Alert.alert('Laporan belum dikirim', 'Periksa koneksi dan pastikan tidak ada laporan yang sama menunggu tinjauan.');
+            Alert.alert('Laporan belum dikirim', 'Periksa koneksi atau status laporan sebelumnya.');
             return false;
           }
-          Alert.alert('Laporan Terkirim', 'Terima kasih atas laporan Anda. Tim moderasi akan meninjau tugas ini.');
+          Alert.alert('Laporan menunggu tinjauan');
           return true;
         }}
       />

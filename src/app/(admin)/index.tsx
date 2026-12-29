@@ -18,12 +18,10 @@ const STATS: { label: string; value: string; icon: keyof typeof Ionicons.glyphMa
 function MenuCard({
   icon,
   title,
-  hint,
   onPress,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
-  hint: string;
   onPress: () => void;
 }) {
   const theme = useAppStore((s) => s.theme);
@@ -36,7 +34,6 @@ function MenuCard({
           </View>
           <View className="flex-1">
             <Text className="font-bold text-slate-900 dark:text-white">{title}</Text>
-            <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-300">{hint}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
         </View>
@@ -60,10 +57,7 @@ export default function AdminHome() {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-10 pt-6">
-      <Text className="text-2xl font-black text-slate-900 dark:text-white">Selamat datang, {user?.name ?? 'Admin'}</Text>
-      <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-        Panel kontrol pemilik aplikasi. Pantau dan kelola seluruh aktivitas platform.
-      </Text>
+      <Text className="text-2xl font-black text-slate-900 dark:text-white">{user?.name ?? 'Admin'}</Text>
 
       <View className="mt-5 flex-row flex-wrap gap-3">
         {stats.map((s) => (
@@ -77,15 +71,15 @@ export default function AdminHome() {
         ))}
       </View>
 
-      <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Kontrol Operasional</Text>
+      <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Kelola</Text>
       <View className="gap-3">
-        <MenuCard icon="shield-checkmark-outline" title="Moderasi Konten" hint="Tinjau laporan serta blokir lowongan atau tugas" onPress={() => router.push('/(admin)/moderation')} />
-        <MenuCard icon="cash-outline" title="Persetujuan Penarikan" hint="Setujui atau tolak pengajuan penarikan saldo" onPress={() => router.push('/(admin)/withdrawals')} />
-        <MenuCard icon="rocket-outline" title="Boost Freelancer" hint="Atur harga dan pantau penjualan paket" onPress={() => router.push('/admin-boost')} />
-        <MenuCard icon="settings-outline" title="Pengaturan Aplikasi" hint="Simulasi pengaturan lokal" onPress={() => router.push('/(admin)/settings')} />
+        <MenuCard icon="shield-checkmark-outline" title="Moderasi konten" onPress={() => router.push('/(admin)/moderation')} />
+        <MenuCard icon="cash-outline" title="Penarikan saldo" onPress={() => router.push('/(admin)/withdrawals')} />
+        <MenuCard icon="rocket-outline" title="Boost Freelancer" onPress={() => router.push('/admin-boost')} />
+        <MenuCard icon="settings-outline" title="Pengaturan" onPress={() => router.push('/(admin)/settings')} />
       </View>
 
-      <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Lowongan Ter-Boost</Text>
+      <Text className="mb-3 mt-7 text-lg font-black text-slate-900 dark:text-white">Lowongan unggulan</Text>
       {boostedJobs.length > 0 ? (
         <View className="gap-3">
           {boostedJobs.map((job) => (
@@ -105,7 +99,7 @@ export default function AdminHome() {
       ) : (
         <Card>
           <Text className="text-sm text-slate-500 dark:text-slate-300">
-            Belum ada lowongan yang diboost pada sesi ini. Boost yang dibeli pemberi kerja akan tampil di sini.
+            Belum ada lowongan unggulan.
           </Text>
         </Card>
       )}

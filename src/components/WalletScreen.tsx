@@ -135,7 +135,7 @@ export default function WalletScreen() {
           <View>
             <ScreenHeading title={employer ? 'Dompet perusahaan' : 'Dompet saya'} />
             {sync === 'failed' && <Pressable accessibilityRole="button" onPress={() => void refreshWallet()}
-              className="min-h-11 justify-center"><Text className="font-bold text-lime-800 dark:text-primary">Saldo belum diperbarui. Ketuk untuk coba lagi.</Text></Pressable>}
+              className="min-h-11 justify-center"><Text className="font-bold text-lime-800 dark:text-primary">Saldo belum diperbarui. Coba lagi.</Text></Pressable>}
             <View className="mt-2 rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4">
               <View className="flex-row items-center justify-between">
                 <Text className="font-semibold text-slate-600 dark:text-slate-300">Saldo tersedia</Text>
@@ -201,9 +201,6 @@ export default function WalletScreen() {
               <Button title="Isi saldo" disabled={!!sync && sync !== 'ready'} className="flex-1" onPress={() => setModal('topup')} />
               <Button title="Tarik saldo" disabled={!!sync && sync !== 'ready'} variant="outline" className="flex-1" onPress={() => setModal('withdraw')} />
             </View>
-            <Text className="mt-2 text-center text-xs text-slate-600 dark:text-slate-400">
-              Transaksi simulasi tanpa perpindahan uang nyata.
-            </Text>
             {employer && (
               <Button title="Verifikasi bukti tugas" variant="outline" className="mt-3"
                 onPress={() => router.push('/(employer)/proofs')} />
@@ -249,7 +246,7 @@ export default function WalletScreen() {
         )} />
       <WalletTopUpModal resume={resume} visible={modal === 'topup'} onClose={() => { setResume(undefined); setModal(undefined); void check(); }} />
       <WalletWithdrawModal visible={modal === 'withdraw'} onClose={() => setModal(undefined)}
-        onSuccess={() => { reset(); Alert.alert('Menunggu persetujuan admin', 'Saldo ditahan. Periksa statusnya di riwayat transaksi.'); }} />
+        onSuccess={() => { reset(); Alert.alert('Menunggu persetujuan admin', 'Saldo ditahan. Lihat riwayat transaksi.'); }} />
     </View>
   );
 }

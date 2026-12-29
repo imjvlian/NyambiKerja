@@ -52,7 +52,7 @@ export default function ProfilePreview() {
       <View className="mt-5 flex-row gap-2 rounded-2xl bg-slate-100 p-4 dark:bg-slate-900">
         <Ionicons name="lock-closed-outline" size={17} color="#8492A6" />
         <Text className="flex-1 text-sm leading-5 text-slate-600 dark:text-slate-300">
-          Pratinjau ini hanya terlihat oleh Anda. Email, nomor HP, ekspektasi gaji, dan file CV tidak ditampilkan.
+          Hanya Anda yang dapat melihat pratinjau ini. Kontak, gaji, dan CV disembunyikan.
         </Text>
       </View>
     </ScrollView>

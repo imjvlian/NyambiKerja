@@ -24,13 +24,10 @@ export default function SavedJobsScreen() {
         <View className="mt-12 items-center">
           <Ionicons name="bookmark-outline" size={48} color="#94A3B8" />
           <Text className="mt-4 text-lg font-black text-slate-900 dark:text-white">Belum ada lowongan tersimpan</Text>
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300 text-center px-6">
-            Simpan lowongan yang Anda sukai dari halaman Beranda atau Pencarian Lowongan untuk ditemukan nanti di sini.
-          </Text>
           <Pressable
             onPress={() => router.push('/(jobseeker)/lowongan')}
             className="mt-6 items-center py-2">
-            <Text className="font-bold text-primary-700 dark:text-primary">Telusuri Lowongan</Text>
+            <Text className="font-bold text-primary-700 dark:text-primary">Cari lowongan</Text>
           </Pressable>
         </View>
       ) : (

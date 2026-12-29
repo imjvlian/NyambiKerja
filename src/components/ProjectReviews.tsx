@@ -39,7 +39,7 @@ function ReviewForm({ project, side, onChange }: Props) {
       </Text>
       <Text className="text-sm text-slate-600 dark:text-slate-300">
         {side === 'employer' && project.freelancerId ? 'Ulasan tampil di profil freelancer pada perangkat ini.' : 'Ulasan terlihat oleh kedua pihak di proyek ini.'}
-        {' '}Hanya bisa dikirim sekali. Hindari data pribadi.
+        {' '}Hanya sekali. Hindari data pribadi.
       </Text>
       <View className="flex-row flex-wrap justify-center">
         {[1, 2, 3, 4, 5].map(value => (

@@ -21,8 +21,8 @@ export function ChatLink({ topic, label, onConfirm }: { topic: Topic; label: str
       className="min-h-12 flex-row items-center justify-center gap-2 rounded-xl bg-lime-100 px-3 py-2 active:opacity-70 dark:bg-primary/10"
       onPress={() => {
         if (connected && (topic.kind === 'job' || topic.kind === 'freelancer')) {
-          Alert.alert('Buka percakapan?', topic.kind === 'job' ? 'Nama tampilan Anda akan terlihat oleh perusahaan.'
-            : 'Nama tampilan perusahaan Anda akan terlihat oleh freelancer.', [
+          Alert.alert('Buka percakapan?', topic.kind === 'job' ? 'Perusahaan akan melihat nama Anda.'
+            : 'Freelancer akan melihat nama perusahaan Anda.', [
             { text: 'Batal' }, { text: 'Buka', onPress: open },
           ]);
         } else void open();

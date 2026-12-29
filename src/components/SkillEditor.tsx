@@ -33,7 +33,7 @@ export function SkillEditor({ skills, onChange, pending, onPending }: Props) {
         </Pressable>
       </View>
       <Text className="text-sm text-slate-600 dark:text-slate-300">
-        Pisahkan keahlian dengan koma. Ketuk tingkat penguasaan untuk memilih atau membatalkannya.
+        Pisahkan keahlian dengan koma, lalu pilih tingkat penguasaan.
       </Text>
       {skills.map(({ name, level }) => (
         <View key={name} className="rounded-2xl border border-slate-200 px-3 pb-2 dark:border-slate-800 dark:bg-slate-900">

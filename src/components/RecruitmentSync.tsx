@@ -8,7 +8,7 @@ export function RecruitmentSync() {
   return (
     <Pressable accessibilityRole="button" onPress={() => void refreshRecruitment()}
       className="my-2 min-h-11 justify-center rounded-xl bg-slate-100 px-3 dark:bg-slate-800">
-      <Text className="text-sm font-semibold text-lime-800 dark:text-primary">Data belum diperbarui. Ketuk untuk coba lagi.</Text>
+      <Text className="text-sm font-semibold text-lime-800 dark:text-primary">Data belum diperbarui. Coba lagi.</Text>
     </Pressable>
   );
 }
