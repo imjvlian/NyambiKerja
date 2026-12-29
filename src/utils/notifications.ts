@@ -64,8 +64,9 @@ export async function configureNotifications(): Promise<void> {
   try {
     Notifications.setNotificationHandler({
       handleNotification: async notification => {
-        const { recipient, type } = notification.request.content.data ?? {};
-        const show = !!recipient && recipient === activeRecipient()
+        const { recipient, type, remote } = notification.request.content.data ?? {};
+        // Foreground changes already have local notices. Android presents remote alerts in the background.
+        const show = !remote && !!recipient && recipient === activeRecipient()
           && (type === 'interview_reminder' || allowsInstantNotification(type));
         return { shouldShowBanner: show, shouldShowList: show,
           shouldPlaySound: show && !!notification.request.content.sound, shouldSetBadge: false };

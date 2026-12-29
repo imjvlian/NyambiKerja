@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { AppIcon, LaunchScreen } from '@/components/AppBrand';
 import { AdminNoticeDelivery, NoticeDelivery } from '@/components/NoticeDelivery';
 import { NotificationWelcome } from '@/components/NotificationWelcome';
+import { PushSubscription } from '@/components/PushSubscription';
 import { useEffect, useRef, useState } from 'react';
 import { useNotificationRoute } from '@/hooks/useNotificationRoute';
 import { useCatalogClock } from '@/hooks/useEmployer';
@@ -131,6 +132,7 @@ function Navigation() {
     <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-950">
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       {user?.authId && !isGuest && <NotificationWelcome key={user.authId} user={user} />}
+      {user?.authId && !isGuest && <PushSubscription key={user.authId} user={user} />}
       {user?.authId && isAdmin && <AdminNoticeDelivery key={user.authId} account={user.authId} />}
       {user?.authId && (isEmployer || isJobSeeker) && (
         <NoticeDelivery key={user.authId + user.role} account={user.authId} />

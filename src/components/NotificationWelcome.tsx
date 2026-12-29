@@ -37,6 +37,7 @@ export function NotificationWelcome({ user }: { user: AppUser }) {
         return;
       }
       registered = false;
+      if (permission !== 'unavailable' && useAppStore.getState().pushToken) useAppStore.getState().setPushToken(null);
       if (permission !== 'ask' && permission !== 'blocked') return;
       const seen = await AsyncStorage.getItem(key).catch(() => 'skip');
       if (active && id === revision && !seen && !busy.current) setPrompt(permission);

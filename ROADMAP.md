@@ -5,11 +5,12 @@
 - [x] 10.1 Promo aktif di Supabase uji. Uji isolasi SQL dan metadata berkas lulus. APK privat dengan registrasi terbuka atas pilihan pemilik.
 - [x] 10.2 Perbaikan OTP dari Masuk, validasi, aksesibilitas dan keyboard formulir. Uji langsung akun sekali pakai di 08.9b masih tertunda.
 - [x] 10.3 Konfigurasi klien Firebase dan tombol tes push admin ke perangkat sendiri di preview.
-- [ ] 10.3 Pastikan kredensial FCM V1 untuk package baru, uji penerimaan dan ketukan, siapkan pengirim server untuk aktivitas lintas akun saat aplikasi tertutup.
+- [x] 10.3 Keystore dan FCM V1 cocok. Pengirim server chat, lamaran dan moderasi aktif di Supabase uji, dengan uji antrean dan tanda terima sintetis.
+- [ ] 10.3 Uji pengiriman, penerimaan dan ketukan saat aplikasi tertutup pada APK baru.
 - [ ] 10.4 Jalankan [skenario tim](BETA-TEST.md) lintas HP setelah APK siap.
 - [ ] 10.5 Uji transaksi sandbox dan promo pada APK baru. Simulasi batas kuota, pembayaran, retry Boost dan pembatalan iklan lulus.
 - [ ] 10.6 Audit visual, koneksi dan performa lintas halaman pada APK baru.
-- [x] 10.7 Identitas Android dan versi 0.9.9, penanda Beta, laporan manual dan [privasi publik](https://nyambi-kerja--nq8po185d3.expo.app/).
+- [x] 10.7 Identitas Android dan versi 0.9.9, penanda Beta, laporan manual dan [privasi publik](https://nyambi-kerja--q85cbfnlvo.expo.app/).
 - [ ] 10.7 Verifikasi URL di AdMob, build, cek tanda tangan, pasang dan uji APK di HP sebelum dibagikan.
 
 ## Izin notifikasi

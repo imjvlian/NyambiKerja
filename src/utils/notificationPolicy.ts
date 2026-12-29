@@ -49,6 +49,12 @@ export function allowsInstant(preferences: NotificationPreferences, type: unknow
   return preferences.instant && preferences[categoryFor(type)];
 }
 
+export function pushTopics(role: AppUser['role'], preferences: NotificationPreferences) {
+  if (!preferences.instant) return [];
+  const topics: Category[] = role === 'admin' ? ['moderation'] : ['chat', 'applications'];
+  return topics.filter(topic => preferences[topic]);
+}
+
 // Only navigate to known screens for the signed-in role. Never follow a URL from a payload.
 export function notificationRoute(role: AppUser['role'], type: unknown): Href | undefined {
   if (role === 'admin') {

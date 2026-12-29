@@ -67,6 +67,16 @@ test('Izin ditolak tidak mengirim pemberitahuan dan izin sementara tidak bersuar
   assert.equal(state.scheduled[0].content.sound, false);
 });
 
+test('Notifikasi server tidak menggandakan banner lokal saat aplikasi aktif', async () => {
+  const { api, state } = device();
+  await api.configureNotifications();
+  const data = { type: 'chat_message', recipient: 'worker', remote: true };
+  const request = { content: { data } };
+  assert.equal((await state.handler.handleNotification({ request })).shouldShowBanner, false);
+  delete data.remote;
+  assert.equal((await state.handler.handleNotification({ request })).shouldShowBanner, true);
+});
+
 test('Pengingat terpisah dari preferensi instan dan hanya tampil untuk akun penerima', async () => {
   const { api, state } = device();
   await api.configureNotifications();

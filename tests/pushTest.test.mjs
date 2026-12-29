@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { submitPushTest } from '../src/utils/pushTest.ts';
+import { defaultPreferences, pushTopics } from '../src/utils/notificationPolicy.ts';
+
+test('Topik push mengikuti preferensi peran dan pilihan notifikasi instan', () => {
+  assert.deepEqual(pushTopics('admin', defaultPreferences), ['moderation']);
+  assert.deepEqual(pushTopics('job_seeker', defaultPreferences), ['chat', 'applications']);
+  assert.deepEqual(pushTopics('employer', { ...defaultPreferences, chat: false }), ['applications']);
+  assert.deepEqual(pushTopics('job_seeker', { ...defaultPreferences, instant: false }), []);
+  assert.deepEqual(pushTopics('admin', { ...defaultPreferences, moderation: false }), []);
+});
 
 test('Tes push beta hanya menargetkan satu perangkat dan memakai rute admin', async () => {
   await submitPushTest('fixture', 'admin/fixture', async (url, options) => {

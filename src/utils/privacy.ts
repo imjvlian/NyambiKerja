@@ -17,7 +17,7 @@ export const sections = [
   },
   {
     heading: 'Lokasi dan notifikasi',
-    text: 'Dengan izin Anda, aplikasi menggunakan lokasi perangkat untuk mencari pekerjaan di sekitar Anda. Pencarian dan preferensi notifikasi tersimpan di perangkat. Expo dan Firebase Cloud Messaging dapat memproses token perangkat untuk mengirim notifikasi Android. Tes push admin menyertakan pengenal akun agar notifikasi dibuka di akun yang sesuai. Anda dapat mengubah izin melalui pengaturan perangkat.',
+    text: 'Dengan izin Anda, aplikasi memakai lokasi untuk mencari pekerjaan di sekitar Anda. Pencarian tersimpan di perangkat. Untuk notifikasi Android, Supabase menyimpan token perangkat, sesi akun dan kategori yang dipilih. Token dihapus saat sesi berakhir di server atau setelah 30 hari tanpa pembaruan. Riwayat pengiriman disimpan hingga 24 jam. Expo dan Firebase Cloud Messaging memproses token, pengenal penerima dan pemberitahuan umum tanpa isi chat. Anda dapat mengubah kategori di aplikasi dan izin di pengaturan perangkat.',
   },
   {
     heading: 'Masukan selama uji internal',

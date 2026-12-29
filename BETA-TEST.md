@@ -39,7 +39,8 @@ Gunakan **Nyambi Kerja 0.9.9** dengan package Android `com.devbyjvlian.nyambiker
 
 - Lakukan instalasi baru. Uji Daftar, baca Syarat dan Ketentuan sampai akhir, periksa kirim ulang OTP dari Masuk dan pemulihan sandi dengan akun sekali pakai. Verifikasi persetujuan, tombol kembali dan keyboard pada tema terang dan gelap.
 - Coba Nanti saja, masuk ulang dan periksa bahwa ajakan tidak berulang. Aktifkan izin dari Pengaturan. Pada akun lain uji Aktifkan dari ajakan awal. Ketuk pemberitahuan dan periksa tujuan sesuai peran.
-- Dengan akun admin, bedakan Tes notifikasi lokal dari Tes push di HP ini. Penerimaan permintaan oleh Expo belum memastikan pesan tiba. Periksa panel notifikasi, ketuk pesan dan pastikan Pengaturan admin terbuka. Pengiriman lintas akun ketika aplikasi tertutup perlu diuji terpisah setelah pengirim server tersedia.
+- Dengan akun admin, bedakan Tes notifikasi lokal dari Tes push di HP ini. Penerimaan permintaan oleh Expo belum memastikan pesan tiba. Periksa panel notifikasi, ketuk pesan dan pastikan Pengaturan admin terbuka.
+- Setelah izin aktif dan perangkat tersambung, tutup aplikasi penerima tanpa Paksa berhenti. Kirim chat uji atau ubah tahap lamaran dari HP lain dengan izin penerima. Untuk admin gunakan laporan sintetis. Tunggu dua menit dan pastikan hanya pemberitahuan umum yang tampil. Ketuk dan periksa tujuan. Ulangi setelah mematikan kategori terkait saat daring. Pastikan pemberitahuan berikutnya tidak muncul.
 - Pastikan menu diagnostik dan tes notifikasi tidak muncul untuk pekerja dan pemberi kerja. Putuskan jaringan saat menyimpan data contoh, sambungkan lagi dan periksa pemulihan tanpa entri ganda.
 - Di Pengaturan, coba Laporkan bug atau beri masukan. Pastikan versi dan halaman sesuai, lalu batalkan pemilih berbagi. Kirim hanya ke koordinator yang ditunjuk.
 
