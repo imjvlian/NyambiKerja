@@ -4,6 +4,19 @@
 
 Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Tamu memakai penyimpanan baru yang mengabaikan sesi demo lama. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan rekrutmen memakai Supabase. Transaksi akun terhubung memakai saldo simulasi di Supabase. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
+## Sesi dan penghapusan akun 09.3
+
+Gangguan koneksi saat memulihkan akun mempertahankan sesi untuk dicoba lagi. Jika sesi sudah berakhir, aplikasi menutup halaman privat. Tes di `tests/accountSession.test.mjs` dan `tests/authFlow.test.mjs` memakai penyimpanan serta klien sintetis. Uji email dan pemulihan langsung ditunda sesuai arahan pemilik.
+
+Migrasi 20261229040000 sudah diterapkan di nyambi-kerja-dev. Pengguna membuka Pengaturan lalu Hapus akun. Admin membuka Pengaturan lalu Penghapusan akun. Permintaan dapat dibatalkan selama menunggu. Admin lain meninjau permintaan admin. Penolakan mengizinkan pengajuan ulang. Persetujuan memindahkan permintaan ke antrean operator. Tidak ada penghapusan otomatis atau kunci layanan di aplikasi.
+
+### Prosedur operator
+
+1. Operator berwenang menjalankan `supabase/operations/account_deletion_inventory.sql` di proyek yang sesuai. Cocokkan ID dan waktu pengajuan. Periksa klaim, pembayaran, proyek, lamaran, percakapan, pesanan tertunda serta saldo sebelum persetujuan. Angka proyek dan percakapan meliputi riwayat. Jangan menyetujui bila kewajiban terbuka atau dampak kepada pihak lain belum diselesaikan.
+2. Sebelum eksekusi, pastikan permintaan yang sama masih disetujui. Cegah aktivitas baru, akhiri sesi, periksa ulang inventaris dan tinjau data bersama yang ikut terhapus melalui relasi basis data. Hentikan proses bila data masih diperlukan atau izin pemrosesan belum jelas.
+3. Selama metadata masih ada, cocokkan aset Cloudinary dengan profile_images dan berkas milik pemohon di bucket documents serta applications. Gunakan layanan masing-masing untuk membersihkan aset. Jangan menghapus baris storage.objects secara langsung. Pastikan salinan milik pengguna lain tetap utuh.
+4. Operator menghapus identitas melalui Supabase Auth setelah verifikasi. Periksa profil, relasi, antrean, berkas, dan akses ulang. Uji juga pembersihan cache lokal pada perangkat uji. Penghapusan jarak jauh atas salinan di perangkat tidak tersedia. Validasi seluruh prosedur dengan akun sekali pakai sebelum rilis.
+
 ## Lingkungan dan verifikasi 09.4
 
 - Lokal dan preview memakai `EXPO_PUBLIC_APP_ENV=development` secara default. Gunakan URL dan publishable key nyambi-kerja-dev. Nama aplikasi native berakhiran Dev, scheme berakhiran -dev dan ID paket Android serta iOS berakhiran .dev. Data lokal proyek dev lama tetap terbaca.

@@ -137,6 +137,7 @@ export function SettingsScreen() {
           Versi 1.0.0
         </Text>
       </Card>
+      <Button title="Hapus akun" variant="outline" onPress={() => router.push('/delete-account')} />
       <Button title="Keluar akun" variant="danger" onPress={() => Alert.alert('Keluar dari akun?',
         hasResume ? 'Salinan CV di aplikasi akan dihapus. File asli tetap tersimpan.' : 'Anda perlu masuk kembali.', [
         { text: 'Batal', style: 'cancel' }, { text: 'Keluar', style: 'destructive', onPress: closeAccount },

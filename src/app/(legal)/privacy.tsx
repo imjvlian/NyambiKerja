@@ -15,7 +15,7 @@ const sections = [
   },
   {
     heading: 'Hak Anda',
-    text: 'Anda dapat mengakses, memperbarui, atau menghapus data akun Anda melalui menu Akun & Bantuan.',
+    text: 'Perbarui data melalui Profil. Untuk mengajukan penghapusan akun, buka Pengaturan lalu pilih Hapus akun. Anda dapat membatalkan selama menunggu persetujuan admin.',
   },
   {
     heading: 'Kontak',

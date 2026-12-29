@@ -28,6 +28,7 @@ export default function AdminSettingsScreen() {
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <Text className="text-2xl font-black text-slate-900 dark:text-white">Pengaturan</Text>
         <Button title="Ubah kata sandi" className="my-4" variant="outline" onPress={() => router.push('/change-password')} />
+        <Button title="Penghapusan akun" className="mb-4" variant="outline" onPress={() => router.push('/delete-account')} />
         <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
           Selain tema, opsi di bawah hanya untuk simulasi.
         </Text>
