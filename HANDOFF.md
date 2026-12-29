@@ -6,7 +6,7 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 1.0.0 Alpha menggantikan 0.9.9 untuk pengujian berikutnya. Nama Android Nyambi Kerja, package com.devbyjvlian.nyambikerja, profil preview. Pemilik menyetujui satu build Alpha sesudah uji. Pertahankan buildType APK lokal di eas.json. Jangan distribusikan ke tim tanpa izin.
+- 1.0.0 Alpha menggantikan 0.9.9 untuk pengujian berikutnya. Nama Android Nyambi Kerja, package com.devbyjvlian.nyambikerja, profil preview. [Build Alpha](https://expo.dev/accounts/devbyjvlians-team/projects/nyambi-kerja/builds/c34ffd92-71b2-4040-babe-d8bb3d8ab876) dari a138efd selesai. Manifest 1.0.0 kode 1 dan sertifikat cocok. Terpasang sebagai pembaruan di HP. Sesi pekerja, izin, saldo simulasi dan 10 poin bertahan. Draf Gmail sintetis lengkap, dibuang tanpa dikirim. APK belum dibagikan. Tunggu izin sebelum distribusi atau build tambahan. Pertahankan buildType APK lokal di eas.json. Jangan distribusikan ke tim tanpa izin.
 - Uji langsung 0.9.9 sebelum build lulus. Setelah aplikasi disingkirkan dan proses berhenti, satu push antrean Supabase admin diterima. Ketukan membuka Moderasi. Pekerja mendapat 10 poin demo. VA BCA Midtrans Sandbox Rp10.000 dikonfirmasi paid dengan satu kredit. Nama merchant masih Lacte Game Store. PDF sintetis dibuka via Android dan entri serta objek Storage uji sudah dihapus. Pesanan lama tidak diubah. Jangan ulangi transaksi atau pengiriman tanpa izin.
 - Kontak CS help@nyambikerja.my.id. Formulir membuat draf manual tanpa mengirim otomatis. [Privasi Alpha](https://nyambi-kerja--uonc3mezyh.expo.app/) sudah terbit, HTTP 200 dan isi cocok. Perbarui URL AdMob. Pemeriksaan otomatis 242 tes, typecheck, lint dan ekspor Android lulus. Smoke tidak mendapat jawaban Metro.
 

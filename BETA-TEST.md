@@ -4,7 +4,7 @@ Gunakan APK preview yang disetujui koordinator. Catat versi, kode build, versi A
 
 ## Persiapan
 
-Gunakan **Nyambi Kerja 1.0.0** dengan package Android `com.devbyjvlian.nyambikerja`. APK lama berlabel Dev menyimpan sesi dan data lokal terpisah. Masuk kembali dan periksa penanda Alpha di Pengaturan. Tautan APK hanya untuk tim. Pendaftaran tetap terbuka.
+Gunakan **Nyambi Kerja 1.0.0 Alpha** dengan package Android `com.devbyjvlian.nyambikerja`. Versi ini dapat memperbarui APK 0.9.9. APK lama berlabel Dev menyimpan sesi dan data lokal terpisah. Periksa penanda Alpha di Pengaturan. Tautan APK hanya untuk tim. Pendaftaran tetap terbuka.
 
 - Gunakan akun uji terpisah. P1 dan P2 adalah pekerja, E1 dan E2 pemberi kerja, A admin. Buka P1 dan E1 bersamaan di dua HP tim. Jika hanya ada satu HP, tandai uji simultan sebagai tertunda.
 - Awali judul data dengan kode sesi, misalnya B01. Gunakan contoh gambar dan PDF buatan tim tanpa data pribadi. Jangan unggah identitas atau dokumen asli.

@@ -6,7 +6,8 @@
 - [x] VA BCA melalui simulator Midtrans Sandbox berhasil, satu kredit simulasi Rp10.000. Iklan demo selesai menambah 10 poin.
 - [x] Unggah, buka dan hapus portofolio PDF sintetis. Bucket privat, tidak ada entri atau objek uji tersisa.
 - [x] Kontak bantuan dan draf laporan ke help@nyambikerja.my.id. [Privasi Alpha](https://nyambi-kerja--uonc3mezyh.expo.app/) tersedia.
-- [ ] Periksa APK Alpha dan draf email di perangkat. Konfirmasi penerimaan kotak masuk bersama CS sebelum distribusi.
+- [x] [APK Alpha 1.0.0](https://expo.dev/accounts/devbyjvlians-team/projects/nyambi-kerja/builds/c34ffd92-71b2-4040-babe-d8bb3d8ab876) terpasang. Sesi, saldo dan poin bertahan. Penerima, subjek dan isi draf di Gmail cocok. Draf dibuang tanpa pengiriman.
+- [ ] Konfirmasi penerimaan kotak masuk bersama CS sebelum distribusi.
 - [ ] Perbarui URL privasi AdMob dan nama merchant sandbox. Uji tambahan QRIS, pembatalan, unggahan gambar serta alur dua HP sesuai BETA-TEST.md.
 
 ## 10 — Uji internal Android
@@ -17,7 +18,8 @@
 - [x] 10.3 Keystore dan FCM V1 cocok. Pengirim server chat, lamaran dan moderasi aktif di Supabase uji, dengan uji antrean dan tanda terima sintetis.
 - [x] 10.3 Registrasi perangkat admin terkonfirmasi. Perbaiki pengambilan token berulang dan uji batas waktu.
 - [x] 10.3 Pengiriman Expo dan FCM nyata ke HP admin saat aplikasi aktif, banner diterima dan ketukan dari Beranda membuka Pengaturan.
-- [ ] 10.3 Uji lintas akun dari antrean server dan ketukan saat aplikasi penerima tertutup.
+- [x] 10.3 Push antrean server diterima saat aplikasi ditutup dan ketukan membuka Moderasi.
+- [ ] 10.3 Uji pemicu lintas akun menggunakan dua HP tim.
 - [ ] 10.4 Jalankan [skenario tim](BETA-TEST.md) lintas HP setelah APK siap.
 - [ ] 10.5 Uji transaksi sandbox dan promo pada APK baru. Simulasi batas kuota, pembayaran, retry Boost dan pembatalan iklan lulus.
 - [ ] 10.6 Audit visual, koneksi dan performa lintas halaman pada APK baru.
