@@ -141,6 +141,7 @@ function Navigation() {
           <Stack.Screen name="certificate" />
           <Stack.Screen name="job-preferences" />
           <Stack.Screen name="profile-preview" />
+          <Stack.Screen name="freelancer-boost" />
           <Stack.Screen name="create-resume" />
         </Stack.Protected>
 

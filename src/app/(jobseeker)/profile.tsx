@@ -183,6 +183,15 @@ export default function ProfileScreen() {
         </View>
       </View>
 
+      <Pressable accessibilityRole="button" onPress={() => router.push('/freelancer-boost')}
+        className="mt-4 flex-row items-center gap-3 rounded-2xl bg-lime-100 p-4 active:opacity-70 dark:bg-lime-950">
+        <Ionicons name="rocket-outline" size={22} color={accent} />
+        <View className="flex-1 gap-1">
+          <Text className="font-bold text-slate-900 dark:text-white">Boost Freelancer</Text>
+          <Text className="text-sm text-slate-700 dark:text-slate-200">Lihat durasi dan harga promosi profil</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={accent} />
+      </Pressable>
       <Pressable accessibilityRole="button" onPress={() => router.push('/job-preferences')}
         className="mt-4 flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <Ionicons name="options-outline" size={22} color={accent} />
