@@ -19,6 +19,7 @@ import type { Thread } from '@/utils/chats';
 import { canAdd, ownerKey, type Project } from '@/utils/projects';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useSyncExternalStore } from 'react';
+import { saveRating } from '@/utils/localRatings';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import * as Location from 'expo-location';
@@ -204,10 +205,7 @@ export const useAppStore = create<AppState>()(
 
       addRating: (rating) =>
         set((s) => ({
-          ratings: [
-            ...s.ratings.filter((r) => !(r.targetKind === rating.targetKind && r.targetKey === rating.targetKey)),
-            { ...rating, id: `rating-${Date.now()}`, date: 'Hari ini' },
-          ],
+          ratings: saveRating(s.ratings, { ...rating, id: `rating-${Date.now()}`, date: 'Hari ini' }),
         })),
 
       addReport: async report => {

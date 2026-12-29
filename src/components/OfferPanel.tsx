@@ -3,6 +3,7 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { RatingModal } from '@/components/ui/RatingModal';
+import { ratingKey } from '@/utils/localRatings';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 import { salaryInput } from '@/utils/jobPreferences';
@@ -11,6 +12,8 @@ import { offerError, stageOf, type Submission } from '@/utils/recruitment';
 export function OfferPanel({ item, employer }: { item: Submission; employer: boolean }) {
   const change = useAppStore(s => s.changeSubmission);
   const addRating = useAppStore(s => s.addRating);
+  const targetKey = ratingKey('submission', item.id);
+  const saved = useAppStore(s => s.ratings.find(r => r.targetKind === 'employer' && r.targetKey === targetKey));
   const [editing, setEditing] = useState(false);
   const [rating, setRating] = useState(false);
   const [salary, setSalary] = useState('');
@@ -71,9 +74,10 @@ export function OfferPanel({ item, employer }: { item: Submission; employer: boo
             <Button title="Terima" className="flex-1" onPress={() => respond('hired')} />
           </View>)}
       {stage === 'hired' && !employer && <>
-        <Button title="Beri ulasan perusahaan" variant="outline" onPress={() => setRating(true)} />
+        {saved ? <Text className="font-semibold text-slate-700 dark:text-slate-200">Penilaian lokal Anda · {saved.stars}/5</Text> :
+          <Button title="Nilai perusahaan" variant="outline" onPress={() => setRating(true)} />}
         <RatingModal visible={rating} title="Ulas perusahaan" subtitle={item.company} onClose={() => setRating(false)}
-          onSubmit={(stars, comment) => addRating({ targetKind: 'employer', targetKey: item.company, stars, comment })} />
+          onSubmit={(stars, comment) => addRating({ targetKind: 'employer', targetKey, stars, comment })} />
       </>}
     </View>
   );

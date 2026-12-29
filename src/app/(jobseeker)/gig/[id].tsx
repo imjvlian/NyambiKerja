@@ -11,9 +11,17 @@ import { StarRating } from '@/components/ui/StarRating';
 import BackButton from '@/components/BackButton';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
+import { detailId } from '@/utils/detailRoutes';
+import { ListStatus } from '@/components/ListStatus';
+import { ratingKey } from '@/utils/localRatings';
 
 export default function GigDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const id = detailId(useLocalSearchParams().id);
+  const account = useAppStore(s => s.user?.authId);
+  return <GigDetail key={JSON.stringify([account, id])} id={id} />;
+}
+
+function GigDetail({ id }: { id: string }) {
   const claimGig = useAppStore((s) => s.claimGig);
   const submitGigProof = useAppStore((s) => s.submitGigProof);
   const claimedGigIds = useAppStore((s) => s.claimedGigIds);
@@ -66,13 +74,14 @@ export default function GigDetailScreen() {
   if (!gig) {
     return (
       <View className="flex-1 items-center justify-center bg-white px-6 dark:bg-slate-900">
-        <Text className="text-base text-slate-500">Task tidak ditemukan.</Text>
+        <ListStatus source="tasks" emptyTitle="Tugas tidak tersedia" reloadOnEmpty />
         <BackButton className="mt-4" />
       </View>
     );
   }
 
-  const myEmployerRating = ratings.find((r) => r.targetKind === 'employer' && r.targetKey === `gig:${gig.id}`);
+  const targetKey = ratingKey('gig', gig.id);
+  const myEmployerRating = ratings.find((r) => r.targetKind === 'employer' && r.targetKey === targetKey);
 
   const minutes = Math.floor(timeLeft / 60000);
   const seconds = Math.floor((timeLeft % 60000) / 1000);
@@ -207,7 +216,7 @@ export default function GigDetailScreen() {
       {status === 'verified' && gig.employerName ? (
         myEmployerRating ? (
           <Text className="mt-4 text-center text-sm font-semibold text-green-600 dark:text-green-400">
-            Anda menilai pemberi tugas {myEmployerRating.stars}/5
+            Penilaian lokal Anda · {myEmployerRating.stars}/5
           </Text>
         ) : (
           <Button title="Nilai pemberi tugas" variant="outline" className="mt-3" onPress={() => setRatingVisible(true)} />
@@ -222,7 +231,7 @@ export default function GigDetailScreen() {
         subtitle={gig.employerName ? `Bagaimana pengalaman Anda dengan ${gig.employerName}?` : 'Bagaimana pengalaman Anda?'}
         onClose={() => setRatingVisible(false)}
         onSubmit={(stars, comment) => {
-          addRating({ targetKind: 'employer', targetKey: `gig:${gig.id}`, stars, comment });
+          addRating({ targetKind: 'employer', targetKey, stars, comment });
           Alert.alert('Penilaian tersimpan');
         }}
       />

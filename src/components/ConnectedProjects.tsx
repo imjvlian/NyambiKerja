@@ -1,6 +1,7 @@
 import { ChatLink } from './ChatLink';
 import { useCallback, useRef, useState } from 'react';
 import { rankProjectPosts } from '@/utils/rankProjectPosts';
+import { freelancerDetails } from '@/utils/detailRoutes';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { clientFor } from '@/lib/media';
@@ -13,6 +14,7 @@ import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { Input } from './ui/Input';
 import { ScreenHeading } from './ui/ScreenHeading';
+import { ListStatus } from './ListStatus';
 
 const emptyPosts: ProjectPost[] = [];
 const titleStyle = 'text-lg font-black text-slate-900 dark:text-white';
@@ -39,8 +41,10 @@ function useImpression(account?: string, promoted?: string) {
   return setNearTop;
 }
 
-export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
-  const { projectId, tab: initialTab } = useLocalSearchParams<{ projectId?: string; tab?: string }>();
+export function ConnectedProjects({ browse = false, freelancerId }: { browse?: boolean; freelancerId?: string }) {
+  const detail = freelancerId !== undefined;
+  const params = useLocalSearchParams<{ projectId?: string; tab?: string }>();
+  const { projectId, tab: initialTab } = detail ? {} : params;
   const user = useAppStore(s => s.user);
   const projects = useAppStore(s => s.projects);
   const posts = useAppStore(s => s.projectPosts) ?? emptyPosts;
@@ -61,7 +65,7 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
   const account = user?.authId;
   const project = projects.find(p => p.id === projectId);
   const mine = posts.filter(p => p.author === account);
-  const seeking = employer && tab === 1 && !selected && !projectId;
+  const seeking = !detail && employer && tab === 1 && !selected && !projectId;
   const [promotion, setPromotion] = useState<{ account: string; authors: string[]; slot: number }>();
   useFocusEffect(useCallback(() => {
     if (!seeking || !account || !posts.length) return;
@@ -85,9 +89,10 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
     return () => { controller.abort(); clearTimeout(timer); setPromotion(undefined); };
   }, [account, posts, seeking]));
   const authors = promotion && promotion.account === account ? promotion.authors : [];
-  const results = rankProjectPosts(posts, side, query, authors, promotion?.slot ?? 0);
+  const results = detail ? freelancerDetails(posts, freelancerId) : rankProjectPosts(posts, side, query, authors, promotion?.slot ?? 0);
   const promoted = seeking && results.length && authors.includes(results[0].author) ? results[0].id : undefined;
-  const [profile, showProfile] = useState<string>();
+  const [opened, showProfile] = useState<string>();
+  const profile = detail ? results[0]?.id : opened;
   const setNearTop = useImpression(account, promoted);
 
   async function send(operation: string, args: Record<string, unknown>) {
@@ -104,7 +109,7 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
         Alert.alert('Publikasi berhasil', 'Publikasi dapat ditutup kapan saja.');
       }
       if (operation === 'offer_project') {
-        select(undefined); setBrief(''); setPrice(''); setTab(0);
+        select(undefined); setBrief(''); setPrice(''); setTab(detail ? 1 : 0);
       }
     } catch {
       Alert.alert('Perubahan belum terkonfirmasi', 'Periksa koneksi dan penawaran tertunda untuk publikasi ini.');
@@ -126,11 +131,20 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
     ]);
   }
 
+  if (detail && !results.length) return (
+    <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">
+      <ScreenHeading title="Profil freelancer" />
+      <View className="mt-6">
+        <ListStatus source="projects" icon="person-outline" emptyTitle="Freelancer tidak tersedia" reloadOnEmpty />
+      </View>
+    </ScrollView>
+  );
+
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" keyboardShouldPersistTaps="handled"
       onScroll={seeking ? e => setNearTop(e.nativeEvent.contentOffset.y < 240) : undefined} scrollEventThrottle={150}
       contentContainerClassName="gap-3 px-5 pb-16 pt-6">
-      <ScreenHeading title={projectId ? 'Detail proyek' : 'Proyek freelance'} />
+      <ScreenHeading title={detail ? 'Profil freelancer' : projectId ? 'Detail proyek' : 'Proyek freelance'} />
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => void refreshProjects()}
         className="min-h-11 flex-row items-center justify-between gap-2 rounded-xl bg-slate-100 px-3 dark:bg-slate-800">
         <Text className="flex-1 text-sm text-slate-900 dark:text-white">{busy ? 'Menyimpan…' : sync === 'failed' ? 'Data belum diperbarui' :
@@ -147,14 +161,14 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
           }} />
         </View>
       ) : sync === 'ready' && <Text className={body}>Proyek tidak tersedia.</Text> : <>
-        <View className="flex-row gap-1 rounded-2xl bg-slate-200 p-1 dark:bg-slate-900">
+        {!detail && <View className="flex-row gap-1 rounded-2xl bg-slate-200 p-1 dark:bg-slate-900">
           {['Proyek saya', employer ? 'Cari jasa' : 'Cari proyek', 'Publikasi'].map((label,i) =>
             <Pressable key={label} disabled={busy} accessibilityRole="tab" accessibilityState={{ selected: tab === i }}
               onPress={() => { setTab(i); select(undefined); setPrice(''); }}
               className={'min-h-11 flex-1 items-center justify-center rounded-xl ' + (tab === i ? 'bg-primary' : '')}>
               <Text className={'text-center text-sm font-bold ' + (tab === i ? 'text-slate-950' : 'text-slate-700 dark:text-slate-300')}>{label}</Text>
             </Pressable>)}
-        </View>
+        </View>}
         {tab === 0 && <>
           {!projects.length && sync === 'ready' && <Card className="gap-3">
             <Text className={titleStyle}>Belum ada penawaran</Text>
@@ -170,7 +184,7 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
           </Pressable>)}
         </>}
         {tab === 1 && !selected && <>
-          <Input value={query} onChangeText={search} placeholder={employer ? 'Cari nama, keahlian atau kota' : 'Cari nama atau proyek'} />
+          {!detail && <Input value={query} onChangeText={search} placeholder={employer ? 'Cari nama, keahlian atau kota' : 'Cari nama atau proyek'} />}
           {!results.length && sync === 'ready' && <Text className={body}>{query ? 'Tidak ada hasil yang cocok.' : 'Belum ada publikasi tersedia.'}</Text>}
           {results.map(item => <Card key={item.id} className="gap-2">
             <View className="flex-row flex-wrap items-center justify-between gap-2">
@@ -185,11 +199,11 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
             <Text className={body}>{item.scope}</Text>
             <Text className={body}>{formatRupiah(item.price)} · {item.days} hari · {item.revisions} revisi</Text>
             {employer && <>
-              <Button variant="outline" title={profile === item.id ? 'Tutup profil' : 'Lihat profil freelancer'}
+              {!detail && <Button variant="outline" title={profile === item.id ? 'Tutup profil' : 'Lihat profil freelancer'}
                 onPress={() => {
                   if (profile !== item.id && promoted === item.id) void record(account, promoted, 'profile');
                   showProfile(profile === item.id ? undefined : item.id);
-                }} />
+                }} />}
               {profile === item.id && <View className="gap-2 rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
                 <Text className={titleStyle}>{item.author_name}</Text>
                 <Text className={accent}>Layanan aktif</Text>

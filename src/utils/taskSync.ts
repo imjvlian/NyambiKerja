@@ -10,6 +10,7 @@ export function taskSnapshot(data: TaskData, account: string, owner: string, bal
   const tasks = data.tasks.map(row => ({ owner: row.employer === account ? owner : row.employer, active: row.active,
     gig: { ...row.payload, id: row.id, remainingQuota: row.remaining } }));
   const byId = new Map(tasks.map(row => [row.gig.id, row.gig]));
+  const owned = new Set(data.tasks.filter(row => row.employer === account).map(row => row.id));
   const gigClaims: Record<string, GigClaim> = {};
   const proofs: Proof[] = [];
   for (const row of data.claims) {
@@ -18,11 +19,12 @@ export function taskSnapshot(data: TaskData, account: string, owner: string, bal
     const claim: GigClaim = { status: row.status, title: gig.title, reward: gig.reward,
       startedAt: Date.parse(row.started), deadlineAt: Date.parse(row.deadline), proofId: row.proof ?? undefined };
     if (row.worker === account) gigClaims[gig.id] = claim;
-    else if (claim.status === 'submitted' && claim.proofId) proofs.push({ worker: row.worker, gigId: gig.id, claim });
+    else if (owned.has(gig.id) && claim.status === 'submitted' && claim.proofId) proofs.push({ worker: row.worker, gigId: gig.id, claim });
   }
   const seen = new Set(transactions.map(t => t.id));
   const entries: WalletTransaction[] = [];
   for (const row of data.payments) {
+    if (row.worker !== account && !owned.has(row.task_id)) continue;
     const id = 'task-payment-' + row.task_id + '-' + row.worker;
     if (seen.has(id)) continue;
     seen.add(id);

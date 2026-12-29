@@ -2,11 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useAccentColor } from '@/hooks/useAccentColor';
-import { refreshRecruitment, refreshTasks, useAppStore } from '@/store/useAppStore';
+import { refreshProjects, refreshRecruitment, refreshTasks, useAppStore } from '@/store/useAppStore';
 import { listState } from '@/utils/screenState';
 
 type Props = {
-  source: 'jobs' | 'tasks';
+  source: 'jobs' | 'tasks' | 'projects';
   emptyTitle?: string;
   reloadOnEmpty?: boolean;
   icon?: keyof typeof Ionicons.glyphMap;
@@ -15,7 +15,7 @@ type Props = {
 
 export function ListStatus({ source, emptyTitle, icon, action, reloadOnEmpty }: Props) {
   const sync = useAppStore(s => s.user?.authId
-    ? (source === 'tasks' ? s.taskSync : s.recruitmentSync) ?? 'loading'
+    ? (source === 'tasks' ? s.taskSync : source === 'projects' ? s.projectSync : s.recruitmentSync) ?? 'loading'
     : undefined);
   const accent = useAccentColor();
   const [retrying, setRetrying] = useState(false);
@@ -31,7 +31,8 @@ export function ListStatus({ source, emptyTitle, icon, action, reloadOnEmpty }: 
   async function retry() {
     setRetrying(true);
     try {
-      await (source === 'tasks' ? refreshTasks() : refreshRecruitment());
+      const refresh = { jobs: refreshRecruitment, tasks: refreshTasks, projects: refreshProjects };
+      await refresh[source]();
     } finally {
       setRetrying(false);
     }

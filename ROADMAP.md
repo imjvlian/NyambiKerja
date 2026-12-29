@@ -168,7 +168,10 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
   - [x] Batasi antrean sinkronisasi admin ke Dompet dan Laporan. Pertahankan enam sumber untuk pekerja dan pemberi kerja.
   - [x] Pulihkan antrean setelah pembacaan gagal dan sediakan tombol coba lagi saat render halaman gagal.
   - [x] Tampilkan hasil, waktu dan durasi sinkronisasi terakhir per sumber di Pengaturan. Hapus pengukuran saat sesi berakhir.
-- [ ] 09.9 Uji alur lengkap, lintas akun dan regresi
-  - [ ] Uji rute lama pelamar, freelancer dan tugas serta konsistensi penilaian lokal
+- [x] 09.9 Regresi versi uji dengan simulasi alur lintas akun dan pemeriksaan Android
+  - [x] Uji rute lama pelamar, freelancer dan tugas serta konsistensi penilaian lokal
+  - [x] Simulasi lamaran hingga diterima, akses proyek, bukti tugas, pembayaran simulasi dan isolasi cache per akun
+  - [x] HP pekerja dan pemberi kerja untuk tautan dengan ID tidak tersedia. Uji tema terang dan gelap serta sinkronisasi pekerja
+  - [ ] Sebelum rilis, verifikasi alur dengan data aktif di lingkungan uji terpisah, pemulihan render dan reload penuh
 - [ ] 09.10 Build beta Android dan persiapan distribusi
   - [ ] Verifikasi proyek Supabase produksi terpisah sebelum rilis dan pastikan uji unggahan nyata serta PDF privat di 08.9b selesai

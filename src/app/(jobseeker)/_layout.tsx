@@ -37,6 +37,7 @@ export default function JobseekerLayout() {
       <Tabs.Screen name="portfolio/upload" options={{ title: 'Upload Portofolio', href: null }} />
       <Tabs.Screen name="job/[id]" options={{ href: null }} />
       <Tabs.Screen name="gig/[id]" options={{ href: null }} />
+      <Tabs.Screen name="gig/index" options={{ href: null }} />
       <Tabs.Screen name="chat/[id]" options={{ href: null }} />
       <Tabs.Screen name="applications" options={{ href: null }} />
       <Tabs.Screen name="wallet" options={{ href: null }} />
