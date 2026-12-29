@@ -81,9 +81,9 @@ export default function ProfileScreen() {
           <Ionicons name="eye-outline" size={21} color={accent} />
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => edit('all')}
-          className="min-h-[44px] flex-row items-center gap-2 rounded-full bg-slate-900 px-4 dark:bg-slate-800">
-          <Ionicons name="create-outline" size={18} color="#D4FF00" />
-          <Text className="text-sm font-bold text-white">Edit profil</Text>
+          className="min-h-[44px] flex-row items-center gap-2 rounded-full bg-slate-100 px-4 dark:bg-slate-800">
+          <Ionicons name="create-outline" size={18} color={accent} />
+          <Text className="text-sm font-bold text-slate-900 dark:text-white">Edit profil</Text>
         </Pressable>
       </View>
 
@@ -159,15 +159,15 @@ export default function ProfileScreen() {
 
       <View className="mt-3 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
         <Pressable accessibilityRole="button" onPress={() => router.push('/(jobseeker)/wallet')}
-          className="flex-row items-center gap-3 bg-slate-900 px-4 py-3">
+          className="flex-row items-center gap-3 bg-white dark:bg-slate-900 px-4 py-3">
           <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-            <Ionicons name="wallet-outline" size={22} color="#D4FF00" />
+            <Ionicons name="wallet-outline" size={22} color={accent} />
           </View>
           <View className="flex-1">
-            <Text className="text-xs font-medium text-slate-300">Saldo dompet</Text>
-            <Text numberOfLines={1} adjustsFontSizeToFit className="text-xl font-black text-white">{formatRupiah(balance)}</Text>
+            <Text className="text-xs font-medium text-slate-600 dark:text-slate-300">Saldo dompet</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit className="text-xl font-black text-slate-900 dark:text-white">{formatRupiah(balance)}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+          <Ionicons name="chevron-forward" size={18} color={accent} />
         </Pressable>
         <View className="flex-row items-center bg-slate-50 py-3 dark:bg-slate-900/60">
           {stats.map((stat, index) => (

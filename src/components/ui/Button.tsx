@@ -17,7 +17,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, classNam
       : variant === 'danger'
         ? 'bg-red-500 active:opacity-80'
         : 'border-2 border-primary-600 bg-transparent active:opacity-70';
-  const tone = variant === 'outline' ? 'text-primary-600 dark:text-primary' : 'text-slate-950';
+  const tone = variant === 'outline' ? 'text-lime-800 dark:text-primary' : 'text-slate-950';
   const dangerTone = variant === 'danger' ? 'text-white' : tone;
   return (
     <Pressable

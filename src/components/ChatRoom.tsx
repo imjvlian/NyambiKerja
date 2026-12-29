@@ -25,7 +25,7 @@ export default function ChatRoom() {
   if (!thread) {
     return (
       <View className="flex-1 bg-slate-50 p-5 dark:bg-slate-950">
-        <BackButton className="h-11 w-11 items-center justify-center rounded-full bg-slate-900 dark:bg-slate-800" />
+        <BackButton className="h-11 w-11 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800" />
         <Text className="mt-6 text-center text-slate-600 dark:text-slate-300">{sync === 'loading' ? 'Memuat percakapan…' : 'Percakapan tidak ditemukan.'}</Text>
       </View>
     );
@@ -36,7 +36,7 @@ export default function ChatRoom() {
     <KeyboardAvoidingView key={id} behavior="padding" keyboardVerticalOffset={insets.top}
       className="flex-1 bg-slate-50 dark:bg-slate-950">
       <View className="flex-row items-center gap-3 border-b border-slate-200 px-5 py-3 dark:border-slate-800">
-        <BackButton className="h-11 w-11 items-center justify-center rounded-full bg-slate-900 dark:bg-slate-800" />
+        <BackButton className="h-11 w-11 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800" />
         <View className="flex-1">
           <Text numberOfLines={1} className="text-base font-black text-slate-900 dark:text-white">{thread.name}</Text>
           <Text numberOfLines={1} className="text-sm text-slate-600 dark:text-slate-300">{thread.jobTitle}</Text>

@@ -1,3 +1,4 @@
+import { useAccentColor } from '@/hooks/useAccentColor';
 import { useBoosts, useGigs, useJobs } from '@/hooks/useEmployer';
 import { useNotices } from '@/hooks/useNotices';
 import { useEffect, useMemo, useState } from 'react';
@@ -17,6 +18,7 @@ import { isBoostEffective, jobDistanceKm } from '@/utils/location';
 const CITY_OPTIONS = ['Jakarta', 'Bandung', 'Surabaya', 'Semarang', 'Yogyakarta', 'Medan', 'Makassar', 'Denpasar'];
 
 export default function JobseekerHome() {
+  const accent = useAccentColor();
   const jobs = useJobs();
   const gigs = useGigs();
   const router = useRouter();
@@ -91,10 +93,10 @@ export default function JobseekerHome() {
         </View>
         <Pressable
           onPress={() => setLocationOptionsVisible(!locationOptionsVisible)}
-          className="max-w-[44%] flex-row items-center gap-2 px-3 rounded-xl bg-slate-900 dark:bg-slate-800 min-h-[52px]"
+          className="max-w-[44%] flex-row items-center gap-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 min-h-[52px]"
         >
-          <Ionicons name="location-outline" size={18} color="#D4FF00" />
-          <Text className="shrink text-sm font-bold text-white" numberOfLines={1}>
+          <Ionicons name="location-outline" size={18} color={accent} />
+          <Text className="shrink text-sm font-bold text-slate-900 dark:text-white" numberOfLines={1}>
             {userLocation}
           </Text>
         </Pressable>
@@ -128,15 +130,15 @@ export default function JobseekerHome() {
       {/* Balance Card */}
       <Pressable
         onPress={() => router.push('/(jobseeker)/wallet')}
-        className="mt-4 flex-row items-center gap-3 rounded-2xl bg-slate-900 p-4"
+        className="mt-4 flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4"
       >
         <View className="flex-1">
-          <Text className="text-xs font-semibold text-slate-300">Saldo dompet</Text>
-          <Text numberOfLines={1} adjustsFontSizeToFit className="mt-1 text-2xl font-black text-white">{formatRupiah(balance)}</Text>
+          <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300">Saldo dompet</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{formatRupiah(balance)}</Text>
         </View>
         <View className="flex-row items-center gap-2">
-          <Text className="font-bold text-primary text-sm">Dompet</Text>
-          <Ionicons name="chevron-forward" size={20} color="#D4FF00" />
+          <Text className="font-bold text-lime-800 dark:text-primary text-sm">Dompet</Text>
+          <Ionicons name="chevron-forward" size={20} color={accent} />
         </View>
       </Pressable>
 

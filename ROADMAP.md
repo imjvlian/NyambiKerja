@@ -99,6 +99,7 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] Landing tamu, splash dan logo Nyambi Kerja di autentikasi, legal dan pengaturan
 - [x] Kosongkan data contoh sebelum pendaftaran dan mulai akun dengan saldo Rp0
 - [x] Perbaiki layar putih saat sesi pekerja aktif dan periksa pemulihan beranda di Android
+- [x] Sesuaikan warna kartu Dompet, ringkasan saldo, kontrol dan panel lain untuk tema terang dan gelap
 - [ ] 08.9b Verifikasi kode di aplikasi, integrasi lintas akun dan perangkat, isolasi data serta pemulihan
 
 ## Tahap berikutnya yang perlu diaudit

@@ -58,10 +58,10 @@ export default function BoostScreen() {
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-3 px-5 pb-10 pt-6">
       <ScreenHeading title="Boost lowongan" />
       {job && (
-        <View className="gap-1 rounded-2xl bg-slate-900 p-4 dark:bg-slate-800">
-          <Text className="text-xs font-bold uppercase tracking-widest text-primary">{active ? 'Boost aktif' : 'Simulasi'}</Text>
-          <Text className="text-xl font-black text-white">{job.title}</Text>
-          <Text className="text-slate-300">{job.location} · Tutup {job.deadline.split('-').reverse().join('/')}</Text>
+        <View className="gap-1 rounded-2xl bg-slate-100 p-4 dark:bg-slate-800">
+          <Text className="text-xs font-bold uppercase tracking-widest text-lime-800 dark:text-primary">{active ? 'Boost aktif' : 'Simulasi'}</Text>
+          <Text className="text-xl font-black text-slate-900 dark:text-white">{job.title}</Text>
+          <Text className="text-slate-600 dark:text-slate-300">{job.location} · Tutup {job.deadline.split('-').reverse().join('/')}</Text>
         </View>
       )}
       {unavailable ? (

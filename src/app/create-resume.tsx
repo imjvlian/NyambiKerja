@@ -108,11 +108,11 @@ export default function CreateResume() {
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-white dark:bg-slate-950">
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3 px-5 pb-16 pt-6">
         <ScreenHeading title="Buat CV dari profil" />
-        <View className="gap-2 rounded-2xl bg-slate-900 p-5">
-          <Text className="text-xs font-bold tracking-widest text-primary">CV   /   PDF A4</Text>
-          <Text className="text-2xl font-black text-white">{profile.name}</Text>
-          {!!profile.headline && <Text className="text-slate-200">{profile.headline}</Text>}
-          <Text className="text-sm text-slate-300">{sections.join('   ·   ') || 'Lengkapi riwayat atau keahlian di Profil.'}</Text>
+        <View className="gap-2 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-5">
+          <Text className="text-xs font-bold tracking-widest text-lime-800 dark:text-primary">CV   /   PDF A4</Text>
+          <Text className="text-2xl font-black text-slate-900 dark:text-white">{profile.name}</Text>
+          {!!profile.headline && <Text className="text-slate-600 dark:text-slate-300">{profile.headline}</Text>}
+          <Text className="text-sm text-slate-600 dark:text-slate-300">{sections.join('   ·   ') || 'Lengkapi riwayat atau keahlian di Profil.'}</Text>
         </View>
         {pdf ? (
           <>

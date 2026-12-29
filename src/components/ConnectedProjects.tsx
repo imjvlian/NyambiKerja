@@ -83,10 +83,10 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
       contentContainerClassName="gap-3 px-5 pb-16 pt-6">
       <ScreenHeading title={projectId ? 'Detail proyek' : 'Proyek freelance'} />
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => void refreshProjects()}
-        className="min-h-11 flex-row items-center justify-between gap-2 rounded-xl bg-slate-900 px-3 dark:bg-slate-800">
-        <Text className="flex-1 text-sm text-white">{busy ? 'Menyimpan…' : sync === 'failed' ? 'Data belum diperbarui' :
+        className="min-h-11 flex-row items-center justify-between gap-2 rounded-xl bg-slate-100 px-3 dark:bg-slate-800">
+        <Text className="flex-1 text-sm text-slate-900 dark:text-white">{busy ? 'Menyimpan…' : sync === 'failed' ? 'Data belum diperbarui' :
           sync === 'loading' ? 'Memuat proyek…' : 'Pembayaran masih simulasi'}</Text>
-        <Text className="font-bold text-primary">Muat ulang</Text>
+        <Text className="font-bold text-lime-800 dark:text-primary">Muat ulang</Text>
       </Pressable>
       {projectId ? project ? (
         <View pointerEvents={busy ? 'none' : 'auto'}>

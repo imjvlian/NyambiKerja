@@ -31,10 +31,10 @@ export default function RootLayout() {
   }, []);
   if (opening || status === 'loading') return <LaunchScreen />;
   if (status === 'failed') return (
-    <View className="flex-1 justify-center gap-4 bg-slate-950 px-6">
+    <View className="flex-1 justify-center gap-4 bg-slate-50 px-6 dark:bg-slate-950">
       <AppIcon size={64} />
-      <Text className="text-xl font-black text-white">Sesi belum dapat diperiksa</Text>
-      <Text className="text-slate-300">Periksa koneksi Anda, lalu coba lagi.</Text>
+      <Text className="text-xl font-black text-slate-900 dark:text-white">Sesi belum dapat diperiksa</Text>
+      <Text className="text-slate-600 dark:text-slate-300">Periksa koneksi Anda, lalu coba lagi.</Text>
       <Button title="Coba lagi" onPress={retry} />
       <Button title="Masuk ulang" variant="outline" onPress={forget} />
     </View>

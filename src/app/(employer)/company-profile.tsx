@@ -73,7 +73,7 @@ export default function CompanyProfileScreen() {
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets contentContainerClassName="gap-4 px-5 pb-16 pt-6">
       <Text className="text-2xl font-black text-slate-900 dark:text-white">Profil perusahaan</Text>
-      <View className="gap-4 rounded-3xl border border-slate-800 bg-slate-900 p-5">
+      <View className="gap-4 rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-5">
         <View className="flex-row items-center gap-3">
           <View className="h-14 w-14 items-center justify-center rounded-2xl bg-primary">
             {(draft ? logo : user?.photo)
@@ -81,16 +81,16 @@ export default function CompanyProfileScreen() {
               : <Ionicons name="business-outline" size={28} color="#0F172A" />}
           </View>
           <View className="flex-1 gap-1">
-            <Text className="text-xl font-black text-white">{companyName || 'Perusahaan saya'}</Text>
-            {!!user?.email && <Text selectable className="text-sm text-slate-300">{user.email}</Text>}
+            <Text className="text-xl font-black text-slate-900 dark:text-white">{companyName || 'Perusahaan saya'}</Text>
+            {!!user?.email && <Text selectable className="text-sm text-slate-600 dark:text-slate-300">{user.email}</Text>}
           </View>
         </View>
         <View className="gap-2">
           <View className="flex-row items-center gap-2">
-            <Text className="flex-1 font-semibold text-slate-300">Kelengkapan profil</Text>
-            <Text className="font-bold text-primary">{completion}%</Text>
+            <Text className="flex-1 font-semibold text-slate-600 dark:text-slate-300">Kelengkapan profil</Text>
+            <Text className="font-bold text-lime-800 dark:text-primary">{completion}%</Text>
           </View>
-          <View className="h-2 overflow-hidden rounded-full bg-slate-700">
+          <View className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
             <View className="h-full rounded-full bg-primary" style={{ width: `${completion}%` }} />
           </View>
         </View>

@@ -145,12 +145,12 @@ export default function PostGigScreen() {
         )}
         {mode !== 'list' && (
           <>
-            <View className="gap-2 rounded-2xl bg-slate-900 p-5">
-              <Text className="font-bold text-white">Anggaran maksimum</Text>
-              <Text className="text-2xl font-black text-primary">{budget ? formatRupiah(budget) : '—'}</Text>
-              {!!budget && <Text className="text-white">{formatRupiah(gig.reward)} × {gig.quota} pekerja</Text>}
-              <Text className="text-white">Saldo saat ini {formatRupiah(balance)}</Text>
-              <Text className="text-sm leading-5 text-slate-300">Saldo tidak ditahan saat tugas terbit. Saldo dipotong per pekerja saat Anda menyetujui bukti.</Text>
+            <View className="gap-2 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-5">
+              <Text className="font-bold text-slate-900 dark:text-white">Anggaran maksimum</Text>
+              <Text className="text-2xl font-black text-lime-800 dark:text-primary">{budget ? formatRupiah(budget) : '—'}</Text>
+              {!!budget && <Text className="text-slate-900 dark:text-white">{formatRupiah(gig.reward)} × {gig.quota} pekerja</Text>}
+              <Text className="text-slate-900 dark:text-white">Saldo saat ini {formatRupiah(balance)}</Text>
+              <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300">Saldo tidak ditahan saat tugas terbit. Saldo dipotong per pekerja saat Anda menyetujui bukti.</Text>
             </View>
             {budget > balance && <Button title="Isi saldo" variant="outline" onPress={() => router.push('/(employer)/topup')} />}
             {checked && !!error && <Text accessibilityLiveRegion="polite" className="font-semibold text-red-700 dark:text-red-300">{error}</Text>}

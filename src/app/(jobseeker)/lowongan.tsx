@@ -1,3 +1,4 @@
+import { useAccentColor } from '@/hooks/useAccentColor';
 import { RecruitmentSync } from '@/components/RecruitmentSync';
 import { useBoosts, useJobs } from '@/hooks/useEmployer';
 import { useEffect, useMemo, useState } from 'react';
@@ -15,6 +16,7 @@ import { isBoostEffective, jobDistanceKm } from '@/utils/location';
 
 
 export default function SearchScreen() {
+  const accent = useAccentColor();
   const jobs = useJobs();
   const categories = ['Semua', ...new Set(jobs.map(job => job.category))];
   const router = useRouter();
@@ -104,10 +106,10 @@ export default function SearchScreen() {
           accessibilityLabel={`Prioritaskan lokasi, saat ini ${userLocation}`}
           accessibilityState={{ expanded: locationOptionsVisible }}
           onPress={() => setLocationOptionsVisible((visible) => !visible)}
-          className="min-h-[44px] flex-row items-center gap-2 rounded-full bg-slate-900 px-3 dark:bg-slate-800">
-          <Ionicons name="location" size={16} color="#D4FF00" />
-          <Text className="text-sm font-bold text-white">{userLocation}</Text>
-          <Ionicons name={locationOptionsVisible ? 'chevron-up' : 'chevron-down'} size={14} color="white" />
+          className="min-h-[44px] flex-row items-center gap-2 rounded-full bg-slate-100 px-3 dark:bg-slate-800">
+          <Ionicons name="location" size={16} color={accent} />
+          <Text className="text-sm font-bold text-slate-900 dark:text-white">{userLocation}</Text>
+          <Ionicons name={locationOptionsVisible ? 'chevron-up' : 'chevron-down'} size={14} color={accent} />
         </Pressable>
       </View>
       {libraryOpen && ready && (
@@ -147,9 +149,9 @@ export default function SearchScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel={`Filter lowongan, ${count} aktif`}
           onPress={() => { Keyboard.dismiss(); setSortOpen(false); setLocationOptionsVisible(false); setFiltersOpen(true); }}
           className="min-h-[44px] justify-center">
-          <View className={`flex-row items-center gap-1.5 rounded-xl px-3 py-2 ${count ? 'bg-primary' : 'bg-slate-900 dark:bg-slate-800'}`}>
-            <Ionicons name="options-outline" size={18} color={count ? '#020617' : '#D4FF00'} />
-            <Text className={`text-sm font-bold ${count ? 'text-slate-950' : 'text-white'}`}>
+          <View className={`flex-row items-center gap-1.5 rounded-xl px-3 py-2 ${count ? 'bg-primary' : 'bg-slate-100 dark:bg-slate-800'}`}>
+            <Ionicons name="options-outline" size={18} color={count ? '#020617' : accent} />
+            <Text className={`text-sm font-bold ${count ? 'text-slate-950' : 'text-slate-900 dark:text-white'}`}>
               {count ? `Filter (${count})` : 'Filter'}
             </Text>
           </View>

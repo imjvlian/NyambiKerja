@@ -43,8 +43,8 @@ export function PrivateProof({ id }: { id: string }) {
   const loading = !!attempt && !failed;
   return (
     <Pressable accessibilityRole="button" disabled={loading} onPress={() => { setFailed(false); retry(n => n + 1); }}
-      className="min-h-14 items-center justify-center rounded-xl bg-slate-900 dark:bg-slate-800">
-      <Text className="font-bold text-primary">{loading ? 'Memuat…' : failed ? 'Gagal membuka bukti. Coba lagi' : 'Lihat bukti privat'}</Text>
+      className="min-h-14 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800">
+      <Text className="font-bold text-lime-800 dark:text-primary">{loading ? 'Memuat…' : failed ? 'Gagal membuka bukti. Coba lagi' : 'Lihat bukti privat'}</Text>
     </Pressable>
   );
 }

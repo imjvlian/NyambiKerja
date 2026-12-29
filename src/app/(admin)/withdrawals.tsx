@@ -114,12 +114,12 @@ function WithdrawalList({ withdrawals }: { withdrawals: Withdrawal[] }) {
       ListHeaderComponent={
         <View className="gap-3">
           <Text className="text-2xl font-black text-slate-900 dark:text-white">Penarikan saldo</Text>
-          <View className="gap-1 rounded-2xl bg-slate-900 p-4">
-            <Text className="font-semibold text-slate-300">{pending.length} pengajuan menunggu</Text>
-            <Text className="text-2xl font-black tabular-nums text-primary">
+          <View className="gap-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4">
+            <Text className="font-semibold text-slate-600 dark:text-slate-300">{pending.length} pengajuan menunggu</Text>
+            <Text className="text-2xl font-black tabular-nums text-lime-800 dark:text-primary">
               {formatRupiah(pending.reduce((sum, item) => sum + item.amount, 0))}
             </Text>
-            <Text className="mt-1 text-sm text-slate-300">Simulasi penarikan. Tidak ada transfer dana.</Text>
+            <Text className="mt-1 text-sm text-slate-600 dark:text-slate-300">Simulasi penarikan. Tidak ada transfer dana.</Text>
           </View>
           <View className="flex-row gap-2">
             {filters.map(label => (

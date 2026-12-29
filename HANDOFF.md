@@ -6,6 +6,8 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
+- Tema Dompet dan panel terkait sudah mengikuti tema terang dan gelap. Di HP pekerja, periksa ulang Beranda dan Dompet jika warna berubah. Kedua tema Dompet diperiksa, tema dikembalikan ke terang. Layar perusahaan dan admin belum diverifikasi pada akun masing-masing. Typecheck, lint dan 134 tes lulus.
+
 - Prioritas sebelum akun uji 08.9b dari pemilik. Landing, splash dan ikon aplikasi sudah diterapkan. Data contoh sudah dilepas dari aplikasi. Di HP fisik tombol Buat akun membuka pilihan peran dan formulir kosong. Aset logo dari assets/icon/web/icon-512.png. Expo Go dapat menampilkan layar pembuka JS, konfirmasi splash dan ikon launcher native pada build rilis.
 
 - Tahap 01–07 selesai dalam simulasi lokal. Tahap 08.1–08.8 selesai di kode. Baca BACKEND.md dan ROADMAP.md. Pemilik mengonfirmasi pemasangan templat OTP 6 digit.

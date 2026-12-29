@@ -1,3 +1,4 @@
+import { useAccentColor } from '@/hooks/useAccentColor';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -16,6 +17,7 @@ const shortcuts = [
 ] as const;
 
 export default function EmployerHome() {
+  const accent = useAccentColor();
   const balance = useAppStore(s => s.balance);
   const { unreadCount } = useNotices();
   const { companyName, company, jobs, gigs, submissions, proofCount } = useEmployer();
@@ -41,15 +43,15 @@ export default function EmployerHome() {
         </Pressable>
         <NotificationBell count={unreadCount} onPress={() => router.push('/(employer)/notifications')} />
       </View>
-      <View className="gap-4 rounded-3xl border border-slate-800 bg-slate-900 p-5">
+      <View className="gap-4 rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-5">
         <Pressable accessibilityRole="button" onPress={() => router.push('/(employer)/wallet')}
           className="flex-row items-center gap-3 active:opacity-70">
-          <Ionicons name="wallet-outline" size={26} color="#D4FF00" />
+          <Ionicons name="wallet-outline" size={26} color={accent} />
           <View className="flex-1">
-            <Text className="text-sm font-semibold text-slate-300">Saldo perusahaan</Text>
-            <Text className="text-2xl font-black text-white">{formatRupiah(balance)}</Text>
+            <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">Saldo perusahaan</Text>
+            <Text className="text-2xl font-black text-slate-900 dark:text-white">{formatRupiah(balance)}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+          <Ionicons name="chevron-forward" size={18} color={accent} />
         </Pressable>
         <View className="flex-row gap-2">
           <Pressable accessibilityRole="button" onPress={() => router.push('/(employer)/post-job')}
@@ -57,8 +59,8 @@ export default function EmployerHome() {
             <Text className="text-center font-bold text-slate-950">Buat lowongan</Text>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => router.push('/(employer)/post-gig?view=edit')}
-            className="min-h-12 flex-1 items-center justify-center rounded-xl border border-slate-600 px-2 py-2 active:opacity-70">
-            <Text className="text-center font-bold text-white">Buat tugas</Text>
+            className="min-h-12 flex-1 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-600 px-2 py-2 active:opacity-70">
+            <Text className="text-center font-bold text-slate-900 dark:text-white">Buat tugas</Text>
           </Pressable>
         </View>
       </View>
@@ -73,8 +75,8 @@ export default function EmployerHome() {
                 <Card className="flex-1 gap-2">
                   <View className="flex-row items-center justify-between gap-2">
                     <Text className="flex-1 text-2xl font-black text-slate-950 dark:text-white">{count}</Text>
-                    <View className="rounded-xl bg-slate-800 p-2">
-                      <Ionicons name={icon} size={18} color="#D4FF00" />
+                    <View className="rounded-xl bg-lime-50 dark:bg-slate-800 p-2">
+                      <Ionicons name={icon} size={18} color={accent} />
                     </View>
                   </View>
                   <Text className="font-semibold text-slate-600 dark:text-slate-300">{label}</Text>

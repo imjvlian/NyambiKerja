@@ -1,3 +1,4 @@
+import { useAccentColor } from '@/hooks/useAccentColor';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
@@ -74,6 +75,7 @@ function TransactionRow({ item, hidden }: { item: WalletTransaction; hidden: boo
 }
 
 export default function WalletScreen() {
+  const accent = useAccentColor();
   const employer = useAppStore(s => s.user?.role === 'employer');
   const sync = useAppStore(s => s.user?.authId && s.walletSync);
   const balance = useAppStore(s => s.balance);
@@ -100,36 +102,36 @@ export default function WalletScreen() {
             <ScreenHeading title={employer ? 'Dompet perusahaan' : 'Dompet saya'} />
             {sync === 'failed' && <Pressable accessibilityRole="button" onPress={() => void refreshWallet()}
               className="min-h-11 justify-center"><Text className="font-bold text-lime-800 dark:text-primary">Saldo belum diperbarui. Ketuk untuk coba lagi.</Text></Pressable>}
-            <View className="mt-2 rounded-3xl border border-slate-800 bg-slate-900 p-4">
+            <View className="mt-2 rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-4">
               <View className="flex-row items-center justify-between">
-                <Text className="font-semibold text-slate-300">Saldo tersedia</Text>
-                <Text className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">Simulasi</Text>
+                <Text className="font-semibold text-slate-600 dark:text-slate-300">Saldo tersedia</Text>
+                <Text className="rounded-full bg-lime-100 dark:bg-primary/15 px-3 py-1 text-xs font-bold text-lime-800 dark:text-primary">Simulasi</Text>
               </View>
               <View className="mb-3 mt-1 flex-row items-center gap-2">
-                <Text numberOfLines={1} adjustsFontSizeToFit className="flex-1 text-3xl font-black tabular-nums text-white">
+                <Text numberOfLines={1} adjustsFontSizeToFit className="flex-1 text-3xl font-black tabular-nums text-slate-900 dark:text-white">
                   {sync === 'loading' ? 'Memuat…' : money(balance)}
                 </Text>
                 <Pressable accessibilityRole="button" accessibilityLabel={hidden ? 'Tampilkan nominal' : 'Sembunyikan nominal'}
-                  onPress={() => setHidden(!hidden)} className="h-11 w-11 items-center justify-center rounded-full bg-slate-800">
-                  <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={21} color="#d4ff00" />
+                  onPress={() => setHidden(!hidden)} className="h-11 w-11 items-center justify-center rounded-full bg-lime-50 dark:bg-slate-800">
+                  <Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={21} color={accent} />
                 </Pressable>
               </View>
-              <View className="flex-row gap-3 border-t border-slate-700 pt-3">
+              <View className="flex-row gap-3 border-t border-slate-200 dark:border-slate-700 pt-3">
                 <View className="flex-1 gap-1">
-                  <Text className="text-xs text-slate-300">Total masuk</Text>
-                  <Text numberOfLines={1} adjustsFontSizeToFit className="text-base font-bold tabular-nums text-primary">
+                  <Text className="text-xs text-slate-600 dark:text-slate-300">Total masuk</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit className="text-base font-bold tabular-nums text-lime-800 dark:text-primary">
                     {money(totals.credit)}
                   </Text>
                 </View>
                 <View className="flex-1 gap-1">
-                  <Text className="text-xs text-slate-300">Total keluar</Text>
-                  <Text numberOfLines={1} adjustsFontSizeToFit className="text-base font-bold tabular-nums text-white">
+                  <Text className="text-xs text-slate-600 dark:text-slate-300">Total keluar</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit className="text-base font-bold tabular-nums text-slate-900 dark:text-white">
                     {money(totals.debit)}
                   </Text>
                 </View>
               </View>
               {totals.held > 0 && (
-                <Text className="mt-3 text-sm text-amber-200">{money(totals.held)} ditahan untuk penarikan.</Text>
+                <Text className="mt-3 text-sm text-amber-800 dark:text-amber-200">{money(totals.held)} ditahan untuk penarikan.</Text>
               )}
             </View>
             <View className="mt-3 flex-row gap-3">

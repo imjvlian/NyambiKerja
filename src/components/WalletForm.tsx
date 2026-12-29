@@ -84,9 +84,9 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
               </Pressable>
             </View>
             <Text className={hint}>Simulasi. Tidak ada uang yang berpindah.</Text>
-            <View className="gap-1 rounded-2xl bg-slate-950 p-4">
-              <Text className="text-sm font-semibold text-slate-300">{review ? title : 'Saldo tersedia'}</Text>
-              <Text className="text-2xl font-black text-primary" numberOfLines={1} adjustsFontSizeToFit>
+            <View className="gap-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 p-4">
+              <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">{review ? title : 'Saldo tersedia'}</Text>
+              <Text className="text-2xl font-black text-lime-800 dark:text-primary" numberOfLines={1} adjustsFontSizeToFit>
                 {formatRupiah(review ? nominal : balance)}
               </Text>
             </View>

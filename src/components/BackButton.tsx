@@ -1,10 +1,11 @@
+import { useAccentColor } from '@/hooks/useAccentColor';
 import { Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function BackButton({ className }: { className?: string }) {
   const router = useRouter();
-  const iconColor = '#D4FF00'; // primary lime color
+  const iconColor = useAccentColor();
 
   return (
     <Pressable

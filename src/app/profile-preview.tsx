@@ -14,7 +14,7 @@ export default function ProfilePreview() {
   return (
     <ScrollView className="flex-1 bg-white dark:bg-slate-950" contentContainerClassName="px-5 pb-16 pt-6">
       <ScreenHeading title="Pratinjau profil publik" />
-      <View className="mt-3 rounded-3xl bg-slate-900 p-5">
+      <View className="mt-3 rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-5">
         <View className="flex-row items-center gap-4">
           {user.photo ? <Image source={{ uri: user.photo }} className="h-20 w-20 rounded-full" /> : (
             <View className="h-20 w-20 items-center justify-center rounded-full bg-primary">
@@ -22,15 +22,15 @@ export default function ProfilePreview() {
             </View>
           )}
           <View className="flex-1 gap-1">
-            <Text className="text-xl font-black text-white">{profile.name}</Text>
-            {!!profile.headline && <Text className="text-sm text-slate-300">{profile.headline}</Text>}
-            {!!profile.status && <Text className="font-semibold text-primary">{profile.status}</Text>}
+            <Text className="text-xl font-black text-slate-900 dark:text-white">{profile.name}</Text>
+            {!!profile.headline && <Text className="text-sm text-slate-600 dark:text-slate-300">{profile.headline}</Text>}
+            {!!profile.status && <Text className="font-semibold text-lime-800 dark:text-primary">{profile.status}</Text>}
           </View>
         </View>
         {!!profile.skills.length && (
-          <View className="mt-4 flex-row flex-wrap gap-2 border-t border-slate-700 pt-4">
+          <View className="mt-4 flex-row flex-wrap gap-2 border-t border-slate-200 dark:border-slate-700 pt-4">
             {profile.skills.map(skill => (
-              <Text key={skill} className="max-w-full rounded-full bg-slate-800 px-3 py-2 text-xs font-semibold text-white">{skill}</Text>
+              <Text key={skill} className="max-w-full rounded-full bg-lime-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white">{skill}</Text>
             ))}
           </View>
         )}

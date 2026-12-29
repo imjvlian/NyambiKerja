@@ -51,8 +51,8 @@ export default function LegalScreen({ document, sections }: {
         <View className="flex-row items-center justify-between px-5 py-2">
           <Pressable accessibilityRole="button" accessibilityLabel="Kembali"
             onPress={() => router.canGoBack() ? router.back() : router.replace('/')}
-            className="h-11 w-11 items-center justify-center rounded-full bg-slate-900 active:opacity-70 dark:bg-slate-800">
-            <Ionicons name="arrow-back" size={21} color="#D4FF00" />
+            className="h-11 w-11 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800">
+            <Ionicons name="arrow-back" size={21} color={accent} />
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: contentsOpen }}
             onPress={() => setContentsOpen(true)}
@@ -63,20 +63,20 @@ export default function LegalScreen({ document, sections }: {
         </View>
 
         <ScrollView ref={scroll} contentContainerClassName="px-5 pb-10 pt-2">
-          <View className="overflow-hidden rounded-3xl bg-slate-900 px-5 py-6">
+          <View className="overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 px-5 py-6">
             <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
               className="absolute -right-10 bottom-0 top-0 w-48 items-center justify-center">
               <View className="h-48 w-48 items-center justify-center rounded-full border border-primary/10">
                 <View className="h-36 w-36 items-center justify-center rounded-full border border-primary/20 bg-primary/5">
                   <View className="h-24 w-24 items-center justify-center rounded-full bg-primary/10">
-                    <Ionicons name={current.icon} size={40} color="#D4FF00" />
+                    <Ionicons name={current.icon} size={40} color={accent} />
                   </View>
                 </View>
               </View>
             </View>
             <View className="pr-20">
-              <View className="flex-row items-center gap-2"><AppIcon size={30} /><Text className="text-xs font-bold uppercase tracking-widest text-primary">Nyambi Kerja</Text></View>
-              <Text accessibilityRole="header" className="mt-2 text-2xl font-black leading-8 text-white">
+              <View className="flex-row items-center gap-2"><AppIcon size={30} /><Text className="text-xs font-bold uppercase tracking-widest text-lime-800 dark:text-primary">Nyambi Kerja</Text></View>
+              <Text accessibilityRole="header" className="mt-2 text-2xl font-black leading-8 text-slate-900 dark:text-white">
                 {current.title}
               </Text>
             </View>
