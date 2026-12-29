@@ -38,9 +38,14 @@ module.exports = ({ config }) => {
     }
   }
   if (production) return config;
+  const preview = { ...config, ...previewAds(config) };
   return {
-    ...config,
-    ...previewAds(config),
+    ...preview,
+    // Keep the preview APK debuggable at startup after the R8 WorkDatabase crash.
+    plugins: preview.plugins.map(plugin => Array.isArray(plugin) && plugin[0] === 'expo-build-properties'
+      ? [plugin[0], { ...plugin[1], android: { ...plugin[1].android,
+          enableMinifyInReleaseBuilds: false, enableShrinkResourcesInReleaseBuilds: false } }]
+      : plugin),
     name: config.name + ' Dev',
     scheme: config.scheme + '-dev',
     android: { ...config.android, package: config.android.package + '.dev' },

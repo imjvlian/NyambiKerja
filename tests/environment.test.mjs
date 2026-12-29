@@ -31,6 +31,18 @@ const ids = {
 };
 const sdk = config => config.plugins.find(p => p[0] === 'react-native-google-mobile-ads')[1];
 
+test('Preview menjaga implementasi WorkDatabase saat startup Android', () => {
+  const android = config => config.plugins.find(p => p[0] === 'expo-build-properties')[1].android;
+  for (const input of [{}, ids]) {
+    const options = android(build('development', developmentRef, 'preview', prod, input));
+    assert.equal(options.enableMinifyInReleaseBuilds, false);
+    assert.equal(options.enableShrinkResourcesInReleaseBuilds, false);
+  }
+  const release = android(build('production', prod, 'production'));
+  assert.match(release.extraProguardRules, /-keep class androidx\.work\.impl\.\*\*/);
+  assert.equal(release.enableMinifyInReleaseBuilds, undefined);
+});
+
 test('Preview AdMob mengganti App ID Android saja, tanpa mengubah unit demo lintas build', () => {
   const preview = build('development', developmentRef, 'preview', prod, ids);
   assert.deepEqual(sdk(preview), { ...sdk(app.expo), androidAppId: ids.ADMOB_ANDROID_APP_ID });

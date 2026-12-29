@@ -180,6 +180,8 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
   - [x] AdMob demo Android dengan poin dan kredit CV non-tunai, terpisah dari Dompet. Uji simulasi pembatalan, pembatasan harian, penukaran, dan tema PDF Navy.
   - [x] Siapkan validasi pasangan ID AdMob Android untuk preview dan diagnostik Ad Inspector khusus admin.
   - [x] Pasang App ID Android dan ID Rewarded di .env.local dan EAS preview. Cocokkan ID dengan manifest Android dan konfigurasi Expo.
+  - [x] Build APK Android preview, perbaiki crash WorkDatabase, periksa tanda tangan dan App ID lalu pasang pembaruan di HP. Gunakan [APK perbaikan](https://expo.dev/accounts/devbyjvlians-team/projects/nyambi-kerja/builds/e40263c0-1111-442d-ba5b-117b231dcddc).
+  - [ ] Sebelum rilis, uji startup build produksi dengan R8 aktif. Preview menonaktifkan minifikasi dan penyusutan resource.
   - [ ] Daftarkan HP sebagai perangkat uji AdMob dan verifikasi koneksi Google melalui Ad Inspector di APK preview. Tayangan pekerja tetap memakai unit demo.
   - [ ] Verifikasi di APK preview dengan akun pekerja. Periksa persetujuan Google, tutup iklan sebelum selesai, selesaikan iklan, tukar poin dan buat PDF contoh. Cek saldo dompet tetap sama.
   - [ ] Sebelum iklan produksi, siapkan ID sendiri, konfigurasi privasi, verifikasi reward server dan pencatatan transaksi per akun. Jangan hubungkan poin dengan penarikan.

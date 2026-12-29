@@ -35,6 +35,7 @@ const js = ts.transpileModule(readFileSync('src/lib/demoAds.ts', 'utf8'), {
 function simulate(events, { native = true, env = 'development', consent = true } = {}) {
   const handlers = new Map();
   const tools = [];
+  let stored;
   const ad = {
     addAdEventListener(event, callback) {
       handlers.set(event, callback);
@@ -45,12 +46,17 @@ function simulate(events, { native = true, env = 'development', consent = true }
   };
   const exports = {};
   function require(name) {
+    if (name === '@react-native-async-storage/async-storage') return {
+      getItem: async () => stored,
+      setItem: async (_, value) => { stored = value; },
+    };
     if (name === 'react-native') return { Platform: { OS: 'android' }, TurboModuleRegistry: { get: () => native } };
     assert.ok(native && env === 'development');
     assert.equal(name, 'react-native-google-mobile-ads');
     return {
       __esModule: true, default: () => ({
         initialize: async () => {},
+        setRequestConfiguration: async config => tools.push(config.testDeviceIdentifiers),
         openDebugMenu: unit => tools.push(unit),
         openAdInspector: async () => tools.push('inspector'),
       }),
@@ -68,6 +74,17 @@ function simulate(events, { native = true, env = 'development', consent = true }
   compileFunction(js, ['require', 'exports', 'process'])(require, exports, { env: { EXPO_PUBLIC_APP_ENV: env } });
   return { ...exports, handlers, tools };
 }
+
+test('Registrasi perangkat uji terbatas pada admin dan berlaku lagi saat SDK dimuat', async () => {
+  const sdk = simulate([]);
+  const id = 'AB'.repeat(16);
+  assert.equal(await sdk.setTestDevice(id, () => false), false);
+  assert.equal(await sdk.setTestDevice('invalid', () => true), false);
+  assert.equal(await sdk.setTestDevice(id, () => true), true);
+  assert.equal(await sdk.inspectAds('load', undefined, () => true), true);
+  assert.deepEqual(sdk.tools, [[id], [id]]);
+  assert.equal(sdk.handlers.size, 0);
+});
 
 test('Diagnostik AdMob memeriksa sesi admin dan tidak memberikan poin atau meminta tayangan', async () => {
   const sdk = simulate([]);
