@@ -9,21 +9,37 @@ function validPhone(phone: string) {
   return /^\+?\d{8,15}$/.test(phone.replace(/[\s()-]/g, ''));
 }
 
+export function newPasswordError(password: string, confirmation: string, current?: string) {
+  if (current === '') return 'Masukkan kata sandi saat ini.';
+  if (password.length < 8) return 'Gunakan minimal 8 karakter untuk kata sandi.';
+  if (current === password) return 'Gunakan kata sandi yang berbeda dari sebelumnya.';
+  if (!confirmation) return 'Ulangi kata sandi baru.';
+  return password === confirmation ? '' : 'Kata sandi dan konfirmasi tidak sama.';
+}
+
+export async function changePassword(client: SupabaseClient, owner: string, current: string, password: string, confirmation: string) {
+  const problem = newPasswordError(password, confirmation, current);
+  if (problem) return problem;
+  const { data: { session }, error } = await client.auth.getSession();
+  if (error || !owner || session?.user.id !== owner) return 'Sesi berubah. Masuk kembali.';
+  const result = await client.auth.updateUser({ current_password: current, password });
+  if (result.error?.code === 'invalid_credentials') return 'Kata sandi saat ini salah.';
+  if (result.error) return authMessage(result.error);
+  return result.data.user?.id === owner ? '' : 'Perubahan belum terkonfirmasi.';
+}
+
 export function validateAuth(page: AuthPage, email: string, password: string, name: string, code?: string,
   registration?: { phone: string; confirmation: string }) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Periksa alamat email.';
   if (code !== undefined && !/^\d{6}$/.test(code)) return 'Masukkan 6 digit kode dari email.';
   if (page === 'register' && !code && (!name.trim() || name.trim().length > 100)) return 'Isi nama dengan 1–100 karakter.';
   if (page === 'login' && !password) return 'Masukkan kata sandi.';
-  if (((page === 'register' && !code) || (page === 'forgot' && code)) && password.length < 8) {
-    return 'Gunakan minimal 8 karakter untuk kata sandi.';
-  }
+  if (page === 'forgot' && code) return newPasswordError(password, registration?.confirmation ?? '');
   if (page === 'register' && code === undefined) {
     const { phone = '', confirmation = '' } = registration ?? {};
     if (!phone.trim()) return 'Masukkan nomor HP.';
     if (!validPhone(phone)) return 'Gunakan nomor HP dengan 8–15 digit.';
-    if (!confirmation) return 'Ulangi kata sandi.';
-    if (password !== confirmation) return 'Kata sandi dan konfirmasi tidak sama.';
+    return newPasswordError(password, confirmation);
   }
   return '';
 }
@@ -38,6 +54,10 @@ export function authMessage(error: unknown) {
     case 'over_email_send_rate_limit':
     case 'over_request_rate_limit': return 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.';
     case 'weak_password': return 'Pilih kata sandi yang lebih kuat.';
+    case 'reauthentication_needed':
+    case 'reauthentication_not_valid':
+    case 'session_not_found':
+    case 'session_expired': return 'Masuk kembali untuk melanjutkan.';
     case 'same_password': return 'Gunakan kata sandi yang berbeda dari sebelumnya.';
     case 'email_address_invalid':
     case 'validation_failed': return 'Periksa kembali email dan data yang dimasukkan.';

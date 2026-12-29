@@ -136,6 +136,10 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
   - [x] Periksa tema terang dan gelap, pratinjau 320 dp, keyboard, navigasi serta tampilan saat memuat, kosong dan gagal
   - [x] Sembunyikan pintasan Profil yang belum berfungsi dan uji pemilihan beranda tanpa riwayat
 - [ ] 09.3 Autentikasi, pemulihan dan penghapusan akun
+  - [x] 09.3.1 Ubah kata sandi, konfirmasi saat pemulihan dan perbaiki tombol keluar di Pengaturan
+  - [ ] 09.3.2 Periksa kedaluwarsa sesi, putus koneksi, masuk kembali dan pergantian akun
+  - [ ] 09.3.3 Penghapusan akun dan penanganan data terkait
+  - [ ] 09.3.4 Uji OTP 6 digit, perubahan sandi, pemulihan dan keluar dengan akun uji terpisah
 - [ ] 09.4 Backend, media, sinkronisasi dan pemisahan lingkungan
 - [ ] 09.5 Pembayaran, penarikan dan monetisasi
 - [ ] 09.6 Notifikasi dan preferensi

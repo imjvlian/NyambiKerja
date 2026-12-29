@@ -3,7 +3,8 @@ import { useCallback, useState } from 'react';
 import { Alert, AppState, Platform, ScrollView, Text, View } from 'react-native';
 import { openSettings } from 'expo-linking';
 import * as Notifications from 'expo-notifications';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { closeAccount } from '@/lib/accountSession';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
@@ -116,7 +117,7 @@ export function NotificationPreferences() {
 export function SettingsScreen() {
   const theme = useAppStore(s => s.theme);
   const setTheme = useAppStore(s => s.setTheme);
-  const logout = useAppStore(s => s.logout);
+  const hasResume = useAppStore(s => !!s.user?.resume);
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-3 px-5 pb-10 pt-6">
       <ScreenHeading title="Pengaturan" />
@@ -128,6 +129,7 @@ export function SettingsScreen() {
           <SwitchToggle value={theme === 'dark'} onValueChange={v => setTheme(v ? 'dark' : 'light')} accessibilityLabel="Tema gelap" />
         </View>
       </Card>
+      <Button title="Ubah kata sandi" variant="outline" onPress={() => router.push('/change-password')} />
       <NotificationPreferences />
       <Card>
         <View className="flex-row items-center gap-2"><AppIcon size={36} /><Text className="font-bold text-slate-900 dark:text-white">Tentang Nyambi Kerja</Text></View>
@@ -135,8 +137,9 @@ export function SettingsScreen() {
           Versi 1.0.0
         </Text>
       </Card>
-      <Button title="Keluar akun" variant="danger" onPress={() => Alert.alert('Keluar dari akun?', 'Anda perlu masuk kembali.', [
-        { text: 'Batal', style: 'cancel' }, { text: 'Keluar', style: 'destructive', onPress: logout },
+      <Button title="Keluar akun" variant="danger" onPress={() => Alert.alert('Keluar dari akun?',
+        hasResume ? 'Salinan CV di aplikasi akan dihapus. File asli tetap tersimpan.' : 'Anda perlu masuk kembali.', [
+        { text: 'Batal', style: 'cancel' }, { text: 'Keluar', style: 'destructive', onPress: closeAccount },
       ])} />
     </ScrollView>
   );

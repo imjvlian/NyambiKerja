@@ -105,6 +105,12 @@ Uji dengan akun khusus melalui Dompet → Isi saldo → Tinjau transaksi → Pil
 
 Migrasi 20261229002500 membatasi tinjauan laporan dan pemblokiran ke peran admin pada public.profiles. Membuka blokir tetap memerlukan pemilik menerbitkan ulang konten. Tidak ada promosi admin otomatis. Pengaturan tarif dan pengumuman masih pratinjau lokal. Gunakan supabase/tests/sim_wallet.sql dan moderation.sql di dev untuk memeriksa otorisasi dan rollback.
 
+## Perubahan kata sandi 09.3.1
+
+Pengaturan membuka formulir yang sama untuk pekerja, perusahaan dan admin. Aplikasi mengirim `current_password` dan `password` melalui [Supabase Auth](https://supabase.com/docs/guides/auth/passwords) setelah mencocokkan pemilik sesi dan konfirmasi sandi baru. Pemulihan melalui email menggunakan klien sementara tanpa penyimpanan sesi. Jika sandi baru ditolak setelah verifikasi, pengguna dapat memperbaikinya selama sesi pemulihan masih berlaku.
+
+Uji 09.3.4 memakai akun khusus. Pastikan server menolak sandi lama yang salah. Periksa perubahan berhasil, keluar melalui Pengaturan, buka ulang aplikasi, lalu masuk dengan sandi baru. Uji OTP pemulihan yang valid, salah dan kedaluwarsa. Pastikan sesi pemulihan tidak membuka beranda dan keluar dari formulir tidak meninggalkan sesi aktif. Jangan catat sandi, kode atau token.
+
 ## Pembayaran Boost Freelancer 08.10.3
 
 Migrasi `20261229023000` menambahkan `buy_freelancer_boost` dan `current_freelancer_boost`. Server mengunci profil pekerja, memeriksa verifikasi email, kelengkapan minimal 80%, portofolio, paket, harga, durasi dan saldo. Debit simulasi di `sim_entries` dan bukti di `freelancer_boosts` disimpan dalam satu transaksi. Tidak ada tagihan Midtrans.

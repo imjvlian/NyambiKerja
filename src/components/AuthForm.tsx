@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { createAuthClient, getSupabase } from '@/lib/supabase';
 import { enterAccount } from '@/lib/accountSession';
-import { authMessage, otpDigits, registerAccount, validateAuth, verifyCode, type AuthPage, type PublicRole } from '@/utils/auth';
+import { authMessage, newPasswordError, otpDigits, registerAccount, validateAuth, verifyCode, type AuthPage, type PublicRole } from '@/utils/auth';
 
 const roles = [['job_seeker', 'Pencari kerja'], ['employer', 'Pemberi kerja']] as const;
 const copy = {
@@ -24,17 +24,29 @@ export function AuthForm({ page }: { page: AuthPage }) {
   const [phone, setPhone] = useState('');
   const [role, setRole] = useState<PublicRole>('job_seeker');
   const [code, setCode] = useState('');
-  const [stage, setStage] = useState<'form' | 'code' | 'done'>('form');
+  const [stage, setStage] = useState<'form' | 'code' | 'verified' | 'done'>('form');
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [waiting, setWaiting] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const locked = useRef(false);
   const recovery = useRef<ReturnType<typeof createAuthClient> | null>(null);
-  const isCode = stage === 'code';
+  const verified = stage === 'verified';
+  const isCode = stage === 'code' || verified;
   const reset = page === 'forgot';
   const register = page === 'register';
   const address = email.trim();
+
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      const client = recovery.current;
+      recovery.current = null;
+      if (client) void client.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    };
+  }, []);
 
   useEffect(() => {
     if (!waiting) return;
@@ -54,8 +66,9 @@ export function AuthForm({ page }: { page: AuthPage }) {
   async function submit(resend = false) {
     if (locked.current) return;
     Keyboard.dismiss();
-    const problem = validateAuth(resend ? 'forgot' : page, address, password, name,
-      isCode && !resend ? code : undefined, { phone, confirmation });
+    const problem = verified ? newPasswordError(password, confirmation)
+      : validateAuth(resend ? 'forgot' : page, address, password, name,
+        isCode && !resend ? code : undefined, { phone, confirmation });
     if (problem) return setError(problem);
     locked.current = true;
     setBusy(true);
@@ -75,14 +88,22 @@ export function AuthForm({ page }: { page: AuthPage }) {
         if (!recovery.current) {
           const isolated = createAuthClient();
           await verifyCode(isolated, address, code, 'recovery');
+          if (!mounted.current) {
+            void isolated.auth.signOut({ scope: 'local' }).catch(() => undefined);
+            return;
+          }
           recovery.current = isolated;
+          setCode('');
+          setStage('verified');
         }
-        const { error } = await recovery.current.auth.updateUser({ password });
-        if (error) throw error;
         const completed = recovery.current;
+        const { error } = await completed.auth.updateUser({ password });
+        if (!mounted.current) return;
+        if (error) throw error;
         recovery.current = null;
         void completed.auth.signOut({ scope: 'local' }).catch(() => undefined);
         setPassword('');
+        setConfirmation('');
         setCode('');
         setStage('done');
       } else if (isCode) {
@@ -100,6 +121,11 @@ export function AuthForm({ page }: { page: AuthPage }) {
         await enterAccount(data.session);
       }
     } catch (cause) {
+      if (reset && recovery.current && (cause as { status?: number })?.status === 401) {
+        leaveCode();
+        setError('Sesi pemulihan berakhir. Minta kode baru.');
+        return;
+      }
       setUnconfirmed((cause as { code?: string })?.code === 'email_not_confirmed');
       setError(authMessage(cause));
     } finally {
@@ -114,6 +140,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
     setStage('form');
     setCode('');
     setPassword('');
+    setConfirmation('');
     setError('');
   }
 
@@ -122,6 +149,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
     : register ? 'Daftar' : reset ? 'Kirim kode' : 'Masuk';
   const [title, subtitle] = stage === 'done'
     ? ['Kata sandi diperbarui', 'Masuk dengan kata sandi baru.']
+    : verified ? ['Kata sandi baru', 'Email terverifikasi']
     : isCode ? [reset ? 'Kata sandi baru' : 'Verifikasi email', 'Masukkan kode 6 digit yang dikirim ke ' + address + '.']
       : copy[page];
 
@@ -152,7 +180,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
                       onChangeText={value => { setPhone(value); setError(''); }} keyboardType="phone-pad" maxLength={24} />
                   </>
                 )}
-                {isCode ? (
+                {verified ? null : isCode ? (
                   <Input label="Kode verifikasi" placeholder="6 digit" keyboardType="number-pad" value={code}
                     autoComplete="one-time-code" maxLength={otpDigits} onChangeText={value => setCode(value.replace(/\D/g, ''))} />
                 ) : (
@@ -165,7 +193,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
                     onChangeText={value => { setPassword(value); setError(''); }}
                     autoComplete={page === 'login' ? 'current-password' : 'new-password'} />
                 )}
-                {register && !isCode && (
+                {((register && !isCode) || (reset && isCode)) && (
                   <Input label="Konfirmasi kata sandi" placeholder="Ulangi kata sandi" secureTextEntry
                     autoComplete="new-password" value={confirmation}
                     onChangeText={value => { setConfirmation(value); setError(''); }} />
@@ -173,9 +201,9 @@ export function AuthForm({ page }: { page: AuthPage }) {
               </View>
               {!!error && <Text accessibilityRole="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">{error}</Text>}
               <Button title={busy ? 'Memproses…' : action} disabled={busy} onPress={() => void submit()} />
-              {(isCode || unconfirmed) && (
+              {!verified && (isCode || unconfirmed) && (
                 <Button variant="outline" title={waiting ? 'Kirim ulang dalam ' + waiting + ' dtk' : 'Kirim ulang kode'}
-                  disabled={busy || waiting > 0} onPress={() => { recovery.current = null; void submit(true); }} />
+                  disabled={busy || waiting > 0} onPress={() => void submit(true)} />
               )}
               {page === 'login' && !isCode && <Button variant="outline" title="Lupa kata sandi?" disabled={busy} onPress={() => router.push('/(auth)/forgot')} />}
             </Card>

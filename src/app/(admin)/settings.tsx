@@ -1,4 +1,5 @@
 import { closeAccount as logout } from '@/lib/accountSession';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
@@ -26,8 +27,9 @@ export default function AdminSettingsScreen() {
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView contentContainerClassName="px-5 pb-10 pt-6" keyboardShouldPersistTaps="handled">
         <Text className="text-2xl font-black text-slate-900 dark:text-white">Pengaturan</Text>
+        <Button title="Ubah kata sandi" className="my-4" variant="outline" onPress={() => router.push('/change-password')} />
         <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">
-          Hanya tema yang tersimpan. Pengaturan lain berupa simulasi.
+          Selain tema, opsi di bawah hanya untuk simulasi.
         </Text>
 
         <View className="mt-5 gap-3">

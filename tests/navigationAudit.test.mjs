@@ -55,6 +55,7 @@ test('Akses layar utama sesuai pembagian peran dan halaman publik', () => {
     ['isEmployer', ['(employer)']],
     ['isAdmin', ['(admin)', 'admin-boost']],
     ['isEmployer || isJobSeeker', ['projects', 'conversation/[id]']],
+    ['isJobSeeker || isEmployer || isAdmin', ['change-password']],
     ['public', ['(legal)']],
   ]) for (const name of names) expected.set(name, guard);
   const tree = ts.createSourceFile('_layout.tsx', read('app/_layout.tsx'), ts.ScriptTarget.Latest, true);

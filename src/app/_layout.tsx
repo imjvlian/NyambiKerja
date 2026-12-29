@@ -157,6 +157,9 @@ function Navigation() {
           <Stack.Screen name="projects" />
           <Stack.Screen name="conversation/[id]" />
         </Stack.Protected>
+        <Stack.Protected guard={isJobSeeker || isEmployer || isAdmin} redirectTo="index">
+          <Stack.Screen name="change-password" />
+        </Stack.Protected>
         <Stack.Screen name="(legal)" />
       </Stack>
     </SafeAreaView>

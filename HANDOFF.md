@@ -6,7 +6,7 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 09.2 selesai. Profil hanya menampilkan menu aktif. ListStatus membedakan pemuatan, kegagalan dan daftar kosong pada rekrutmen dan tugas. Tombol kembali dan formulir profil memakai goBack dengan beranda sesuai peran jika riwayat kosong. Di HP pekerja, periksa Profil → Pengaturan → Kembali, Lamaran dan Lowongan. Tema awal terang dipulihkan. Pratinjau sintetis lebar 320 dp dipakai untuk tampilan kecil, pemuatan dan kegagalan. Uji beranda cadangan lewat tes fungsi. Belum ada uji ulang visual akun perusahaan, admin, iOS atau gangguan jaringan nyata. Lanjut 09.3 autentikasi, pemulihan dan penghapusan akun. Pertahankan sesi HP dan jangan kirim OTP tanpa izin. Sisa 08.9b tetap terbuka.
+- 09.3.1 selesai. Pengaturan ketiga peran membuka /change-password untuk sesi aktif. Pemulihan meminta konfirmasi sandi baru, memakai klien terpisah dan menyembunyikan OTP setelah verifikasi. Keluar dari Pengaturan pekerja dan perusahaan kini memakai closeAccount seperti Profil. HP tetap di sesi pekerja. Formulir ubah sandi dan pratinjau pemulihan sintetis diperiksa tanpa mengirim email, menyimpan sandi atau keluar. Lanjut 09.3.2 penanganan sesi kedaluwarsa dan pergantian akun. Lihat BACKEND.md sebelum uji akun khusus. Jangan kirim OTP atau mengganti sesi pemilik tanpa izin. Sisa 08.9b tetap terbuka.
 
 - Bagian teks 09.2 sudah dikerjakan. Gunakan bahasa Indonesia profesional, singkat dan konsisten. Menu cukup dengan nama tindakan. Hindari deskripsi yang mengulang judul atau tombol. Pertahankan informasi biaya, privasi, simulasi, batasan, status dan konfirmasi penting.
 
