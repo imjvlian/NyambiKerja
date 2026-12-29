@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { useSessionReady } from '@/hooks/useSessionReady';
 import { Linking, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAppStore, useStoreHydrated } from '@/store/useAppStore';
+import { useAppStore } from '@/store/useAppStore';
 import {
   configureNotifications,
   registerForPushNotificationsAsync,
@@ -49,7 +49,6 @@ function Navigation() {
   const user = useAppStore((s) => s.user);
   const setPushToken = useAppStore((s) => s.setPushToken);
   const theme = useAppStore((s) => s.theme);
-  const hydrated = useStoreHydrated();
   const { setColorScheme } = useColorScheme();
   const setSchemeRef = useRef(setColorScheme);
 
@@ -122,16 +121,18 @@ function Navigation() {
     }
   }, []);
 
-  const isGuest = hydrated && !user;
-  const isJobSeeker = hydrated && user?.role === 'job_seeker';
-  const isEmployer = hydrated && user?.role === 'employer';
-  const isAdmin = hydrated && user?.role === 'admin';
+  // RootLayout already waits for hydration. A store switch must never lock every route.
+  const isJobSeeker = user?.role === 'job_seeker';
+  const isEmployer = user?.role === 'employer';
+  const isAdmin = user?.role === 'admin';
+  const home = isJobSeeker ? '(jobseeker)' : isEmployer ? '(employer)' : isAdmin ? '(admin)' : undefined;
+  const isGuest = !home;
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-950">
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={isGuest} redirectTo={isJobSeeker ? '(jobseeker)' : isEmployer ? '(employer)' : '(admin)'}>
+        <Stack.Protected guard={isGuest} redirectTo={home}>
           <Stack.Screen name="index" />
           <Stack.Screen name="(auth)" />
         </Stack.Protected>

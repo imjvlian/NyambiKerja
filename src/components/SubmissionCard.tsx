@@ -1,3 +1,4 @@
+import { localKey } from '@/utils/environment';
 import { previewApplication } from '@/lib/recruitment';
 import { ChatLink } from '@/components/ChatLink';
 import { useState } from 'react';
@@ -61,7 +62,7 @@ export function SubmissionCard({ item }: { item: Submission }) {
               try {
                 const account = useAppStore.getState().user?.authId;
                 if (account) await previewApplication(account, item);
-                else await new File(Paths.document, item.id + '.pdf').preview();
+                else await new File(Paths.document, localKey(item.id + '.pdf')).preview();
               }
               catch { Alert.alert('Lampiran tidak dapat dibuka.'); }
             }}>

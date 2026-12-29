@@ -1,7 +1,8 @@
 import { File } from 'expo-file-system';
 import { fetch } from 'expo/fetch';
 import { getSupabase } from './supabase';
-import { resumeError, resumeLimit } from '@/utils/resume';
+import { resumeError } from '@/utils/resume';
+import { readUpload, unusedPortfolioPdf } from '@/utils/mediaUpload';
 import { cloudImageId, documentPath, serializePatch, type ProfilePatch } from '@/utils/profileData';
 import { resumeFile } from '@/utils/resumeFile';
 import type { Resume } from '@/types';
@@ -22,9 +23,7 @@ export async function patchProfile(owner: string, fields: ProfilePatch) {
 }
 
 export async function uploadImage(owner: string, uri: string, purpose: Purpose) {
-  const file = new File(uri);
-  if (!file.size || file.size > resumeLimit) throw Error('Image size');
-  const body = await file.arrayBuffer();
+  const body = await readUpload(new File(uri));
   const client = await clientFor(owner);
   const { data, error } = await client.functions.invoke('nyambi-images', {
     headers: { 'x-purpose': purpose }, body,
@@ -57,9 +56,7 @@ export async function saveFields(owner: string, patch: ProfilePatch, oldPhoto?: 
 }
 
 export async function uploadPdf(owner: string, kind: 'cv' | 'portfolio', file: File, item: Resume) {
-  if (!file.size || file.size > resumeLimit) throw Error('PDF size');
-  const body = await file.arrayBuffer();
-  if (resumeError(item.name, body.byteLength, new Uint8Array(body, 0, Math.min(5, body.byteLength)))) throw Error('Invalid PDF');
+  const body = await readUpload(file, item);
   const client = await clientFor(owner);
   const { error } = await client.storage.from('documents').upload(documentPath(owner, kind, item.savedAt), body, { contentType: 'application/pdf' });
   if (error) throw error;
@@ -69,6 +66,13 @@ export async function deletePdf(owner: string, kind: 'cv' | 'portfolio', timesta
   const client = await clientFor(owner);
   const { error } = await client.storage.from('documents').remove([documentPath(owner, kind, timestamp)]);
   if (error) throw error;
+}
+
+export async function discardPortfolioPdf(owner: string, timestamp: number) {
+  // A lost RPC response can hide a successful save. Keep the PDF if in doubt.
+  const client = await clientFor(owner);
+  const { data, error } = await client.from('profiles').select('details').eq('id', owner).single();
+  if (!error && unusedPortfolioPdf(data?.details, timestamp)) await deletePdf(owner, 'portfolio', timestamp);
 }
 
 export async function signedPdf(owner: string, kind: 'cv' | 'portfolio', timestamp: number) {

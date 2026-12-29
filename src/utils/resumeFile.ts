@@ -1,9 +1,10 @@
+import { localKey } from '@/utils/environment';
 import { File, FileMode, Paths } from 'expo-file-system';
 import type { Resume } from '@/types';
 import { resumeError } from './resume';
 
 export function resumeFile(resume: Resume, owner?: string) {
-  return new File(Paths.document, 'cv-' + (owner ? owner + '-' : '') + resume.savedAt + '.pdf');
+  return new File(Paths.document, localKey('cv-' + (owner ? owner + '-' : '') + resume.savedAt + '.pdf'));
 }
 
 export function removeResume(resume?: Resume, owner?: string) {

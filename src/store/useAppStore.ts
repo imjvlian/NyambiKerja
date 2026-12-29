@@ -1,3 +1,4 @@
+import { localKey } from '@/utils/environment';
 import { ledgerSnapshot, type LedgerRow } from '@/utils/simLedger';
 import type { Withdrawal } from '@/utils/withdrawals';
 import { accountProject, type ProjectPost } from '@/utils/projectSync';
@@ -151,7 +152,7 @@ export const useAppStore = create<AppState>()(
         const connected = !!get().user?.authId;
         set({ user: null, ...switchWallet(get(), null) });
         if (connected) {
-          useAppStore.persist.setOptions({ name: 'nyambi-kerja-guest' });
+          useAppStore.persist.setOptions({ name: localKey('nyambi-kerja-guest') });
           set({ ...useAppStore.getInitialState(), theme: get().theme }, true);
         }
       },
@@ -247,7 +248,7 @@ export const useAppStore = create<AppState>()(
         const submittedAt = Date.now();
         const id = 'app-' + submittedAt + '-' + Math.random().toString(36).slice(2);
         const owner = applicantKey ?? user.email.trim().toLowerCase();
-        const file = attach ? new File(Paths.document, id + '.pdf') : undefined;
+        const file = attach ? new File(Paths.document, localKey(id + '.pdf')) : undefined;
         if (file) {
           if (!user.resume) return 'CV belum tersedia.';
           try {
@@ -420,7 +421,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       // Never hydrate the legacy demo store into a guest or a Supabase account.
-      name: 'nyambi-kerja-guest',
+      name: localKey('nyambi-kerja-guest'),
       version: 1,
       migrate: (saved, version) => {
         const state = saved as AppState;
@@ -434,7 +435,7 @@ export const useAppStore = create<AppState>()(
 // Only open an account cache after checking the identity and role with Auth.
 export async function openAccount(profile: AppUser, details: ProfilePatch) {
   if (!profile.authId) throw new Error('Missing account ID');
-  const name = 'nyambi-kerja-account-' + profile.authId + '-' + profile.role;
+  const name = localKey('nyambi-kerja-account-' + profile.authId + '-' + profile.role);
   const { storage, version } = useAppStore.persist.getOptions();
   const stored = await storage?.getItem(name);
   const cache = stored && stored.version === version ? stored.state as Partial<AppState> : undefined;

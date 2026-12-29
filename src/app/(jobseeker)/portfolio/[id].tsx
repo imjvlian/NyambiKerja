@@ -1,3 +1,4 @@
+import { localKey } from '@/utils/environment';
 import { signedPdf } from '@/lib/media';
 import { File, Paths } from 'expo-file-system';
 import { fetch } from 'expo/fetch';
@@ -70,7 +71,7 @@ export default function PortfolioDetailScreen() {
           <Button title="Buka PDF" variant="outline" onPress={async () => {
             try {
               const stamp = Date.parse(item.createdAt);
-              const file = user?.authId ? new File(Paths.cache, 'portfolio-' + stamp + '.pdf') : new File(item.url);
+              const file = user?.authId ? new File(Paths.cache, localKey('portfolio-' + stamp + '.pdf')) : new File(item.url);
               if (user?.authId) {
                 const response = await fetch(await signedPdf(user.authId, 'portfolio', stamp));
                 if (!response.ok) throw Error();

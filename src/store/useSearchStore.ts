@@ -1,3 +1,4 @@
+import { localKey } from '@/utils/environment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMemo, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
@@ -33,7 +34,7 @@ interface UserSearches {
 const empty: UserSearches = { history: [], saved: [], alertJobIds: [] };
 const useSearchStore = create<{ accounts: Record<string, UserSearches> }>()(
   persist(() => ({ accounts: {} }), {
-    name: 'nyambi-kerja-searches',
+    name: localKey('nyambi-kerja-searches'),
     storage: createJSONStorage(() => AsyncStorage),
   }),
 );

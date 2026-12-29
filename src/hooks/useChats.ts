@@ -7,6 +7,7 @@ import { useCallback, useEffect } from 'react';
 import { refreshModeration, refreshWallet, refreshProjects, refreshRecruitment, refreshTasks, useAppStore } from '@/store/useAppStore';
 import { startThread, type Topic, updateInbox, type ChatAction, type Thread } from '@/utils/chats';
 import { ownerKey } from '@/utils/projects';
+import { createRefreshQueue } from '@/utils/refreshQueue';
 
 const emptyThreads: Thread[] = [];
 
@@ -42,39 +43,41 @@ export function useChats() {
   return { threads, connected: !!account, sync: account && sync, employer: user?.role === 'employer', markRead, setDraft, send };
 }
 
-// A single timer survives navigation. Pending replies are restored from storage on relaunch.
+// The root layout owns one Realtime subscription per account across navigation.
 export function useChatReplies() {
   const account = useAppStore(s => s.user?.authId);
   useEffect(() => {
     if (!account) return;
     const client = getSupabase();
-    let timer: ReturnType<typeof setTimeout>;
-    function reload() {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (useAppStore.getState().user?.authId === account) void refreshInbox();
-      }, 200);
-    }
+    const queue = createRefreshQueue({
+      inbox: refreshInbox,
+      recruitment: refreshRecruitment,
+      projects: refreshProjects,
+      tasks: refreshTasks,
+      wallet: refreshWallet,
+      moderation: refreshModeration,
+    }, () => useAppStore.getState().user?.authId === account &&
+      (AppState.currentState == null || AppState.currentState === 'active'));
     const channel = client.channel('updates-' + account)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, reload)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notice_reads' }, reload)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions' }, () => void refreshRecruitment())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'freelance_projects' }, () => void refreshProjects())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'task_claims' }, () => void refreshTasks())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'sim_entries' }, () => void refreshWallet())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'job_boosts' }, () => void refreshWallet())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'content_reports' }, () => void refreshModeration())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, () => queue.request('inbox'))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notice_reads' }, () => queue.request('inbox'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'submissions' }, () => queue.request('recruitment'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'freelance_projects' }, () => queue.request('projects'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'task_claims' }, () => queue.request('tasks'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sim_entries' }, () => queue.request('wallet'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'job_boosts' }, () => queue.request('wallet'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'content_reports' }, () => queue.request('moderation'))
       .subscribe(status => {
-        if (status === 'SUBSCRIBED') {
-          reload();
-          void refreshProjects(); void refreshRecruitment(); void refreshTasks(); void refreshWallet();
-        }
+        if (status === 'SUBSCRIBED') queue.all();
       });
-    void refreshInbox();
-    const listener = AppState.addEventListener('change', value => { if (value === 'active') reload(); });
-    const poll = setInterval(() => { if (AppState.currentState === 'active') reload(); }, 60000);
+    // Keep loading and polling even if Realtime cannot connect.
+    queue.all();
+    const listener = AppState.addEventListener('change', value => { if (value === 'active') queue.all(); });
+    const poll = setInterval(() => queue.all(true), 60000);
     return () => {
-      listener.remove(); clearTimeout(timer); clearInterval(poll);
+      queue.dispose();
+      listener.remove();
+      clearInterval(poll);
       void client.removeChannel(channel);
     };
   }, [account]);

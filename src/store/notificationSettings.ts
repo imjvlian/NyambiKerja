@@ -1,3 +1,4 @@
+import { localKey } from '@/utils/environment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
@@ -7,7 +8,7 @@ import { allowsInstant, defaultPreferences, notificationOwner, type Notification
 
 const usePreferences = create<{ accounts: Record<string, NotificationPreferences> }>()(
   persist(() => ({ accounts: {} }), {
-    name: 'nyambi-notification-settings',
+    name: localKey('nyambi-notification-settings'),
     storage: createJSONStorage(() => AsyncStorage),
   }),
 );

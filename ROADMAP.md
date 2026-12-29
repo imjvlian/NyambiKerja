@@ -140,7 +140,11 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
   - [ ] 09.3.2 Periksa kedaluwarsa sesi, putus koneksi, masuk kembali dan pergantian akun
   - [ ] 09.3.3 Penghapusan akun dan penanganan data terkait
   - [ ] 09.3.4 Uji OTP 6 digit, perubahan sandi, pemulihan dan keluar dengan akun uji terpisah
-- [ ] 09.4 Backend, media, sinkronisasi dan pemisahan lingkungan
+- [x] 09.4 Backend, media, sinkronisasi dan pemisahan lingkungan di aplikasi
+  - [x] Uji metadata media dan dokumen di Supabase dev dengan rollback
+  - [x] Validasi gambar, PDF dan tautan serta cegah simpan ganda di portofolio
+  - [x] Gabungkan pembaruan Realtime dan muat ulang saat aplikasi kembali aktif
+  - [x] Pisahkan identitas aplikasi dan cache per lingkungan serta periksa tujuan build
 - [ ] 09.5 Pembayaran, penarikan dan monetisasi
 - [ ] 09.6 Notifikasi dan preferensi
 - [ ] 09.7 Keamanan, privasi dan dokumen legal
@@ -148,3 +152,4 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
 - [ ] 09.9 Uji alur lengkap, lintas akun dan regresi
   - [ ] Uji rute lama pelamar, freelancer dan tugas serta konsistensi penilaian lokal
 - [ ] 09.10 Build beta Android dan persiapan distribusi
+  - [ ] Verifikasi proyek Supabase produksi terpisah sebelum rilis dan pastikan uji unggahan nyata serta PDF privat di 08.9b selesai

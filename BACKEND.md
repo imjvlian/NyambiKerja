@@ -4,6 +4,14 @@
 
 Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Tamu memakai penyimpanan baru yang mengabaikan sesi demo lama. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan rekrutmen memakai Supabase. Transaksi akun terhubung memakai saldo simulasi di Supabase. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
+## Lingkungan dan verifikasi 09.4
+
+- Lokal dan preview memakai `EXPO_PUBLIC_APP_ENV=development` secara default. Gunakan URL dan publishable key nyambi-kerja-dev. Nama aplikasi native berakhiran Dev, scheme berakhiran -dev dan ID paket Android serta iOS berakhiran .dev. Data lokal proyek dev lama tetap terbaca.
+- Untuk produksi, siapkan proyek Supabase terpisah. Tetapkan `EXPO_PUBLIC_APP_ENV=production`, URL dan publishable key proyek tersebut serta `SUPABASE_PRODUCTION_REF` dari proyek yang disetujui di lingkungan build dan update produksi. Jangan menyalin .env.local dev. Profil build EAS produksi harus bernama production. Periksa hasil `npx expo config --type public` sebelum build. Validasi konfigurasi mencocokkan URL dengan ref dan memeriksa format kunci. Koneksi aktual tetap perlu diuji.
+- Pisahkan konfigurasi Auth, bucket privat documents, kredensial Cloudinary dan fungsi server per proyek. Produksi belum disiapkan. Jangan aktifkan pembayaran produksi dari konfigurasi sandbox.
+- Saat aplikasi aktif kembali atau Realtime tersambung, antrean memuat ulang percakapan, rekrutmen, proyek, tugas, dompet dan moderasi. Pembaruan berdekatan digabung per jenis selama 200 ms. Pemeriksaan berkala berjalan setiap 60 detik saat aplikasi aktif.
+- `supabase/tests/media_lifecycle.sql` menguji metadata sintetis di dev dengan rollback. Uji berkas terpisah tetap diperlukan dengan akun uji dan contoh gambar serta PDF. Periksa unggah, buka ulang, ganti dan hapus. Jika konfirmasi penyimpanan portofolio gagal dan profil tidak dapat dibaca ulang, PDF dapat tertinggal agar dokumen yang masih digunakan tidak terhapus.
+
 ## Koneksi 08.2
 
 Salin .env.example ke .env.local bila menyiapkan lingkungan baru. Buka Connect di [Dashboard](https://supabase.com/dashboard) dan isi kedua nilai publik. Muat ulang Metro setelah mengganti lingkungan. Verifikasi pengaturan publik Auth tanpa membuat akun. URL dan publishable key cukup untuk klien. Migrasi memerlukan akses pengelolaan tersendiri melalui plugin, CLI terautentikasi atau SQL Editor. Jangan kirim password database, token akses, service_role atau sb_secret ke chat, aplikasi, atau Git.

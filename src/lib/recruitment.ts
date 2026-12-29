@@ -1,3 +1,4 @@
+import { localKey } from '@/utils/environment';
 import { File, Paths } from 'expo-file-system';
 import { fetch } from 'expo/fetch';
 import type { Job, Resume } from '@/types';
@@ -69,7 +70,7 @@ export async function previewApplication(account: string, item: Submission) {
   const bytes = await response.bytes();
   if (resumeError(item.attachment, bytes.length, bytes.slice(0, 5))) throw Error('Invalid PDF');
   await clientFor(account);
-  const file = new File(Paths.cache, 'application-' + item.id + '-' + Date.now() + '.pdf');
+  const file = new File(Paths.cache, localKey('application-' + item.id + '-' + Date.now() + '.pdf'));
   try {
     await file.write(bytes);
     await file.preview({ title: item.attachment });

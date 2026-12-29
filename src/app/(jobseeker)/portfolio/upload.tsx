@@ -2,9 +2,10 @@ import { goBack } from '@/lib/goBack';
 import * as ImagePicker from 'expo-image-picker';
 import { getDocumentAsync } from 'expo-document-picker';
 import { File } from 'expo-file-system';
-import { discardImage, uploadImage, uploadPdf } from '@/lib/media';
+import { discardImage, discardPortfolioPdf, uploadImage, uploadPdf } from '@/lib/media';
+import { MediaError, validPortfolioLink } from '@/utils/mediaUpload';
 import { useProfileSave } from '@/hooks/useProfileSave';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/ui/Button';
@@ -16,14 +17,16 @@ import type { PortfolioMediaKind } from '@/types';
 
 const MEDIA_KINDS: { value: PortfolioMediaKind; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { value: 'image', label: 'Gambar', icon: 'image-outline' },
-  { value: 'file', label: 'File', icon: 'document-outline' },
+  { value: 'file', label: 'PDF', icon: 'document-outline' },
   { value: 'link', label: 'Tautan', icon: 'link-outline' },
 ];
 
 export default function PortfolioUploadScreen() {
   const owner = useAppStore(s => s.user?.authId);
   const { commit } = useProfileSave();
-  const [busy, setBusy] = useState(false);
+  const locked = useRef(false);
+  const [action, setAction] = useState<'pick' | 'save' | null>(null);
+  const busy = action !== null;
   const [filename, setFilename] = useState('');
 
   const [title, setTitle] = useState('');
@@ -32,6 +35,9 @@ export default function PortfolioUploadScreen() {
   const [url, setUrl] = useState('');
 
   async function pick() {
+    if (locked.current) return;
+    locked.current = true;
+    setAction('pick');
     try {
       if (mediaKind === 'image') {
         const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
@@ -45,35 +51,44 @@ export default function PortfolioUploadScreen() {
       }
     } catch {
       Alert.alert('Berkas tidak dapat dibuka.');
+    } finally {
+      locked.current = false;
+      setAction(null);
     }
   }
 
   async function handleSave() {
-    if (busy) return;
+    if (locked.current) return;
     if (!title.trim() || !url.trim()) return Alert.alert('Lengkapi judul dan media karya.');
-    if (mediaKind === 'link' && !/^https:\/\/[^\s/]+/i.test(url.trim())) return Alert.alert('Gunakan tautan HTTPS.');
-    setBusy(true);
+    if (mediaKind === 'link' && !validPortfolioLink(url.trim())) return Alert.alert('Gunakan tautan HTTPS yang valid.');
+    locked.current = true;
+    setAction('save');
     const now = Date.now();
-    let imageId: string | undefined;
+    let discard: (() => Promise<void>) | undefined;
     try {
       let remote = url.trim();
       if (owner && mediaKind === 'image') {
         const uploaded = await uploadImage(owner, url, 'portfolio');
-        imageId = uploaded.id;
+        discard = () => discardImage(owner, 'portfolio', uploaded.id);
         remote = uploaded.url!;
       } else if (owner && mediaKind === 'file') {
         const file = new File(url);
         await uploadPdf(owner, 'portfolio', file, { name: filename, savedAt: now, size: file.size });
+        discard = () => discardPortfolioPdf(owner, now);
         remote = filename;
       }
       const item = { id: 'portfolio-' + now, title: title.trim(), description: description.trim(),
         mediaKind, url: remote, createdAt: new Date(now).toISOString() };
-      if (await commit({ portfolios: [item, ...useAppStore.getState().portfolios] })) goBack();
-      else if (owner && imageId) await discardImage(owner, 'portfolio', imageId);
-    } catch {
-      Alert.alert('Karya belum tersimpan', 'Periksa koneksi dan gunakan gambar atau PDF maksimal 5 MB.');
+      if (await commit({ portfolios: [item, ...useAppStore.getState().portfolios] })) {
+        discard = undefined;
+        goBack();
+      }
+    } catch (error) {
+      Alert.alert('Portofolio belum tersimpan', error instanceof MediaError ? error.message : 'Periksa koneksi dan coba lagi.');
     } finally {
-      setBusy(false);
+      await discard?.().catch(() => undefined);
+      locked.current = false;
+      setAction(null);
     }
   }
 
@@ -95,7 +110,7 @@ export default function PortfolioUploadScreen() {
                 key={kind.value}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: mediaKind === kind.value }}
-                disabled={busy} onPress={() => { setMediaKind(kind.value); setUrl(''); setFilename(''); }}
+                disabled={busy || mediaKind === kind.value} onPress={() => { setMediaKind(kind.value); setUrl(''); setFilename(''); }}
                 className={`flex-1 items-center justify-center rounded-xl px-1 py-3 border ${
                   mediaKind === kind.value
                     ? 'bg-primary border-primary'
@@ -120,7 +135,7 @@ export default function PortfolioUploadScreen() {
           )}
         </Card>
 
-        <Button disabled={busy} title={busy ? 'Menyimpan…' : 'Simpan portofolio'} className="mt-8" onPress={handleSave} />
+        <Button disabled={busy} title={action === 'save' ? 'Menyimpan…' : 'Simpan portofolio'} className="mt-8" onPress={handleSave} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

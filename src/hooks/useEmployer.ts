@@ -4,7 +4,7 @@ import { ownsGig, pendingProofs, publishTask, tasks } from '@/utils/tasks';
 import { create } from 'zustand';
 import { AppState } from 'react-native';
 import { useEffect, useMemo } from 'react';
-import { changeTask, refreshModeration, refreshWallet, refreshProjects, refreshTasks, refreshRecruitment, useAppStore } from '@/store/useAppStore';
+import { changeTask, refreshRecruitment, useAppStore } from '@/store/useAppStore';
 import type { Gig, Job } from '@/types';
 import type { JobDraft } from '@/utils/jobEditor';
 import { expired, ownsJob, publicJobs, publish, toggleListing, type Catalog } from '@/utils/catalog';
@@ -12,23 +12,13 @@ import { expired, ownsJob, publicJobs, publish, toggleListing, type Catalog } fr
 export const useCatalogTime = create<number>(() => Date.now());
 
 export function useCatalogClock() {
-  const account = useAppStore(s => s.user?.authId);
   useEffect(() => {
-    const refresh = () => {
-      useCatalogTime.setState(Date.now());
-      if (account && AppState.currentState !== 'background') {
-        void refreshRecruitment();
-        void refreshTasks();
-        void refreshWallet();
-        void refreshModeration();
-        void refreshProjects();
-      }
-    };
+    const refresh = () => useCatalogTime.setState(Date.now());
     refresh();
     const timer = setInterval(refresh, 60000);
     const listener = AppState.addEventListener('change', refresh);
     return () => { clearInterval(timer); listener.remove(); };
-  }, [account]);
+  }, []);
 }
 
 export function useBoosts() {
