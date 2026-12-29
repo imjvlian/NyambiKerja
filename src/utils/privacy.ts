@@ -34,7 +34,7 @@ export const sections = [
   },
   {
     heading: 'Dompet simulasi',
-    text: 'Midtrans Sandbox menerima nomor pesanan dan nominal isi saldo. Supabase menyimpan riwayat transaksi. Admin dapat melihat nominal dan tujuan tersamarkan saat meninjau penarikan. Gunakan data uji.',
+    text: 'Midtrans Sandbox menerima nomor pesanan dan nominal isi saldo. Supabase menyimpan riwayat transaksi. Brevo memproses alamat email terverifikasi, jenis transaksi, nominal, waktu, status, dan nomor bukti untuk mengirim bukti transaksi. Admin dapat melihat nominal dan tujuan tersamarkan saat meninjau penarikan. Gunakan data uji.',
   },
   {
     heading: 'Perubahan dan penghapusan',

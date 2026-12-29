@@ -17,7 +17,7 @@ export const sections = [
   },
   {
     heading: 'Saldo dan penarikan',
-    text: 'Dompet, imbalan, dan penarikan masih berupa simulasi. Isi saldo menggunakan Midtrans Sandbox. Gunakan data uji. Saldo ditahan selama peninjauan penarikan dan dikembalikan jika ditolak. Persetujuan tidak menghasilkan transfer uang.',
+    text: 'Dompet, imbalan, dan penarikan masih berupa simulasi. Isi saldo menggunakan Midtrans Sandbox. Gunakan data uji. Saldo ditahan selama peninjauan penarikan dan dikembalikan jika ditolak. Bukti di Dompet dan email dari noreply@nyambikerja.my.id hanya untuk pengujian. Persetujuan tidak menghasilkan transfer uang.',
   },
   {
     heading: 'Poin promosi',

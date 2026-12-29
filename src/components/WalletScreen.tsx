@@ -2,6 +2,8 @@ import { useAccentColor } from '@/hooks/useAccentColor';
 import { checkCheckout, type PendingPayment } from '@/lib/midtrans';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { printAsync } from 'expo-print';
+import { receiptHtml, receiptNumber } from '@/utils/receipt';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert, AppState, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { WalletTopUpModal } from '@/components/WalletTopUpModal';
@@ -30,6 +32,21 @@ function Detail({ label, value }: { label: string; value: string }) {
 
 function TransactionRow({ item, hidden }: { item: WalletTransaction; hidden: boolean }) {
   const [expanded, setExpanded] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  const printLock = useRef(false);
+  async function printReceipt() {
+    if (hidden || printLock.current) return;
+    printLock.current = true;
+    setPrinting(true);
+    try {
+      await printAsync({ html: receiptHtml(item) });
+    } catch {
+      Alert.alert('Bukti belum dicetak', 'Pencetakan dibatalkan atau tidak tersedia.');
+    } finally {
+      setPrinting(false);
+      printLock.current = false;
+    }
+  }
   const credit = item.kind === 'credit';
   const status = item.status ?? 'approved';
   const successful = status === 'approved';
@@ -70,6 +87,9 @@ function TransactionRow({ item, hidden }: { item: WalletTransaction; hidden: boo
           )}
           <Detail label="Referensi" value={item.id} />
           {!!item.paymentRef && <Detail label="Pesanan Midtrans" value={'NK-' + item.paymentRef} />}
+          <Detail label="Nomor bukti" value={receiptNumber(item)} />
+          {!hidden && <Button variant="outline" disabled={printing}
+            title={printing ? 'Menyiapkan bukti…' : 'Cetak atau simpan PDF'} onPress={printReceipt} />}
         </View>
       )}
     </Card>

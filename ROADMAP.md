@@ -2,6 +2,10 @@
 
 ## 11 — Android 1.0.0 Alpha
 
+- [x] Bukti simulasi otomatis untuk isi saldo berhasil, pembelian Boost, pembayaran dan imbalan tugas, penarikan serta pengembalian dana. Pengiriman Brevo aktif untuk transaksi baru ke email terverifikasi. Satu email sintetis berstatus delivered.
+- [x] Detail Dompet memuat nomor bukti dan opsi cetak atau simpan PDF. Pratinjau HTML diperiksa.
+- [ ] Verifikasi cetak PDF di HP pada APK berikutnya dan perbarui kebijakan privasi publik terkait Brevo.
+
 - [x] Uji di HP sebelum build. Satu push melalui antrean Supabase diterima setelah proses berhenti. Ketukan membuka Moderasi admin.
 - [x] VA BCA melalui simulator Midtrans Sandbox berhasil, satu kredit simulasi Rp10.000. Iklan demo selesai menambah 10 poin.
 - [x] Unggah, buka dan hapus portofolio PDF sintetis. Bucket privat, tidak ada entri atau objek uji tersisa.
