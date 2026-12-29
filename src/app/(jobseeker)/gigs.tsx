@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { GigCard } from '@/components/GigCard';
-import { demoAdsAvailable } from '@/lib/demoAds';
+import { PromoBar } from '@/components/PromoBar';
 
 export default function GigsScreen() {
   const gigs = useGigs();
@@ -14,7 +14,7 @@ export default function GigsScreen() {
       <Text className="text-2xl font-black text-slate-900 dark:text-white">Sampingan</Text>
 
       <Button title="Proyek freelance" variant="outline" className="mt-4" onPress={() => router.push('/projects')} />
-      {demoAdsAvailable && <Button title="Poin promo · Tema CV" variant="outline" className="mt-3" onPress={() => router.push('/create-resume')} />}
+      <PromoBar />
       <ListStatus source="tasks" reloadOnEmpty icon="layers-outline" emptyTitle={gigs.length ? undefined : 'Belum ada tugas'} />
       <View className="mt-5">
         {gigs.map((gig) => (

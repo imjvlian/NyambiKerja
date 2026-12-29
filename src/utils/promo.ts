@@ -1,9 +1,10 @@
 export const pointsPerAd = 10;
 export const dailyLimit = 5;
 export const creditCost = 10;
+export const boostCost = 50;
 
 export type Promo = { day: string; views: number; points: number; credits: number };
-export type PromoAction = 'earn' | 'redeem' | 'export';
+export type PromoAction = 'earn' | 'redeem' | 'export' | 'boost';
 
 // Beta clock uses WIB even while travelling. Never mix these credits with wallet entries.
 export function promoState(raw: string | null, now = Date.now()): Promo {
@@ -19,6 +20,9 @@ export function promoState(raw: string | null, now = Date.now()): Promo {
 
 export function applyPromo(state: Promo, action: PromoAction): Promo {
   switch (action) {
+    case 'boost':
+      if (state.points < boostCost) return state;
+      return { ...state, points: state.points - boostCost };
     case 'earn':
       if (state.views >= dailyLimit) return state;
       return { ...state, points: state.points + pointsPerAd, views: state.views + 1 };

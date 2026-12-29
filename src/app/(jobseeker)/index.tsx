@@ -1,4 +1,5 @@
 import { ListStatus } from '@/components/ListStatus';
+import { PromoBar } from '@/components/PromoBar';
 import { useAccentColor } from '@/hooks/useAccentColor';
 import { useBoosts, useGigs, useJobs } from '@/hooks/useEmployer';
 import { useNotices } from '@/hooks/useNotices';
@@ -139,6 +140,8 @@ export default function JobseekerHome() {
           <Ionicons name="chevron-forward" size={20} color={accent} />
         </View>
       </Pressable>
+
+      <PromoBar />
 
       {/* Recommendations */}
       <View className="mb-2 mt-4 min-h-[44px] flex-row items-center gap-2">

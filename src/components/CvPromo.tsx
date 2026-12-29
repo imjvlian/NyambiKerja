@@ -47,7 +47,7 @@ export function CvPromo({ promo, premium, choose, busy }: {
         })}
       </View>
       <Text className="text-sm text-slate-600 dark:text-slate-300">
-        {state.views}/{dailyLimit} iklan hari ini · Kredit simulasi hanya untuk PDF di perangkat ini. Tidak bisa diuangkan.
+        {state.views}/{dailyLimit} iklan hari ini · Kredit hanya untuk PDF akun ini. Tidak bisa diuangkan.
       </Text>
       {!capped && <Button variant="outline" disabled={disabled}
         title={working ? 'Memproses…' : 'Tonton iklan uji sampai selesai · +' + pointsPerAd + ' poin'}

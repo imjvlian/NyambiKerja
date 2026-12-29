@@ -28,6 +28,14 @@ test('Batas lima iklan direset tengah malam WIB. Poin dan kredit tetap tersimpan
   assert.deepEqual(promoState(saved, before + 1000), { day: '2026-12-30', points: 40, credits: 1, views: 0 });
 });
 
+test('Boost 24 jam membutuhkan 50 poin dan tidak memakai kredit CV', () => {
+  const start = { ...promoState(null), credits: 1, points: 49 };
+  assert.equal(applyPromo(start, 'boost'), start);
+  const redeemed = applyPromo({ ...start, points: 50 }, 'boost');
+  assert.deepEqual(redeemed, { ...start, points: 0 });
+  assert.equal(applyPromo(redeemed, 'boost'), redeemed);
+});
+
 const js = ts.transpileModule(readFileSync('src/lib/demoAds.ts', 'utf8'), {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
 }).outputText;

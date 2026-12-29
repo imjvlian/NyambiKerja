@@ -1,5 +1,11 @@
 # Nyambi Kerja
 
+## Promo beta Android
+
+- [x] Tombol iklan di Beranda dan Sampingan, penukaran Boost Freelancer 24 jam seharga 50 poin, uji logika lokal.
+- [ ] Pasang dan uji RPC promo di Supabase pengembangan, lalu cek sinkronisasi poin, pencarian dan kedua tombol di APK baru.
+- [ ] Perbarui halaman privasi publik sebelum distribusi. Verifikasi reward di server sebelum produksi.
+
 Panduan melanjutkan pekerjaan ada di [HANDOFF.md](HANDOFF.md). Ikuti [AGENTS.md](AGENTS.md) untuk aturan proyek.
 
 ## 01 — Pencarian dan penemuan lowongan

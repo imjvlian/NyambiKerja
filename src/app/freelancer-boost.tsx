@@ -135,13 +135,13 @@ export default function FreelancerBoost() {
         <Ionicons name="checkmark-circle" size={40} color={accent} />
         <Text className="text-xl font-black text-slate-900 dark:text-white">{active.plan_name} aktif</Text>
         <Text className="text-base text-slate-700 dark:text-slate-200">
-          {formatRupiah(active.price)} · Berlaku hingga {new Date(active.expires_at).toLocaleString('id-ID')}
+          {active.price ? formatRupiah(active.price) : 'Poin promo'} · Berlaku hingga {new Date(active.expires_at).toLocaleString('id-ID')}
         </Text>
         <Text className="text-sm text-slate-600 dark:text-slate-300">
-          Saldo simulasi telah dipotong.
+          {active.price ? 'Saldo simulasi telah dipotong.' : 'Boost dari poin tidak memotong saldo.'}
         </Text>
         <ServicePromotion busy={busy} />
-        <Button title="Lihat riwayat dompet" onPress={() => router.push('/(jobseeker)/wallet')} />
+        {!!active.price && <Button title="Lihat riwayat dompet" onPress={() => router.push('/(jobseeker)/wallet')} />}
         <Button variant="outline" title="Perbarui status" onPress={reload} />
       </Card>
       <BoostStats />

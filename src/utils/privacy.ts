@@ -25,7 +25,7 @@ export const sections = [
   },
   {
     heading: 'Iklan uji dan poin',
-    text: 'Saat Anda memilih iklan uji atau membuka privasi iklan, Google Mobile Ads dapat memproses informasi perangkat, jaringan, dan interaksi iklan. Kami meminta iklan nonpersonal. Pilihan privasi tersedia di bagian Tema CV. Poin serta kredit simulasi disimpan per akun di perangkat dan dapat hilang jika data aplikasi dihapus.',
+    text: 'Saat Anda memilih iklan uji atau membuka privasi iklan, Google Mobile Ads dapat memproses informasi perangkat, jaringan, dan interaksi iklan. Kami meminta iklan nonpersonal. Pilihan privasi tersedia di bagian Tema CV. Supabase menyimpan riwayat poin, kredit CV dan penukaran Boost per akun. Saldo promo lama di perangkat disinkronkan satu kali.',
   },
   {
     heading: 'Dompet simulasi',

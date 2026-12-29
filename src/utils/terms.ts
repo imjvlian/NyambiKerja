@@ -21,7 +21,7 @@ export const sections = [
   },
   {
     heading: 'Poin promosi',
-    text: 'Iklan uji bersifat opsional. Tonton sampai selesai untuk memperoleh poin sesuai jumlah yang ditampilkan. Poin dapat ditukar menjadi kredit tema CV pada akun dan perangkat yang sama. Poin dan kredit tidak dapat ditransfer, dijual, atau dicairkan. Tema Klasik tetap gratis.',
+    text: 'Iklan uji bersifat opsional. Tonton sampai selesai untuk memperoleh poin sesuai jumlah yang ditampilkan. Poin dapat ditukar menjadi kredit tema CV atau Boost Freelancer pada akun yang sama. Poin dan kredit tidak dapat ditransfer, dijual, atau dicairkan. Tema Klasik tetap gratis.',
   },
   {
     heading: 'Promosi Boost',
