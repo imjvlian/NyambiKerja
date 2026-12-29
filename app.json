@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Nyambi Kerja",
-    "slug": "NyambiKerja",
+    "slug": "nyambi-kerja",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -51,6 +51,17 @@
     "web": {
       "bundler": "metro",
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "ff362b60-ff43-4912-aebd-03b8b21dba5f"
+      }
+    },
+    "owner": "devbyjvlians-team"
   }
 }
