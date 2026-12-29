@@ -65,22 +65,21 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
   const [promotion, setPromotion] = useState<{ account: string; authors: string[]; slot: number }>();
   useFocusEffect(useCallback(() => {
     if (!seeking || !account || !posts.length) return;
-    const interval = 15 * 60_000;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
     async function update(owner: string) {
-      let authors: string[] = [];
+      let window: { authors: string[]; slot: number; refresh_ms: number } | undefined;
       try {
         const client = await clientFor(owner);
-        const { data, error } = await client.rpc('boosted_freelancer_authors').abortSignal(controller.signal);
-        if (!error && data) authors = data.map((row: { author: string }) => row.author);
+        const { data, error } = await client.rpc('boost_search_window').abortSignal(controller.signal)
+          .single<NonNullable<typeof window>>();
+        if (!error && data) window = data;
       } catch {
         // Keep organic results available when the promotion service is unavailable.
       }
       if (controller.signal.aborted) return;
-      const now = Date.now();
-      setPromotion({ account: owner, authors, slot: Math.floor(now / interval) });
-      timer = setTimeout(() => void update(owner), interval - now % interval);
+      setPromotion(window ? { account: owner, authors: window.authors, slot: window.slot } : undefined);
+      timer = setTimeout(() => void update(owner), window ? window.refresh_ms + 250 : 60_000);
     }
     void update(account);
     return () => { controller.abort(); clearTimeout(timer); setPromotion(undefined); };

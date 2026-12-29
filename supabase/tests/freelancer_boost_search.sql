@@ -32,7 +32,15 @@ begin
   perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000032',true);
   if exists(select from public.boosted_freelancer_authors())
     then raise exception 'Workers cannot list promotions'; end if;
+  perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000034',true);
+  if exists(select from public.current_freelancer_boost())
+    or exists(select from public.boost_search_window() where cardinality(authors)>0)
+    then raise exception 'Future boost or worker access'; end if;
   perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000031',true);
+  if not exists(select from public.boost_search_window()
+    where refresh_ms between 1 and 900000 and slot=floor(extract(epoch from now())/900)
+    and '00000000-0000-4000-8000-000000000032'=any(authors))
+    then raise exception 'Incorrect search window'; end if;
   if (select array_agg(author) from public.boosted_freelancer_authors()
       where author between '00000000-0000-4000-8000-000000000031' and '00000000-0000-4000-8000-000000000036')
       is distinct from array['00000000-0000-4000-8000-000000000032'::uuid]

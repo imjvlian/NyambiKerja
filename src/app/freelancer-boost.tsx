@@ -12,6 +12,7 @@ import { getSupabase } from '@/lib/supabase';
 import { formatRupiah } from '@/utils/format';
 import { refreshWallet, useAppStore } from '@/store/useAppStore';
 import { profileCompletion } from '@/utils/profileCompletion';
+import { nextBoostRefresh } from '@/utils/boostTiming';
 import { boostQuote, boostRequirements, minimumProfile, type FreelancerPlan } from '@/utils/freelancerBoost';
 
 type Stats = { impressions: number; visits: number; chats: number };
@@ -122,6 +123,11 @@ export default function FreelancerBoost() {
   }, [request]));
 
   const reload = () => setRequest(new AbortController());
+  useFocusEffect(useCallback(() => {
+    if (!active || failed) return;
+    const timer = setTimeout(() => setRequest(new AbortController()), nextBoostRefresh(active.expires_at, Date.now()));
+    return () => clearTimeout(timer);
+  }, [active, failed]));
   if (active && !failed) return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-4 px-5 pt-6 pb-10">
       <ScreenHeading title="Boost Freelancer" />

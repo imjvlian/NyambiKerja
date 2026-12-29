@@ -6,7 +6,7 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 08.10.6 selesai. Statistik semua Boost, profil layanan dan chat dengan konfirmasi. HP pekerja menampilkan statistik kosong. Tes RPC dan 149 tes aplikasi lulus. Lanjut 08.10.7 pembaruan otomatis. Migrasi admin 20261229032000 sudah diuji dan dipasang di dev untuk 08.10.8.
+- 08.10.7 selesai. Supabase menentukan giliran dan waktu pembaruan berdasarkan rotasi atau berakhirnya promosi terdekat. Layar pekerja memeriksa ulang masa aktif otomatis. 152 tes, SQL dan smoke Android lulus. Lanjut 08.10.8 integrasi admin. Migrasi hingga 20261229033000 sudah di dev.
 
 - Pemilik hanya memiliki satu HP. Sesi pekerja dipulihkan setelah Expo Go dibuka ulang. Saldo, riwayat dan daftar pesanan tertunda konsisten. Uji dua perangkat ditunda sampai tersedia, bukan syarat memulai 08.10. Jangan mengganti sesi akun tanpa izin. Uji media, OTP dan pemulihan sandi masih terbuka.
 
