@@ -1,5 +1,10 @@
 # Nyambi Kerja
 
+## Izin notifikasi
+
+- [x] Ajakan setelah login, tunda per akun, izin sistem dan akses pengaturan jika diblokir. Simulasi lulus.
+- [ ] Cek tampilan pada APK baru di perangkat yang belum memberi izin.
+
 ## Promo beta Android
 
 - [x] Tombol iklan di Beranda dan Sampingan, penukaran Boost Freelancer 24 jam seharga 50 poin, uji logika lokal.

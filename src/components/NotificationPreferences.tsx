@@ -2,7 +2,6 @@ import { AboutCard } from './LegalLinks';
 import { useCallback, useState } from 'react';
 import { Alert, AppState, Platform, ScrollView, Text, View } from 'react-native';
 import { openSettings } from 'expo-linking';
-import * as Notifications from 'expo-notifications';
 import { router, useFocusEffect } from 'expo-router';
 import { closeAccount } from '@/lib/accountSession';
 import { Button } from '@/components/ui/Button';
@@ -12,9 +11,8 @@ import { SwitchToggle } from '@/components/ui/SwitchToggle';
 import { useNotificationSettings } from '@/store/notificationSettings';
 import { useAppStore } from '@/store/useAppStore';
 import { categoryLabels, type Category } from '@/utils/notificationPolicy';
-import { quietPermission, sendAnnouncementNotification } from '@/utils/notifications';
+import { checkPermission, type Permission, sendAnnouncementNotification } from '@/utils/notifications';
 
-type Permission = 'loading' | 'allowed' | 'quiet' | 'ask' | 'blocked' | 'unavailable';
 const permissionLabels: Record<Permission, string> = {
   loading: 'Memeriksa izin perangkat…',
   allowed: 'Izin perangkat aktif.',
@@ -23,20 +21,6 @@ const permissionLabels: Record<Permission, string> = {
   blocked: 'Notifikasi diblokir oleh perangkat.',
   unavailable: 'Izin perangkat tidak dapat diperiksa.',
 };
-
-async function checkPermission(request = false): Promise<Permission> {
-  if (Platform.OS !== 'android' && Platform.OS !== 'ios') return 'unavailable';
-  try {
-    const result = request
-      ? await Notifications.requestPermissionsAsync()
-      : await Notifications.getPermissionsAsync();
-    if (quietPermission(result)) return 'quiet';
-    if (result.granted) return 'allowed';
-    return result.canAskAgain ? 'ask' : 'blocked';
-  } catch {
-    return 'unavailable';
-  }
-}
 
 export function NotificationPreferences() {
   const user = useAppStore(s => s.user);

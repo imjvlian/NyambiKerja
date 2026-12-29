@@ -15,6 +15,7 @@ function device() {
     IosAuthorizationStatus: { PROVISIONAL: 3 },
     SchedulableTriggerInputTypes: { DATE: 'date' },
     getPermissionsAsync: async () => state.permission,
+    requestPermissionsAsync: async () => { state.requested = true; return state.permission; },
     setNotificationHandler(handler) { state.handler = handler; },
     async scheduleNotificationAsync(request) { state.scheduled.push(request); return 'fixture'; },
   };
@@ -28,6 +29,23 @@ function device() {
   compileFunction(outputText, ['require', 'exports'])(key => modules[key], api);
   return { api, state };
 }
+
+test('Pemeriksaan awal tidak meminta izin hingga pengguna memilih Aktifkan', async () => {
+  const { api, state } = device();
+  for (const [permission, expected] of [
+    [{ granted: true }, 'allowed'],
+    [{ ios: { status: 3 } }, 'quiet'],
+    [{ granted: false, canAskAgain: false }, 'blocked'],
+    [{ granted: false, canAskAgain: true }, 'ask'],
+  ]) {
+    state.permission = permission;
+    assert.equal(await api.checkPermission(), expected);
+    assert.equal(state.requested, undefined);
+  }
+  state.permission = { granted: true };
+  assert.equal(await api.checkPermission(true), 'allowed');
+  assert.equal(state.requested, true);
+});
 
 test('Pengiriman dibatalkan jika akun atau preferensi berubah selama pemeriksaan izin', async () => {
   for (const patch of [{ owner: 'other' }, { allowed: false }]) {

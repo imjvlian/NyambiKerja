@@ -10,6 +10,23 @@ export function quietPermission(result: Notifications.NotificationPermissionsSta
   return result.ios?.status === IosAuthorizationStatus.PROVISIONAL;
 }
 
+export type Permission = 'loading' | 'allowed' | 'quiet' | 'ask' | 'blocked' | 'unavailable';
+
+export async function checkPermission(request = false): Promise<Permission> {
+  if (Platform.OS !== 'android' && Platform.OS !== 'ios') return 'unavailable';
+  try {
+    if (request) await ensureAndroidChannel();
+    const result = request
+      ? await Notifications.requestPermissionsAsync()
+      : await Notifications.getPermissionsAsync();
+    if (quietPermission(result)) return 'quiet';
+    if (result.granted) return 'allowed';
+    return result.canAskAgain ? 'ask' : 'blocked';
+  } catch {
+    return 'unavailable';
+  }
+}
+
 export async function scheduleInterview(at: number) {
   const recipient = activeRecipient();
   if (!recipient || at <= Date.now()) return undefined;

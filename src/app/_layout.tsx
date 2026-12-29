@@ -2,6 +2,7 @@ import '../../global.css';
 import * as SplashScreen from 'expo-splash-screen';
 import { AppIcon, LaunchScreen } from '@/components/AppBrand';
 import { AdminNoticeDelivery, NoticeDelivery } from '@/components/NoticeDelivery';
+import { NotificationWelcome } from '@/components/NotificationWelcome';
 import { useEffect, useRef, useState } from 'react';
 import { useNotificationRoute } from '@/hooks/useNotificationRoute';
 import { useCatalogClock } from '@/hooks/useEmployer';
@@ -16,7 +17,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
 import {
   configureNotifications,
-  registerForPushNotificationsAsync,
   sendAnnouncementNotification,
 } from '@/utils/notifications';
 
@@ -61,7 +61,6 @@ function Navigation() {
   useChatReplies();
   useNotificationRoute();
   const user = useAppStore((s) => s.user);
-  const setPushToken = useAppStore((s) => s.setPushToken);
   const theme = useAppStore((s) => s.theme);
   const { setColorScheme } = useColorScheme();
   const setSchemeRef = useRef(setColorScheme);
@@ -78,23 +77,9 @@ function Navigation() {
     }
   }, [theme]);
 
-  // Hanya periksa izin yang sudah diberikan saat aplikasi dibuka.
-  // (remote push terbatas di Expo Go Android), token null dibiarkan apa adanya.
   useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        await configureNotifications();
-        const token = await registerForPushNotificationsAsync();
-        if (!cancelled && token) setPushToken(token);
-      } catch {
-        // Abaikan: notifikasi tidak boleh menggagalkan mount aplikasi.
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [setPushToken]);
+    void configureNotifications();
+  }, []);
 
   // Deep link pengumuman dev (tanpa backend): <scheme>://dev-notice?msg=... atau .../pengumuman?message=...
   useEffect(() => {
@@ -145,6 +130,7 @@ function Navigation() {
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-slate-50 dark:bg-slate-950">
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+      {user?.authId && !isGuest && <NotificationWelcome key={user.authId} user={user} />}
       {user?.authId && isAdmin && <AdminNoticeDelivery key={user.authId} account={user.authId} />}
       {user?.authId && (isEmployer || isJobSeeker) && (
         <NoticeDelivery key={user.authId + user.role} account={user.authId} />
