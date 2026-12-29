@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -9,13 +9,36 @@ import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { useAccentColor } from '@/hooks/useAccentColor';
 import { getSupabase } from '@/lib/supabase';
 import { formatRupiah } from '@/utils/format';
+import { refreshWallet, useAppStore } from '@/store/useAppStore';
+import { profileCompletion } from '@/utils/profileCompletion';
+import { boostQuote, boostRequirements, minimumProfile, type FreelancerPlan } from '@/utils/freelancerBoost';
 
-type Plan = { id: string; name: string; days: number; price: number };
+function Requirement({ ready, label, onPress }: { ready: boolean; label: string; onPress: () => void }) {
+  const accent = useAccentColor();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label + (ready ? ', terpenuhi' : ', lengkapi')}
+      onPress={onPress} className="min-h-12 flex-row items-center gap-2 active:opacity-60">
+      <Ionicons name={ready ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={ready ? accent : '#94A3B8'} />
+      <Text className="flex-1 text-sm font-semibold text-slate-900 dark:text-white">{label}</Text>
+      <Text className="text-sm font-bold text-lime-800 dark:text-primary">{ready ? 'Lihat' : 'Lengkapi'}</Text>
+      <Ionicons name="chevron-forward" size={16} color={accent} />
+    </Pressable>
+  );
+}
 
 export default function FreelancerBoost() {
   const accent = useAccentColor();
   const insets = useSafeAreaInsets();
-  const [plans, setPlans] = useState<Plan[]>();
+  const [plans, setPlans] = useState<FreelancerPlan[]>();
+  const [selection, select] = useState<string>();
+  const user = useAppStore(s => s.user);
+  const skills = useAppStore(s => s.skills);
+  const portfolios = useAppStore(s => s.portfolios);
+  const balance = useAppStore(s => s.walletSync === 'ready' ? s.balance : undefined);
+  const { percent } = profileCompletion(user, skills);
+  const requirements = boostRequirements(percent, portfolios);
+  const selected = plans?.find(plan => plan.id === selection) ?? plans?.[0];
+  const quote = selected && boostQuote(selected, balance);
   const [failed, setFailed] = useState(false);
   const [request, setRequest] = useState(() => new AbortController());
 
@@ -34,6 +57,7 @@ export default function FreelancerBoost() {
       }
     }
     void load();
+    void refreshWallet();
     return () => controller.abort();
   }, [request]));
 
@@ -41,17 +65,23 @@ export default function FreelancerBoost() {
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-3 px-5 pt-6"
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
       <ScreenHeading title="Boost Freelancer" />
-      <View className="gap-3 rounded-3xl bg-lime-100 p-5 dark:bg-lime-950">
-        <View className="flex-row items-center gap-2">
-          <Ionicons name="rocket-outline" size={22} color={accent} />
-          <Text className="text-xs font-bold uppercase tracking-widest text-lime-900 dark:text-primary">Pratinjau paket</Text>
+      <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300">
+        Promosikan profil di pencarian freelancer yang sesuai dengan keahlianmu.
+      </Text>
+      <Card>
+        <View className="mb-1 flex-row items-center justify-between">
+          <Text className="text-base font-black text-slate-900 dark:text-white">Syarat promosi</Text>
+          <Text className="text-sm font-bold text-lime-800 dark:text-primary">
+            {requirements.eligible ? 'Terpenuhi' : Number(requirements.profileReady) + Number(requirements.portfolioReady) + ' dari 2'}
+          </Text>
         </View>
-        <Text className="text-xl font-black text-slate-950 dark:text-white">Bantu pemberi kerja menemukan profilmu</Text>
-        <Text className="text-sm leading-5 text-slate-700 dark:text-slate-200">
-          Profil yang dipromosikan akan diberi label Dipromosikan di hasil pencarian yang relevan.
-        </Text>
-      </View>
-      <Text className="mt-2 text-lg font-black text-slate-900 dark:text-white">Durasi dan harga</Text>
+        <Requirement label={'Profil ' + percent + '% · minimal ' + minimumProfile + '%'} ready={requirements.profileReady}
+          onPress={() => router.push({ pathname: '/(jobseeker)/edit-profile', params: { field: 'all' } })} />
+        <View className="h-px bg-slate-200 dark:bg-slate-700" />
+        <Requirement label="Minimal 1 karya portofolio" ready={requirements.portfolioReady}
+          onPress={() => router.push(requirements.portfolioReady ? '/(jobseeker)/profile' : '/(jobseeker)/portfolio/upload')} />
+      </Card>
+      <Text className="mt-1 text-lg font-black text-slate-900 dark:text-white">Pilih paket</Text>
       {failed ? (
         <Card className="gap-3">
           <Text className="text-slate-700 dark:text-slate-300">Paket belum dapat dimuat.</Text>
@@ -59,24 +89,47 @@ export default function FreelancerBoost() {
         </Card>
       ) : !plans ? <ActivityIndicator accessibilityLabel="Memuat paket" color={accent} />
         : !plans.length ? <Text className="text-slate-600 dark:text-slate-300">Belum ada paket aktif.</Text>
-        : plans.map(plan => (
-          <Card key={plan.id} className="flex-row items-center gap-3">
-            <View className="w-14 items-center rounded-xl bg-slate-100 py-2 dark:bg-slate-800">
-              <Text className="text-xl font-black text-slate-900 dark:text-white">{plan.days}</Text>
-              <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300">hari</Text>
-            </View>
-            <Text className="flex-1 text-base font-bold text-slate-900 dark:text-white">{plan.name}</Text>
-            <View className="items-end gap-1">
-              <Text className="text-base font-black text-slate-900 dark:text-white">{formatRupiah(plan.price)}</Text>
-              <Text className="text-xs font-semibold text-lime-800 dark:text-primary">
-                {formatRupiah(Math.round(plan.price / plan.days))}/hari
+        : plans.map(plan => {
+          const checked = plan.id === selected?.id;
+          return (
+            <Pressable key={plan.id} accessibilityRole="radio" accessibilityState={{ checked }}
+              onPress={() => select(plan.id)}
+              className={`flex-row items-center gap-3 rounded-2xl border px-4 py-3 active:opacity-70 ${checked
+                ? 'border-lime-600 bg-lime-50 dark:border-primary dark:bg-lime-950'
+                : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'}`}>
+              <Ionicons name={checked ? 'radio-button-on' : 'radio-button-off'} size={21} color={checked ? accent : '#94A3B8'} />
+              <View className="flex-1">
+                <Text className="text-base font-bold text-slate-900 dark:text-white">{plan.name}</Text>
+                <Text className="text-sm text-slate-600 dark:text-slate-300">{plan.days} hari</Text>
+              </View>
+              <View className="items-end">
+                <Text className="text-base font-black text-slate-900 dark:text-white">{formatRupiah(plan.price)}</Text>
+                <Text className="text-xs text-slate-600 dark:text-slate-300">{formatRupiah(boostQuote(plan, balance).daily)}/hari</Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      {selected && quote && (
+        <Card className="gap-3">
+          <View className="flex-row flex-wrap justify-between gap-1">
+            <Text className="font-bold text-slate-900 dark:text-white">{selected.name} · {selected.days} hari</Text>
+            <Text className="text-lg font-black text-slate-900 dark:text-white">{formatRupiah(selected.price)}</Text>
+          </View>
+          {balance === undefined ? (
+            <Button variant="outline" title="Perbarui saldo" onPress={() => void refreshWallet()} />
+          ) : (
+            <View className="flex-row flex-wrap justify-between gap-2">
+              <Text className="text-sm text-slate-600 dark:text-slate-300">Saldo {formatRupiah(balance)}</Text>
+              <Text className={quote.remaining === undefined ? 'font-bold text-amber-800 dark:text-amber-300' : 'font-bold text-lime-800 dark:text-primary'}>
+                {quote.remaining === undefined ? 'Kurang ' + formatRupiah(quote.shortfall!) : 'Sisa ' + formatRupiah(quote.remaining)}
               </Text>
             </View>
-          </Card>
-        ))}
-      <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300">
-        Harga masih dalam tahap uji. Pembelian belum dibuka dan saldo tidak akan dipotong.
-      </Text>
+          )}
+          <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300">
+            Simulasi biaya. Pembelian belum dibuka dan saldo tidak dipotong.
+          </Text>
+        </Card>
+      )}
     </ScrollView>
   );
 }

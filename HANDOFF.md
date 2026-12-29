@@ -6,7 +6,7 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 08.10.1 selesai. Migrasi 20261229020000 diterapkan di dev. Katalog paket aktif di Profil pekerja → Boost Freelancer hanya untuk pratinjau. Lanjut 08.10.2 pilihan paket dan syarat kelayakan. Tidak ada pembelian, pemotongan saldo atau perubahan peringkat pada 08.10.1.
+- 08.10.2 selesai. Profil → Boost Freelancer memakai katalog Supabase, kelengkapan profil minimal 80% dan satu portofolio. Ringkasan menampilkan biaya dan simulasi sisa atau kekurangan saldo. Pilihan paket bertahan setelah kembali dari edit profil dan tambah karya di HP Android. Typecheck, lint, 144 tes dan smoke Android lulus. Lanjut 08.10.3 pembayaran dompet, validasi ulang syarat, paket aktif, harga dan saldo di server dalam satu transaksi idempoten. Belum ada pemotongan atau perubahan peringkat.
 
 - Pemilik hanya memiliki satu HP. Sesi pekerja dipulihkan setelah Expo Go dibuka ulang. Saldo, riwayat dan daftar pesanan tertunda konsisten. Uji dua perangkat ditunda sampai tersedia, bukan syarat memulai 08.10. Jangan mengganti sesi akun tanpa izin. Uji media, OTP dan pemulihan sandi masih terbuka.
 
