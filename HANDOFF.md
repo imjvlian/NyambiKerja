@@ -6,7 +6,7 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 08.10.4 selesai. Rotasi satu layanan relevan per 15 menit per pekerja. RPC pencarian diuji di dev. HP pekerja membuka Publikasi dari halaman Boost. 149 tes lulus. Lanjut 08.10.5 label promosi. Migrasi statistik 20261229031000 juga diterapkan di dev untuk 08.10.6.
+- 08.10.5 selesai. Label Dipromosikan hanya pada layanan di slot promosi. Pratinjau sintetis di HP menunjukkan satu label di antara dua kartu. 149 tes lulus. Lanjut statistik 08.10.6, migrasi statistik dan chat layanan sudah diuji serta diterapkan di dev.
 
 - Pemilik hanya memiliki satu HP. Sesi pekerja dipulihkan setelah Expo Go dibuka ulang. Saldo, riwayat dan daftar pesanan tertunda konsisten. Uji dua perangkat ditunda sampai tersedia, bukan syarat memulai 08.10. Jangan mengganti sesi akun tanpa izin. Uji media, OTP dan pemulihan sandi masih terbuka.
 

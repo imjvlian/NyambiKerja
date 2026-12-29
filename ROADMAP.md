@@ -120,7 +120,7 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] 08.10.2 Pilihan paket, syarat profil dan portofolio serta simulasi biaya
 - [x] 08.10.3 Pembayaran saldo dompet simulasi, konfirmasi dan pencegahan debit ganda
 - [x] 08.10.4 Penempatan bergilir sesuai relevansi pencarian
-- [ ] 08.10.5 Label Dipromosikan
+- [x] 08.10.5 Label Dipromosikan
 - [ ] 08.10.6 Statistik tayangan, kunjungan profil dan klik chat
 - [ ] 08.10.7 Masa aktif dan kedaluwarsa otomatis
 - [ ] 08.10.8 Pengaturan harga dan pemantauan admin

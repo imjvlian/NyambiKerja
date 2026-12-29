@@ -150,8 +150,15 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
         {tab === 1 && !selected && <>
           <Input value={query} onChangeText={search} placeholder="Cari nama, judul atau layanan" />
           {!results.length && sync === 'ready' && <Text className={body}>{query ? 'Tidak ada hasil yang cocok.' : 'Belum ada publikasi tersedia.'}</Text>}
-          {results.map(item => <Card key={item.id} className="gap-2">
-            <Text className={accent}>{item.author_name}</Text>
+          {results.map((item, index) => <Card key={item.id} className="gap-2">
+            <View className="flex-row flex-wrap items-center justify-between gap-2">
+              <Text className={accent}>{item.author_name}</Text>
+              {index === 0 && authors.includes(item.author) && (
+                <Text className="rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-900 dark:bg-lime-950 dark:text-primary">
+                  Dipromosikan
+                </Text>
+              )}
+            </View>
             <Text className={titleStyle}>{item.title}</Text>
             <Text className={body}>{item.scope}</Text>
             <Text className={body}>{formatRupiah(item.price)} · {item.days} hari · {item.revisions} revisi</Text>
