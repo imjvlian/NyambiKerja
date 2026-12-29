@@ -4,6 +4,12 @@
 
 Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Tamu memakai penyimpanan baru yang mengabaikan sesi demo lama. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan rekrutmen memakai Supabase. Transaksi akun terhubung memakai saldo simulasi di Supabase. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
+## Pembayaran dan monetisasi 09.5
+
+Isi saldo tetap menggunakan Midtrans Sandbox di dalam aplikasi. Buka riwayat lalu cari nomor pesanan dengan awalan NK- atau enam karakter terakhir. Mutasi pengembalian penarikan yang ditolak tetap muncul di Semua dan tidak menambah Total masuk. Pengajuan menunggu mengurangi saldo tersedia. Penarikan dan pembelian Boost memakai saldo simulasi.
+
+Tes formulir memakai klien dalam memori. Periksa pengiriman ganda, pergantian akun, perubahan saldo serta kegagalan sinkronisasi dengan `node --test tests/walletForm.test.mjs`. Tes SQL memakai transaksi rollback. Pengujian ini tidak menjalankan pembayaran Midtrans atau transfer dana.
+
 ## Sesi dan penghapusan akun 09.3
 
 Gangguan koneksi saat memulihkan akun mempertahankan sesi untuk dicoba lagi. Jika sesi sudah berakhir, aplikasi menutup halaman privat. Tes di `tests/accountSession.test.mjs` dan `tests/authFlow.test.mjs` memakai penyimpanan serta klien sintetis. Uji email dan pemulihan langsung ditunda sesuai arahan pemilik.

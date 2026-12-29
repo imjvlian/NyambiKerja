@@ -118,6 +118,8 @@ export interface AdTask {
 export type ApplicationStatus = 'submitted' | 'viewed' | 'interview' | 'accepted' | 'rejected';
 
 export interface WalletTransaction {
+  refund?: boolean;
+  paymentRef?: string;
   id: string;
   amount: number;
   description: string;

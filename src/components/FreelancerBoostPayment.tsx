@@ -33,6 +33,13 @@ export function FreelancerBoostPayment({ plan, eligible, profileReady, balance, 
 
   async function pay() {
     if (locked.current || !account || !eligible || remaining === undefined) return;
+    const state = useAppStore.getState();
+    if (state.user?.authId !== account) return;
+    if (state.walletSync !== 'ready' || state.balance !== balance) {
+      setMessage('Periksa kembali saldo sebelum melanjutkan.');
+      void refreshWallet();
+      return;
+    }
     locked.current = true;
     setBusy(true);
     setMessage('');

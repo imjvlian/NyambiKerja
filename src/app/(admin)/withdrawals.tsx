@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, Text, View } from 'react-native';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { useAppStore } from '@/store/useAppStore';
+import { refreshWallet, useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 import { withdrawalQueue, rejectionReasons as reasons, type Withdrawal } from '@/utils/withdrawals';
 
@@ -20,14 +20,17 @@ function dateTime(at: number) {
 
 function WithdrawalCard({ item }: { item: Withdrawal }) {
   const review = useAppStore(s => s.reviewWithdrawal);
+  const owner = useAppStore(s => s.user?.authId);
+  const locked = useRef(false);
+  const [busy, setBusy] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
   const reference = item.id.slice(-8);
 
   function confirm(approve: boolean) {
-    if (!approve && !reason) return;
+    if (locked.current || (!approve && !reason)) return;
     const effect = approve
-      ? 'Penarikan akan ditandai selesai.'
+      ? 'Simulasi tanpa transfer dana.'
       : reason + '. Saldo yang ditahan akan dikembalikan.';
     Alert.alert(
       approve ? 'Setujui penarikan?' : 'Tolak penarikan?',
@@ -38,8 +41,17 @@ function WithdrawalCard({ item }: { item: Withdrawal }) {
           text: approve ? 'Setujui' : 'Tolak',
           style: approve ? 'default' : 'destructive',
           onPress: async () => {
-            if (!await review(item.id, approve, approve ? undefined : reason)) {
-              Alert.alert('Pengajuan tidak dapat diproses', 'Periksa kembali status pengajuan.');
+            const state = useAppStore.getState();
+            if (locked.current || state.user?.authId !== owner || state.user?.role !== 'admin') return;
+            locked.current = true;
+            setBusy(true);
+            try {
+              if (!await review(item.id, approve, approve ? undefined : reason)) {
+                Alert.alert('Keputusan belum terkonfirmasi', 'Periksa kembali status pengajuan.');
+              }
+            } finally {
+              locked.current = false;
+              setBusy(false);
             }
           },
         },
@@ -66,7 +78,7 @@ function WithdrawalCard({ item }: { item: Withdrawal }) {
             </Text>
           )}
         </View>
-      ) : rejecting ? (
+      ) : busy ? <Text className="font-bold text-slate-900 dark:text-white">Memproses…</Text> : rejecting ? (
         <View className="mt-2 gap-1">
           <Text className="font-bold text-slate-900 dark:text-white">Alasan penolakan</Text>
           {reasons.map(value => (
@@ -95,6 +107,13 @@ function WithdrawalCard({ item }: { item: Withdrawal }) {
 export default function WithdrawalsScreen() {
   const wallets = useAppStore(s => s.wallets);
   const remote = useAppStore(s => s.user?.authId ? s.withdrawalRequests : undefined);
+  const sync = useAppStore(s => s.walletSync);
+  if (remote && sync !== 'ready') return (
+    <View className="flex-1 justify-center gap-3 bg-slate-50 px-5 dark:bg-slate-950">
+      <Text className="text-center text-slate-900 dark:text-white">{sync === 'failed' ? 'Antrean belum dapat dimuat.' : 'Memuat antrean…'}</Text>
+      {sync === 'failed' && <Button title="Coba lagi" onPress={() => void refreshWallet()} />}
+    </View>
+  );
   const withdrawals = remote ?? withdrawalQueue(wallets);
   return <WithdrawalList withdrawals={withdrawals} />;
 }

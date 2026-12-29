@@ -51,7 +51,7 @@ export function SnapCheckout({ order, onClose }: { order: PendingPayment; onClos
   const stop = () => { setBlocked(true); void check(); };
   const done = state !== 'pending';
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
+    <Modal visible animationType="slide" onShow={() => void check()} onRequestClose={onClose}>
       <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950">
         <View className="flex-row items-center gap-3 px-4 py-2">
           <Pressable accessibilityRole="button" accessibilityLabel="Tutup pembayaran" onPress={onClose}
@@ -84,7 +84,7 @@ export function SnapCheckout({ order, onClose }: { order: PendingPayment; onClos
             <WebView key={attempt} source={source} originWhitelist={['*']}
               onShouldStartLoadWithRequest={request => {
                 if (allowSnapPage(request.url)) return true;
-                if (request.isTopFrame !== false) onClose();
+                if (request.isTopFrame !== false) stop();
                 return false;
               }}
               onOpenWindow={stop} onError={stop} onLoadEnd={() => setLoading(false)}

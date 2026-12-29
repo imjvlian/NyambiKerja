@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
-import { useAppStore } from '@/store/useAppStore';
+import { refreshWallet, useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 import {
   maskedDestination, MIN_WITHDRAWAL, parseWalletAmount, validWithdrawal, WITHDRAWAL_METHODS,
@@ -29,12 +29,15 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
   const withdraw = mode === 'withdraw';
   const methods = withdraw ? WITHDRAWAL_METHODS : ['Midtrans Snap Sandbox'];
   const balance = useAppStore(s => s.balance);
+  const ready = useAppStore(s => s.walletSync === 'ready');
   const user = useAppStore(s => s.user);
   const insets = useSafeAreaInsets();
   const [method, setMethod] = useState(methods[0]);
   const [amount, setAmount] = useState('');
   const [digits, setDigits] = useState('');
-  const [review, setReview] = useState(false);
+  const [quote, setQuote] = useState<{ balance: number; owner: string }>();
+  const review = !!quote;
+  const changed = review && (quote.balance !== balance || quote.owner !== user?.authId);
   const [failed, setFailed] = useState(false);
   const submitted = useRef(false);
   const operation = useRef('');
@@ -53,13 +56,13 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
     : !withdraw && !valid ? 'Isi saldo sandbox Rp10.000 hingga Rp10.000.000.' : '';
 
   async function submit() {
-    if (submitted.current || !review || !valid) return;
+    if (submitted.current || !review || !valid || changed || !ready) return;
     submitted.current = true;
     setBusy(true);
     const state = useAppStore.getState();
     let ok = false;
     try {
-      if (user?.authId && state.user === user && balance === state.balance) {
+      if (user?.authId && state.user?.authId === quote.owner && quote.balance === state.balance && state.walletSync === 'ready') {
         if (withdraw) ok = await state.withdrawBalance(nominal, target, 'Penarikan saldo', operation.current);
         else {
           setCheckout(await startCheckout(user.authId, nominal, operation.current));
@@ -100,6 +103,7 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
               </Pressable>
             </View>
             <Text className={hint}>{withdraw ? 'Simulasi tanpa transfer dana.' : 'Midtrans Sandbox · Gunakan data uji. Saldo simulasi bertambah setelah verifikasi.'}</Text>
+            {!ready && <Button title="Perbarui saldo" variant="outline" disabled={busy} onPress={() => void refreshWallet()} />}
             <View className="gap-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 p-4">
               <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">{review ? title : 'Saldo tersedia'}</Text>
               <Text className="text-2xl font-black text-lime-800 dark:text-primary" numberOfLines={1} adjustsFontSizeToFit>
@@ -111,13 +115,14 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
                 <Text className={label}>{withdraw ? 'Tujuan' : 'Metode pembayaran'}</Text>
                 <Text className={hint}>{withdraw ? target : method}</Text>
                 {withdraw && <Text className={hint}>Saldo ditahan selama peninjauan dan dikembalikan jika ditolak.</Text>}
-                <Text className={label}>Saldo tersedia setelah konfirmasi</Text>
+                <Text className={label}>{withdraw ? 'Saldo setelah pengajuan' : 'Saldo setelah pembayaran berhasil'}</Text>
                 <Text className={hint}>{valid ? formatRupiah(nextBalance) : 'Periksa kembali nominal transaksi.'}</Text>
                 {failed && <Text accessibilityRole="alert" className="text-red-700 dark:text-red-300">
                   {withdraw ? 'Belum terkonfirmasi. Periksa riwayat sebelum mencoba lagi.' : 'Pembayaran gagal dibuka. Periksa status di Dompet.'}
                 </Text>}
-                <Button title={withdraw ? 'Konfirmasi penarikan' : 'Pilih metode pembayaran'} disabled={!valid || busy} onPress={submit} />
-                <Button title="Ubah rincian" disabled={busy} variant="outline" onPress={() => setReview(false)} />
+                {changed && !busy && <Text accessibilityRole="alert" className={hint}>Saldo atau akun berubah. Tinjau ulang rincian.</Text>}
+                <Button title={busy ? 'Memproses…' : withdraw ? 'Konfirmasi penarikan' : 'Pilih metode pembayaran'} disabled={!valid || busy || changed || !ready} onPress={submit} />
+                <Button title="Ubah rincian" disabled={busy} variant="outline" onPress={() => setQuote(undefined)} />
               </>
             ) : (
               <>
@@ -157,11 +162,12 @@ export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
                     <Text className={hint}>{target || 'Gunakan 4 digit contoh. Hindari rekening asli.'}</Text>
                   </>
                 )}
-                <Button title="Tinjau transaksi" disabled={!valid} onPress={() => {
+                <Button title="Tinjau transaksi" disabled={!valid || !ready || !user?.authId} onPress={() => {
+                  if (!user?.authId) return;
                   Keyboard.dismiss();
                   setFailed(false);
                   operation.current = Date.now() + '-' + Math.random().toString(36).slice(2);
-                  setReview(true);
+                  setQuote({ balance, owner: user.authId });
                 }} />
               </>
             )}

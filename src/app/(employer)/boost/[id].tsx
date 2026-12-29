@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { FilterChoices } from '@/components/FilterChoices';
@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { BOOST_PACKAGES } from '@/data/options';
 import { useBoosts, useCatalogTime, useEmployer } from '@/hooks/useEmployer';
-import { useAppStore } from '@/store/useAppStore';
+import { refreshWallet, useAppStore } from '@/store/useAppStore';
 import { BOOST_REACH_LABELS, type BoostReach } from '@/types';
 import { availableReaches, boostEnd, boostPrice } from '@/utils/boost';
 import { expired } from '@/utils/catalog';
@@ -28,6 +28,10 @@ export default function BoostScreen() {
   const active = useBoosts().find(entry => entry.jobId === id);
   const now = useCatalogTime();
   const balance = useAppStore(s => s.balance);
+  const owner = useAppStore(s => s.user?.authId);
+  const ready = useAppStore(s => s.walletSync === 'ready');
+  const locked = useRef(false);
+  const [busy, setBusy] = useState(false);
   const boostJob = useAppStore(s => s.boostJob);
   const [reach, setReach] = useState<BoostReach>('national');
   const [packageId, setPackageId] = useState('boost-3');
@@ -39,16 +43,30 @@ export default function BoostScreen() {
   const unavailable = !job?.active || job.expired;
 
   function confirm() {
-    if (!job || !selected || active || unavailable) return;
+    if (locked.current || !ready || !owner || !job || !selected || active || unavailable) return;
     Alert.alert('Aktifkan Boost?', [
       job.title, BOOST_REACH_LABELS[area] + ' · ' + selected.days + ' hari',
       'Saldo simulasi akan dipotong ' + formatRupiah(amount) + '.',
+      'Sisa saldo ' + formatRupiah(balance - amount) + '.',
       'Durasi tetap berjalan jika lowongan dijeda.',
     ].join('\n'), [
       { text: 'Batal', style: 'cancel' },
       { text: 'Aktifkan', onPress: async () => {
-        if (!await boostJob(job.id, area, selected.id)) {
-          Alert.alert('Boost gagal', 'Periksa saldo, status lowongan dan sisa waktu sebelum batas lamaran.');
+        const state = useAppStore.getState();
+        if (locked.current || state.user?.authId !== owner) return;
+        if (state.balance !== balance || state.walletSync !== 'ready') {
+          Alert.alert('Periksa kembali saldo sebelum melanjutkan.');
+          return;
+        }
+        locked.current = true;
+        setBusy(true);
+        try {
+          if (!await boostJob(job.id, area, selected.id)) {
+            Alert.alert('Boost belum terkonfirmasi', 'Periksa riwayat dompet dan status lowongan.');
+          }
+        } finally {
+          locked.current = false;
+          setBusy(false);
         }
       } },
     ]);
@@ -86,7 +104,7 @@ export default function BoostScreen() {
               const checked = selected.id === plan.id;
               return (
                 <Pressable key={plan.id} accessibilityRole="radio" accessibilityState={{ checked }}
-                  onPress={() => setPackageId(plan.id)}
+                  disabled={busy} onPress={() => setPackageId(plan.id)}
                   className={checked ? 'min-h-12 flex-row flex-wrap items-center justify-between rounded-xl bg-primary px-3 py-2' :
                     'min-h-12 flex-row flex-wrap items-center justify-between rounded-xl bg-slate-100 px-3 py-2 dark:bg-slate-800'}>
                   <Text className={checked ? 'font-black text-slate-950' : heading}>{plan.days} hari</Text>
@@ -96,11 +114,11 @@ export default function BoostScreen() {
             })}
             {plans.length < BOOST_PACKAGES.length && <Text className={body}>Durasi mengikuti batas lamaran.</Text>}
           </Card>
-          <Text className={body}>Saldo simulasi {formatRupiah(balance)}</Text>
-          {balance < amount ? (
+          {ready && <Text className={body}>Saldo simulasi {formatRupiah(balance)}</Text>}
+          {!ready ? <Button variant="outline" title="Perbarui saldo" onPress={() => void refreshWallet()} /> : balance < amount ? (
             <Button title={'Isi saldo · Kurang ' + formatRupiah(amount - balance)} onPress={() => router.push('/(employer)/topup')} />
           ) : (
-            <Button title={'Aktifkan · ' + formatRupiah(amount)} onPress={confirm} />
+            <Button disabled={busy} title={busy ? 'Memproses…' : 'Aktifkan · ' + formatRupiah(amount)} onPress={confirm} />
           )}
         </>
       )}

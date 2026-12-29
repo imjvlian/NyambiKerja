@@ -6,7 +6,9 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 09.3.2–09.3.4 selesai untuk simulasi. Lanjut 09.5. Pemilik memilih tinjauan admin dan pembatalan saat menunggu, serta menunda uji Auth langsung. Jangan mengirim OTP, mengubah sandi atau keluar dari sesi pekerja di HP. Migrasi 20261229040000 terpasang di dev. Seluruh 17 tes SQL dan pemeriksaan inventaris sintetis lulus dengan rollback. HP membuka Hapus akun tanpa mengirim permintaan. Persetujuan admin hanya memasukkan akun ke antrean operator. Penghapusan permanen harus diuji terpisah dengan akun sekali pakai. Lihat BACKEND.md. Sisa 08.9b tetap terbuka.
+- 09.5 selesai untuk Midtrans Sandbox dan saldo simulasi. Lanjut 09.6 notifikasi dan preferensi. Perubahan mencakup validasi checkout, pencarian pesanan, pemisahan pengembalian saldo dari pemasukan, konfirmasi penarikan dan Boost serta penanganan ketukan ganda. Typecheck, lint, 188 tes aplikasi dan 17 skrip SQL dengan rollback lulus. Tidak ada pembayaran, penarikan atau pembelian Boost nyata. HP akun uji pekerja menampilkan Dompet, detail pesanan Midtrans, formulir tarik saldo dan Boost Freelancer. Saat koneksi ADB macet karena port 8081 belum aktif, jalankan Metro terpisah dengan npx @expo/agent-cli start --no-agent-skills --localhost --port 8081. Uji peran perusahaan dan admin di perangkat masih terbuka. Pertahankan perubahan lokal pemilik di eas.json.
+
+- 09.3.2–09.3.4 selesai untuk simulasi. Pemilik memilih tinjauan admin dan pembatalan saat menunggu, serta menunda uji Auth langsung. Jangan mengirim OTP, mengubah sandi atau keluar dari sesi pekerja di HP. Migrasi 20261229040000 terpasang di dev. Seluruh 17 tes SQL dan pemeriksaan inventaris sintetis lulus dengan rollback. HP membuka Hapus akun tanpa mengirim permintaan. Persetujuan admin hanya memasukkan akun ke antrean operator. Penghapusan permanen harus diuji terpisah dengan akun sekali pakai. Lihat BACKEND.md. Sisa 08.9b tetap terbuka.
 
 - 09.4 selesai di dev. Lihat BACKEND.md untuk konfigurasi baru. Supabase produksi belum dibuat. Uji unggahan aktual dan akses PDF privat tetap di 08.9b. Jangan gunakan data atau sesi pemilik untuk uji tulis.
 

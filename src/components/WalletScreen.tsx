@@ -69,6 +69,7 @@ function TransactionRow({ item, hidden }: { item: WalletTransaction; hidden: boo
               value={hidden ? '••••••' : formatRupiah(item.balanceAfter)} />
           )}
           <Detail label="Referensi" value={item.id} />
+          {!!item.paymentRef && <Detail label="Pesanan Midtrans" value={'NK-' + item.paymentRef} />}
         </View>
       )}
     </Card>
@@ -76,6 +77,11 @@ function TransactionRow({ item, hidden }: { item: WalletTransaction; hidden: boo
 }
 
 export default function WalletScreen() {
+  const account = useAppStore(s => s.user?.authId);
+  return <AccountWallet key={account} account={account} />;
+}
+
+function AccountWallet({ account }: { account?: string }) {
   const accent = useAccentColor();
   const employer = useAppStore(s => s.user?.role === 'employer');
   const sync = useAppStore(s => s.user?.authId && s.walletSync);
@@ -85,7 +91,6 @@ export default function WalletScreen() {
   const [hidden, setHidden] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<WalletFilter>('Semua');
-  const account = useAppStore(s => s.user?.authId);
   const [resume, setResume] = useState<PendingPayment>();
   const [pending, setPending] = useState<PendingPayment[]>([]);
   const [checking, setChecking] = useState(false);
@@ -96,7 +101,7 @@ export default function WalletScreen() {
     const current = ++revision.current;
     setChecking(true);
     try {
-      const orders = await checkCheckout();
+      const orders = await checkCheckout(account);
       if (revision.current !== current) return;
       setPending(orders);
       setCheckFailed(false);
@@ -111,12 +116,13 @@ export default function WalletScreen() {
   }, [account]);
 
   useFocusEffect(useCallback(() => {
+    if (modal) return;
     void check();
     const subscription = AppState.addEventListener('change', status => {
       if (status === 'active') void check();
     });
     return () => { revision.current++; subscription.remove(); };
-  }, [check]));
+  }, [check, modal]));
 
   const totals = useMemo(() => walletTotals(transactions), [transactions]);
   const rows = useMemo(() => walletHistory(transactions, filter, query), [transactions, filter, query]);
@@ -244,7 +250,7 @@ export default function WalletScreen() {
             )}
           </View>
         )} />
-      <WalletTopUpModal resume={resume} visible={modal === 'topup'} onClose={() => { setResume(undefined); setModal(undefined); void check(); }} />
+      <WalletTopUpModal resume={resume} visible={modal === 'topup'} onClose={() => { setResume(undefined); setModal(undefined); }} />
       <WalletWithdrawModal visible={modal === 'withdraw'} onClose={() => setModal(undefined)}
         onSuccess={() => { reset(); Alert.alert('Menunggu persetujuan admin', 'Saldo ditahan. Lihat riwayat transaksi.'); }} />
     </View>

@@ -147,7 +147,11 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
   - [x] Validasi gambar, PDF dan tautan serta cegah simpan ganda di portofolio
   - [x] Gabungkan pembaruan Realtime dan muat ulang saat aplikasi kembali aktif
   - [x] Pisahkan identitas aplikasi dan cache per lingkungan serta periksa tujuan build
-- [ ] 09.5 Pembayaran, penarikan dan monetisasi
+- [x] 09.5 Pembayaran, penarikan dan monetisasi dalam simulasi
+  - [x] Validasi pesanan Midtrans Sandbox saat melanjutkan dan cari nomor pesanan di riwayat
+  - [x] Periksa ulang saldo serta akun saat konfirmasi dan cegah pengiriman ganda
+  - [x] Pisahkan pengembalian dana dari pemasukan dan tangani antrean penarikan yang gagal dimuat
+  - [x] Periksa sisa saldo simulasi untuk Boost lowongan dan freelancer
 - [ ] 09.6 Notifikasi dan preferensi
 - [ ] 09.7 Keamanan, privasi dan dokumen legal
 - [ ] 09.8 Performa, stabilitas dan pemantauan

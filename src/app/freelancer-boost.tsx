@@ -210,7 +210,7 @@ export default function FreelancerBoost() {
               </Text>
             </View>
           )}
-          <FreelancerBoostPayment key={selected.id} plan={selected} eligible={requirements.eligible} profileReady={requirements.profileReady}
+          <FreelancerBoostPayment key={[selected.id, selected.price, selected.days].join('-')} plan={selected} eligible={requirements.eligible} profileReady={requirements.profileReady}
             balance={balance} busy={busy} setBusy={setBusy} onPaid={setActive} onRefresh={reload} />
         </Card>
       )}
