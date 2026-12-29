@@ -14,6 +14,22 @@ import { refreshWallet, useAppStore } from '@/store/useAppStore';
 import { profileCompletion } from '@/utils/profileCompletion';
 import { boostQuote, boostRequirements, minimumProfile, type FreelancerPlan } from '@/utils/freelancerBoost';
 
+function ServicePromotion({ busy }: { busy: boolean }) {
+  const needsService = useAppStore(s => s.projectSync === 'ready' &&
+    !s.projectPosts?.some(p => p.active && p.side === 'worker' && p.author === s.user?.authId));
+  return (
+    <View className="gap-2">
+      <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300">
+        Setiap 15 menit, freelancer dengan Boost aktif bergiliran menempati posisi pertama. Hanya layanan yang sudah terbit dan sesuai pencarian yang bisa tampil.
+      </Text>
+      {needsService && (
+        <Button variant="outline" title="Terbitkan layanan" disabled={busy}
+          onPress={() => router.push({ pathname: '/projects', params: { tab: 'publish' } })} />
+      )}
+    </View>
+  );
+}
+
 function Requirement({ ready, label, onPress }: { ready: boolean; label: string; onPress: () => void }) {
   const accent = useAccentColor();
   return (
@@ -82,8 +98,9 @@ export default function FreelancerBoost() {
           {formatRupiah(active.price)} · Berlaku hingga {new Date(active.expires_at).toLocaleString('id-ID')}
         </Text>
         <Text className="text-sm text-slate-600 dark:text-slate-300">
-          Saldo simulasi telah dipotong. Posisi di pencarian belum berubah.
+          Saldo simulasi telah dipotong.
         </Text>
+        <ServicePromotion busy={busy} />
         <Button title="Lihat riwayat dompet" onPress={() => router.push('/(jobseeker)/wallet')} />
         <Button variant="outline" title="Perbarui status" onPress={reload} />
       </Card>
@@ -94,9 +111,7 @@ export default function FreelancerBoost() {
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-3 px-5 pt-6"
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
       <ScreenHeading title="Boost Freelancer" />
-      <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300">
-        Promosikan profil di pencarian freelancer yang sesuai dengan keahlianmu.
-      </Text>
+      <ServicePromotion busy={busy} />
       <Card>
         <View className="mb-1 flex-row items-center justify-between">
           <Text className="text-base font-black text-slate-900 dark:text-white">Syarat promosi</Text>

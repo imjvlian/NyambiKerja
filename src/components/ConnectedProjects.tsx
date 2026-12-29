@@ -1,7 +1,8 @@
 import { ChatLink } from './ChatLink';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { rankProjectPosts } from '@/utils/rankProjectPosts';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { clientFor } from '@/lib/media';
 import { refreshProjects, useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
@@ -13,17 +14,18 @@ import { Card } from './ui/Card';
 import { Input } from './ui/Input';
 import { ScreenHeading } from './ui/ScreenHeading';
 
+const emptyPosts: ProjectPost[] = [];
 const titleStyle = 'text-lg font-black text-slate-900 dark:text-white';
 const body = 'text-sm leading-5 text-slate-600 dark:text-slate-300';
 const accent = 'font-bold text-lime-800 dark:text-primary';
 
 export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
-  const { projectId } = useLocalSearchParams<{ projectId?: string }>();
+  const { projectId, tab: initialTab } = useLocalSearchParams<{ projectId?: string; tab?: string }>();
   const user = useAppStore(s => s.user);
   const projects = useAppStore(s => s.projects);
-  const posts = useAppStore(s => s.projectPosts) ?? [];
+  const posts = useAppStore(s => s.projectPosts) ?? emptyPosts;
   const sync = useAppStore(s => s.projectSync);
-  const [tab, setTab] = useState(browse ? 1 : 0);
+  const [tab, setTab] = useState(initialTab === 'publish' ? 2 : browse ? 1 : 0);
   const [selected, select] = useState<ProjectPost>();
   const [query, search] = useState('');
   const [title, setTitle] = useState('');
@@ -39,8 +41,32 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
   const account = user?.authId;
   const project = projects.find(p => p.id === projectId);
   const mine = posts.filter(p => p.author === account);
-  const results = posts.filter(p => p.side !== side &&
-    [p.title,p.scope,p.author_name].some(value => value.toLowerCase().includes(query.toLowerCase().trim())));
+  const seeking = employer && tab === 1 && !selected && !projectId;
+  const [promotion, setPromotion] = useState<{ account: string; authors: string[]; slot: number }>();
+  useFocusEffect(useCallback(() => {
+    if (!seeking || !account || !posts.length) return;
+    const interval = 15 * 60_000;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    async function update(owner: string) {
+      let authors: string[] = [];
+      try {
+        const client = await clientFor(owner);
+        const { data, error } = await client.rpc('boosted_freelancer_authors').abortSignal(controller.signal);
+        if (!error && data) authors = data.map((row: { author: string }) => row.author);
+      } catch {
+        // Keep organic results available when the promotion service is unavailable.
+      }
+      if (controller.signal.aborted) return;
+      const now = Date.now();
+      setPromotion({ account: owner, authors, slot: Math.floor(now / interval) });
+      timer = setTimeout(() => void update(owner), interval - now % interval);
+    }
+    void update(account);
+    return () => { controller.abort(); clearTimeout(timer); setPromotion(undefined); };
+  }, [account, posts, seeking]));
+  const authors = promotion && promotion.account === account ? promotion.authors : [];
+  const results = rankProjectPosts(posts, side, query, authors, promotion?.slot ?? 0);
 
   async function send(operation: string, args: Record<string, unknown>) {
     if (!account || locked.current) return;

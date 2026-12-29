@@ -6,7 +6,7 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 08.10.3 selesai. Boost Freelancer memakai saldo simulasi dengan konfirmasi biaya, bukti pembelian dan batas satu paket aktif per pekerja. Typecheck, lint, 145 tes dan smoke Android lulus. Di HP diperiksa pilihan paket, sisa dan kekurangan saldo serta arahan melengkapi profil. Pembelian berhasil dan pencegahan debit ganda diuji lewat SQL dengan akun sintetis dan rollback. Belum diuji melalui UI akun yang memenuhi syarat. Lanjut 08.10.4 penempatan bergilir sesuai relevansi pencarian. Perbarui keterangan simulasi di halaman dan dialog ketika peringkat sudah terpengaruh.
+- 08.10.4 selesai. Rotasi satu layanan relevan per 15 menit per pekerja. RPC pencarian diuji di dev. HP pekerja membuka Publikasi dari halaman Boost. 149 tes lulus. Lanjut 08.10.5 label promosi. Migrasi statistik 20261229031000 juga diterapkan di dev untuk 08.10.6.
 
 - Pemilik hanya memiliki satu HP. Sesi pekerja dipulihkan setelah Expo Go dibuka ulang. Saldo, riwayat dan daftar pesanan tertunda konsisten. Uji dua perangkat ditunda sampai tersedia, bukan syarat memulai 08.10. Jangan mengganti sesi akun tanpa izin. Uji media, OTP dan pemulihan sandi masih terbuka.
 
