@@ -3,11 +3,11 @@
 ## 11 — Android 1.0.0 Alpha
 
 - [x] Siapkan Alpha 02 dengan nomor build otomatis, label Pengaturan dan draf laporan, serta panduan bukti transaksi.
-- [ ] Verifikasi APK Alpha 02, tanda tangan, pembaruan di HP dan cetak bukti.
+- [x] [APK Alpha 02](https://expo.dev/accounts/devbyjvlians-team/projects/nyambi-kerja/builds/5bacc372-f2e8-49ab-8b69-199c65a43f56) kode 2, tanda tangan cocok, pembaruan di HP, label Pengaturan dan pratinjau cetak satu halaman.
 
 - [x] Bukti simulasi otomatis untuk isi saldo berhasil, pembelian Boost, pembayaran dan imbalan tugas, penarikan serta pengembalian dana. Pengiriman Brevo aktif untuk transaksi baru ke email terverifikasi. Satu email sintetis berstatus delivered.
 - [x] Detail Dompet memuat nomor bukti dan opsi cetak atau simpan PDF. Pratinjau HTML diperiksa.
-- [ ] Verifikasi cetak PDF di HP pada APK berikutnya dan perbarui kebijakan privasi publik terkait Brevo.
+- [ ] Uji simpan dan buka ulang PDF sintetis. Perbarui kebijakan privasi publik terkait Brevo.
 
 - [x] Uji di HP sebelum build. Satu push melalui antrean Supabase diterima setelah proses berhenti. Ketukan membuka Moderasi admin.
 - [x] VA BCA melalui simulator Midtrans Sandbox berhasil, satu kredit simulasi Rp10.000. Iklan demo selesai menambah 10 poin.
