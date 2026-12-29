@@ -11,7 +11,7 @@ const { outputText } = ts.transpileModule(source, {
 
 function device() {
   const state = { owner: 'worker', allowed: true, permission: { granted: true }, scheduled: [] };
-  const sdk = {
+  const sdk = { __esModule: true,
     IosAuthorizationStatus: { PROVISIONAL: 3 },
     SchedulableTriggerInputTypes: { DATE: 'date' },
     getPermissionsAsync: async () => state.permission,
@@ -20,15 +20,49 @@ function device() {
     async scheduleNotificationAsync(request) { state.scheduled.push(request); return 'fixture'; },
   };
   const modules = {
-    'expo-notifications': sdk, 'expo-constants': {}, 'react-native': { Platform: { OS: 'ios' } },
+    'expo-notifications': sdk, 'expo-constants': {
+      __esModule: true, default: { executionEnvironment: 'standalone', easConfig: { projectId: 'fixture' } },
+      ExecutionEnvironment: { StoreClient: 'storeClient' },
+    }, 'react-native': { Platform: { OS: 'ios' } },
     '@/store/notificationSettings': {
       activeRecipient: () => state.owner, allowsInstantNotification: () => state.allowed,
     },
   };
   const api = {};
   compileFunction(outputText, ['require', 'exports'])(key => modules[key], api);
-  return { api, state };
+  return { api, state, sdk };
 }
+
+test('Token dari listener diteruskan ke Expo tanpa membaca token native lagi', async () => {
+  const { api, sdk } = device();
+  const devicePushToken = { type: 'android', data: 'fixture' };
+  let reads = 0, exchanges = 0;
+  sdk.getDevicePushTokenAsync = async () => { reads++; return devicePushToken; };
+  sdk.getExpoPushTokenAsync = async options => {
+    exchanges++;
+    assert.equal(options.devicePushToken, devicePushToken);
+    return { data: 'registered' };
+  };
+  const rotate = () => api.registerForPushNotificationsAsync(devicePushToken);
+  assert.deepEqual(await Promise.all([rotate(), rotate()]), ['registered', 'registered']);
+  assert.equal(reads, 0);
+  assert.equal(exchanges, 1);
+  assert.equal(await api.registerForPushNotificationsAsync(), 'registered');
+  assert.equal(reads, 1);
+});
+
+test('Registrasi macet dapat dicoba lagi setelah batas waktu', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const { api, sdk } = device();
+  const native = { type: 'android', data: 'fixture' };
+  sdk.getExpoPushTokenAsync = () => new Promise(() => {});
+  const pending = api.registerForPushNotificationsAsync(native);
+  await new Promise(resolve => setImmediate(resolve));
+  t.mock.timers.tick(15001);
+  assert.equal(await pending, null);
+  sdk.getExpoPushTokenAsync = async () => ({ data: 'ready' });
+  assert.equal(await api.registerForPushNotificationsAsync(native), 'ready');
+});
 
 test('Pemeriksaan awal tidak meminta izin hingga pengguna memilih Aktifkan', async () => {
   const { api, state } = device();

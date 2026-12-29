@@ -20,7 +20,7 @@ export function AdminPushTest() {
     lock.current = true;
     setBusy(true);
     try {
-      const token = await registerForPushNotificationsAsync();
+      const token = useAppStore.getState().pushToken ?? await registerForPushNotificationsAsync();
       if (!current()) return;
       if (!token) {
         Alert.alert('Token push belum tersedia', 'Periksa izin, koneksi, dan konfigurasi Firebase.');

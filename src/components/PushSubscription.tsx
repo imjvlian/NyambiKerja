@@ -41,9 +41,10 @@ export function PushSubscription({ user }: { user: AppUser }) {
     }
     sync();
     const listener = AppState.addEventListener('change', state => { if (state === 'active') sync(); });
-    const rotation = Notifications.addPushTokenListener(() => {
+    const rotation = Notifications.addPushTokenListener(deviceToken => {
       if (!current() || !preferences.instant) return;
-      void registerForPushNotificationsAsync().then(next => {
+      // On Android reading the native token itself emits this event.
+      void registerForPushNotificationsAsync(deviceToken).then(next => {
         if (current() && next) useAppStore.getState().setPushToken(next);
       });
     });

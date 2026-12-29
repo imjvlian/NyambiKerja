@@ -82,7 +82,23 @@ export async function configureNotifications(): Promise<void> {
  * Ambil Expo push token jika sudah diizinkan. Return null bila izin ditolak/tidak tersedia.
  * Remote push tidak tersedia di Expo Go Android (SDK 53+) — kegagalan ditangkap, tidak crash.
  */
-export async function registerForPushNotificationsAsync(): Promise<string | null> {
+export async function registerForPushNotificationsAsync(deviceToken?: Notifications.DevicePushToken): Promise<string | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      registerDevice(deviceToken),
+      new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 15000); }),
+    ]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+let exchange: { native: Notifications.DevicePushToken; result: Promise<string | null>; until: number } | undefined;
+
+async function registerDevice(deviceToken?: Notifications.DevicePushToken): Promise<string | null> {
   try {
     if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
         (Platform.OS !== 'android' && Platform.OS !== 'ios')) return null;
@@ -95,8 +111,18 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
     const projectId =
       Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
     if (!projectId) return null;
-    const token = await Notifications.getExpoPushTokenAsync({ projectId });
-    return token.data ?? null;
+    const native = deviceToken ?? await Notifications.getDevicePushTokenAsync();
+    if (exchange && Date.now() < exchange.until && exchange.native.type === native.type &&
+        exchange.native.data === native.data) return exchange.result;
+    const result = Notifications.getExpoPushTokenAsync({ projectId, devicePushToken: native })
+      .then(token => token.data ?? null);
+    exchange = { native, result, until: Date.now() + 15000 };
+    try {
+      const token = await result;
+      return exchange?.result === result ? token : null;
+    } finally {
+      if (exchange?.result === result) exchange = undefined;
+    }
   } catch {
     return null;
   }
