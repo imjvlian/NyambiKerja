@@ -1,4 +1,5 @@
-import { startCheckout } from '@/lib/midtrans';
+import { SnapCheckout } from './SnapCheckout';
+import { startCheckout, type PendingPayment } from '@/lib/midtrans';
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -12,6 +13,7 @@ import {
 
 export interface WalletModalProps {
   visible: boolean;
+  resume?: PendingPayment;
   onClose: () => void;
   onSuccess?: () => void;
 }
@@ -22,7 +24,8 @@ const field = 'min-h-12 rounded-xl border border-slate-200 px-4 py-3 text-base t
 const label = 'font-bold text-slate-900 dark:text-white';
 const hint = 'text-sm leading-5 text-slate-600 dark:text-slate-300';
 
-export function WalletForm({ mode, onClose, onSuccess }: Props) {
+export function WalletForm({ mode, onClose, onSuccess, resume }: Props) {
+  const [checkout, setCheckout] = useState(resume);
   const withdraw = mode === 'withdraw';
   const methods = withdraw ? WITHDRAWAL_METHODS : ['Midtrans Snap Sandbox'];
   const balance = useAppStore(s => s.balance);
@@ -59,8 +62,8 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
       if (user?.authId && state.user === user && balance === state.balance) {
         if (withdraw) ok = await state.withdrawBalance(nominal, target, 'Penarikan saldo', operation.current);
         else {
-          await startCheckout(user.authId, nominal, operation.current);
-          ok = true;
+          setCheckout(await startCheckout(user.authId, nominal, operation.current));
+          return;
         }
       }
     } catch {
@@ -76,6 +79,8 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
     onClose();
     if (withdraw) onSuccess?.();
   }
+
+  if (checkout) return <SnapCheckout order={checkout} onClose={onClose} />;
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={busy ? undefined : onClose}>
@@ -111,7 +116,7 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
                 {failed && <Text accessibilityRole="alert" className="text-red-700 dark:text-red-300">
                   {withdraw ? 'Transaksi belum terkonfirmasi. Periksa riwayat sebelum mencoba lagi.' : 'Snap belum bisa dibuka. Coba lagi atau cek status di Dompet.'}
                 </Text>}
-                <Button title={withdraw ? 'Konfirmasi penarikan' : 'Bayar di Midtrans Sandbox'} disabled={!valid || busy} onPress={submit} />
+                <Button title={withdraw ? 'Konfirmasi penarikan' : 'Pilih metode pembayaran'} disabled={!valid || busy} onPress={submit} />
                 <Button title="Ubah rincian" disabled={busy} variant="outline" onPress={() => setReview(false)} />
               </>
             ) : (
@@ -134,7 +139,7 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
                     </Pressable>
                   ))}
                 </View>
-                {!withdraw ? <Text className={hint}>Pilih metode pembayaran di halaman Midtrans Snap.</Text> : (
+                {!withdraw ? <Text className={hint}>QRIS, virtual account, dan metode lainnya tersedia di aplikasi.</Text> : (
                   <>
                     <Text className={label}>Bank atau dompet digital</Text>
                     <View className="flex-row flex-wrap gap-2">

@@ -1,5 +1,5 @@
 import { useAccentColor } from '@/hooks/useAccentColor';
-import { checkCheckout, openCheckout, type PendingPayment } from '@/lib/midtrans';
+import { checkCheckout, type PendingPayment } from '@/lib/midtrans';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -86,7 +86,8 @@ export default function WalletScreen() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<WalletFilter>('Semua');
   const account = useAppStore(s => s.user?.authId);
-  const [pending, setPending] = useState<PendingPayment>();
+  const [resume, setResume] = useState<PendingPayment>();
+  const [pending, setPending] = useState<PendingPayment[]>([]);
   const [checking, setChecking] = useState(false);
   const [checkFailed, setCheckFailed] = useState(false);
   const revision = useRef(0);
@@ -95,9 +96,9 @@ export default function WalletScreen() {
     const current = ++revision.current;
     setChecking(true);
     try {
-      const order = await checkCheckout();
+      const orders = await checkCheckout();
       if (revision.current !== current) return;
-      setPending(order);
+      setPending(orders);
       setCheckFailed(false);
     } catch {
       if (revision.current === current) setCheckFailed(true);
@@ -167,17 +168,33 @@ export default function WalletScreen() {
                 <Text className="mt-3 text-sm text-amber-800 dark:text-amber-200">{money(totals.held)} ditahan untuk penarikan.</Text>
               )}
             </View>
-            {(pending || checkFailed) && (
-              <Card className="mt-3 gap-2">
-                <Text className="font-bold text-slate-900 dark:text-white">
-                  {checkFailed ? 'Status Midtrans belum tersedia' : 'Menunggu pembayaran sandbox'}
-                </Text>
-                {pending && !checkFailed && (
-                  <Button title={'Lanjut bayar ' + money(pending.amount)} disabled={checking}
-                    onPress={() => void openCheckout(pending.url).catch(() => setCheckFailed(true))} />
-                )}
-                <Button title={checking ? 'Memeriksa…' : 'Cek status pembayaran'} variant="outline" disabled={checking}
-                  onPress={() => void check()} />
+            {(pending.length > 0 || checkFailed) && (
+              <Card className="mt-3">
+                <View className="flex-row items-center">
+                  <Text className="flex-1 font-bold text-slate-900 dark:text-white">
+                    {checkFailed ? 'Status belum tersedia' : 'Menunggu pembayaran'}
+                  </Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Periksa status pembayaran"
+                    disabled={checking} onPress={() => void check()}
+                    className="min-h-11 min-w-11 flex-row items-center justify-end gap-1 disabled:opacity-50">
+                    <Ionicons name="refresh" size={17} color={accent} />
+                    <Text className="text-xs font-bold text-lime-800 dark:text-primary">
+                      {checking ? 'Memeriksa…' : 'Cek status'}
+                    </Text>
+                  </Pressable>
+                </View>
+                {!checkFailed && pending.map(order => (
+                  <Pressable key={order.id} accessibilityRole="button" disabled={checking}
+                    className="min-h-12 flex-row items-center gap-2 border-t border-slate-200 py-2 active:opacity-60 dark:border-slate-700"
+                    onPress={() => { setResume(order); setModal('topup'); }}>
+                    <View className="flex-1 flex-row flex-wrap items-center gap-2">
+                      <Text className="font-bold text-slate-900 dark:text-white">{money(order.amount)}</Text>
+                      <Text className="text-xs text-slate-600 dark:text-slate-400">#{order.id.slice(-6).toUpperCase()}</Text>
+                    </View>
+                    <Text className="text-sm font-bold text-lime-800 dark:text-primary">Lanjut bayar</Text>
+                    <Ionicons name="chevron-forward" size={16} color={accent} />
+                  </Pressable>
+                ))}
               </Card>
             )}
             <View className="mt-3 flex-row gap-3">
@@ -230,7 +247,7 @@ export default function WalletScreen() {
             )}
           </View>
         )} />
-      <WalletTopUpModal visible={modal === 'topup'} onClose={() => { setModal(undefined); void check(); }} />
+      <WalletTopUpModal resume={resume} visible={modal === 'topup'} onClose={() => { setResume(undefined); setModal(undefined); void check(); }} />
       <WalletWithdrawModal visible={modal === 'withdraw'} onClose={() => setModal(undefined)}
         onSuccess={() => { reset(); Alert.alert('Menunggu persetujuan admin', 'Saldo ditahan. Periksa statusnya di riwayat transaksi.'); }} />
     </View>

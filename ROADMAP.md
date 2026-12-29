@@ -104,6 +104,7 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] Tetapkan satu admin aplikasi di Supabase dev atas permintaan pemilik dan verifikasi peran di server
 - [x] Hubungkan Midtrans Snap Sandbox ke isi saldo simulasi dan verifikasi tautan checkout dari server
 - [x] Uji checkout dari HP pekerja melalui Lanjut bayar, simulator GoPay, notifikasi server dan satu kredit saldo
+- [x] Tampilkan Snap, QRIS dan nomor VA di dalam aplikasi serta lanjutkan pembayaran tanpa browser di Android
 - [ ] 08.9b Verifikasi kode di aplikasi, integrasi lintas akun dan perangkat, isolasi data serta pemulihan
 
 ## Tahap berikutnya yang perlu diaudit

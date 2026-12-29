@@ -85,11 +85,18 @@ Deno.serve(async request => {
     const [profile] = await self.json();
     if (!['job_seeker','employer'].includes(profile?.role)) return reply(403);
     const own = 'sandbox_orders?account=eq.' + account;
+    if (body.action === 'status') {
+      if (typeof body.id !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(body.id)) return reply(400);
+      const [order] = await db(own + '&id=eq.' + body.id);
+      if (!order) return reply(404);
+      return reply(200, { state: await sync(order) });
+    }
     if (body.action === 'refresh') {
       const orders = await db(own + '&state=eq.pending&checkout=not.is.null&order=created.desc&limit=3');
       const states = await Promise.all(orders.map(sync));
-      const pending = orders.find((_, i) => states[i] === 'pending');
-      return reply(200, { pending: pending && { amount: pending.amount, url: pending.checkout } });
+      const payments = orders.filter((_, i) => states[i] === 'pending')
+        .map(order => ({ id: order.id, amount: order.amount, url: order.checkout }));
+      return reply(200, { payments, pending: payments[0] });
     }
     const { amount, token } = body;
     if (body.action !== 'create' || !Number.isInteger(amount) || amount < 10000 || amount > 10000000 ||
@@ -98,14 +105,14 @@ Deno.serve(async request => {
       { account: user.id, request_id: token, amount });
     const order = created ?? (await db(own + '&request_id=eq.' + token))[0];
     if (order?.state !== 'pending' || order.amount !== amount) return reply(409);
-    if (validCheckout(order.checkout)) return reply(200, { url: order.checkout });
+    if (validCheckout(order.checkout)) return reply(200, { id: order.id, url: order.checkout });
     // Retry an interrupted request using the same provider order ID.
     const snap = await midtrans('NK-' + order.id, amount);
     if (!validCheckout(snap.redirect_url)) throw Error('Unexpected checkout');
     const [saved] = await db('sandbox_orders?id=eq.' + order.id + '&state=eq.pending&checkout=is.null',
       'PATCH', { checkout: snap.redirect_url });
     if (!saved) return reply(409);
-    return reply(200, { url: saved.checkout });
+    return reply(200, { id: saved.id, url: saved.checkout });
   } catch {
     return reply(502, { message: 'Pembayaran sandbox belum dapat diproses.' });
   }
