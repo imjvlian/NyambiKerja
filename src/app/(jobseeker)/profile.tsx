@@ -15,10 +15,9 @@ import { profileCompletion, type ProfileField } from '@/utils/profileCompletion'
 
 type Icon = keyof typeof Ionicons.glyphMap;
 
-function MenuRow({ icon, title, detail, onPress }: {
+function MenuRow({ icon, title, onPress }: {
   icon: Icon;
   title: string;
-  detail?: string;
   onPress: () => void;
 }) {
   return (
@@ -26,7 +25,6 @@ function MenuRow({ icon, title, detail, onPress }: {
       className="min-h-[52px] flex-row items-center gap-3 py-2 active:opacity-60">
       <Ionicons name={icon} size={20} color="#8492A6" />
       <Text className="flex-1 font-semibold text-slate-800 dark:text-slate-100">{title}</Text>
-      {detail && <Text className="text-xs text-slate-500 dark:text-slate-400">{detail}</Text>}
       <Ionicons name="chevron-forward" size={16} color="#8492A6" />
     </Pressable>
   );
@@ -244,16 +242,8 @@ export default function ProfileScreen() {
         </Pressable>
       )}
 
-      <InfoGroup title="Akun">
+      <InfoGroup title="Akun dan kebijakan">
         <MenuRow icon="settings-outline" title="Pengaturan" onPress={() => router.push('/(jobseeker)/settings')} />
-        <MenuRow icon="id-card-outline" title="Verifikasi KTP" detail="Belum terverifikasi"
-          onPress={() => Alert.alert('Verifikasi KTP', 'Verifikasi belum tersedia. KTP tidak disimpan.')} />
-        <MenuRow icon="shield-checkmark-outline" title="Privasi dan keamanan"
-          onPress={() => Alert.alert('Privasi dan keamanan', 'Ubah kata sandi dan hapus akun belum tersedia.')} />
-      </InfoGroup>
-      <InfoGroup title="Bantuan dan kebijakan">
-        <MenuRow icon="help-circle-outline" title="Pusat bantuan"
-          onPress={() => Alert.alert('Pusat bantuan', 'Layanan bantuan belum tersedia.')} />
         <MenuRow icon="document-text-outline" title="Syarat dan ketentuan" onPress={() => router.push('/(legal)/terms')} />
         <MenuRow icon="lock-closed-outline" title="Kebijakan privasi" onPress={() => router.push('/(legal)/privacy')} />
       </InfoGroup>

@@ -3,6 +3,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { goBack } from '@/lib/goBack';
 import { useAppStore } from '@/store/useAppStore';
 
 interface LegalSection {
@@ -50,7 +51,7 @@ export default function LegalScreen({ document, sections }: {
       <View className="w-full max-w-2xl flex-1 self-center">
         <View className="flex-row items-center justify-between px-5 py-2">
           <Pressable accessibilityRole="button" accessibilityLabel="Kembali"
-            onPress={() => router.canGoBack() ? router.back() : router.replace('/')}
+            onPress={goBack}
             className="h-11 w-11 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800">
             <Ionicons name="arrow-back" size={21} color={accent} />
           </Pressable>

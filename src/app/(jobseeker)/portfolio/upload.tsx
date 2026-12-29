@@ -1,3 +1,4 @@
+import { goBack } from '@/lib/goBack';
 import * as ImagePicker from 'expo-image-picker';
 import { getDocumentAsync } from 'expo-document-picker';
 import { File } from 'expo-file-system';
@@ -6,7 +7,6 @@ import { useProfileSave } from '@/hooks/useProfileSave';
 import { useState } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
@@ -21,7 +21,6 @@ const MEDIA_KINDS: { value: PortfolioMediaKind; label: string; icon: keyof typeo
 ];
 
 export default function PortfolioUploadScreen() {
-  const router = useRouter();
   const owner = useAppStore(s => s.user?.authId);
   const { commit } = useProfileSave();
   const [busy, setBusy] = useState(false);
@@ -69,7 +68,7 @@ export default function PortfolioUploadScreen() {
       }
       const item = { id: 'portfolio-' + now, title: title.trim(), description: description.trim(),
         mediaKind, url: remote, createdAt: new Date(now).toISOString() };
-      if (await commit({ portfolios: [item, ...useAppStore.getState().portfolios] })) router.back();
+      if (await commit({ portfolios: [item, ...useAppStore.getState().portfolios] })) goBack();
       else if (owner && imageId) await discardImage(owner, 'portfolio', imageId);
     } catch {
       Alert.alert('Karya belum tersimpan', 'Periksa koneksi dan gunakan gambar atau PDF maksimal 5 MB.');

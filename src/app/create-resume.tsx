@@ -1,6 +1,6 @@
+import { goBack } from '@/lib/goBack';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { File, Paths } from 'expo-file-system';
 import { printToFileAsync } from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -22,7 +22,6 @@ function discard(file?: File) {
 }
 
 export default function CreateResume() {
-  const router = useRouter();
   const user = useAppStore(s => s.user);
   const skills = useAppStore(s => s.skills);
   const portfolios = useAppStore(s => s.portfolios);
@@ -88,7 +87,7 @@ export default function CreateResume() {
       } else {
         const error = await saveResume(user, pdf.file.uri, name, true);
         if (error) return Alert.alert('CV belum tersimpan', error);
-        if (mounted.current) router.back();
+        if (mounted.current) goBack();
       }
     } catch {
       Alert.alert('CV tidak dapat diproses', 'Coba lagi atau buat ulang PDF.');

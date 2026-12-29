@@ -1,3 +1,4 @@
+import { ListStatus } from '@/components/ListStatus';
 import { useAccentColor } from '@/hooks/useAccentColor';
 import { useBoosts, useGigs, useJobs } from '@/hooks/useEmployer';
 import { useNotices } from '@/hooks/useNotices';
@@ -142,14 +143,14 @@ export default function JobseekerHome() {
       {/* Recommendations */}
       <View className="mb-2 mt-4 min-h-[44px] flex-row items-center gap-2">
         <Text className="flex-1 text-lg font-bold text-slate-900 dark:text-white">Rekomendasi</Text>
-        <Pressable onPress={() => router.push('/(jobseeker)/lowongan')}>
+        <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => router.push('/(jobseeker)/lowongan')}>
           <Text className="text-sm font-bold text-lime-800 dark:text-primary">Lihat semua</Text>
         </Pressable>
       </View>
-      <Text className="mb-3 text-sm text-slate-600 dark:text-slate-400">
-        {!jobs.length ? 'Belum ada lowongan aktif.' : user?.jobPreferences ? 'Prioritas sesuai preferensi'
-          : skills.length ? `Prioritas keahlian dan lokasi · ${userLocation}` : `Sekitar ${userLocation}`}
-      </Text>
+      <ListStatus source="jobs" emptyTitle={jobs.length ? undefined : 'Belum ada lowongan'} />
+      {!!jobs.length && <Text className="mb-3 text-sm text-slate-600 dark:text-slate-400">
+        {user?.jobPreferences ? 'Prioritas sesuai preferensi' : userLocation ? 'Sekitar ' + userLocation : 'Pilihan untuk Anda'}
+      </Text>}
       {recommendations.map(({ job, percent, distance }) => (
         <JobCard
           key={job.id}
@@ -166,22 +167,21 @@ export default function JobseekerHome() {
         />
       ))}
       {skills.length === 0 ? (
-        <Pressable onPress={() => router.push('/(jobseeker)/edit-profile')}>
-          <Text className="mt-6 block text-center font-bold text-primary-700 dark:text-primary uppercase tracking-wider">
-            Lengkapi Keahlian pada Profil
-          </Text>
+        <Pressable accessibilityRole="button" className="min-h-11 items-center justify-center"
+          onPress={() => router.push({ pathname: '/(jobseeker)/edit-profile', params: { field: 'skills' } })}>
+          <Text className="font-bold text-lime-800 dark:text-primary">Tambah keahlian</Text>
         </Pressable>
       ) : null}
 
       {/* Gigs */}
       <View className="mb-1 mt-4 min-h-[44px] flex-row items-center gap-2">
         <Text className="flex-1 text-lg font-bold text-slate-900 dark:text-white">Sampingan pilihan</Text>
-        <Pressable onPress={() => router.push('/(jobseeker)/gigs')}>
+        <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => router.push('/(jobseeker)/gigs')}>
           <Text className="text-sm font-bold text-lime-800 dark:text-primary">Lihat semua</Text>
         </Pressable>
       </View>
       <View>
-        {!premiumGigs.length && <Text className="text-slate-600 dark:text-slate-300">Belum ada tugas tersedia.</Text>}
+        <ListStatus source="tasks" icon="layers-outline" emptyTitle={premiumGigs.length ? undefined : 'Belum ada tugas pilihan'} />
         {premiumGigs.map((gig) => (
           <View key={gig.id} className="w-full shrink-0">
             <GigCard gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />
@@ -192,7 +192,7 @@ export default function JobseekerHome() {
       {!!jobs.length && <>
       <View className="mb-1 mt-4 min-h-[44px] flex-row items-center gap-2">
         <Text className="flex-1 text-lg font-bold text-slate-900 dark:text-white">Lowongan terbaru</Text>
-        <Pressable onPress={() => router.push('/(jobseeker)/lowongan')}>
+        <Pressable accessibilityRole="button" className="min-h-11 justify-center" onPress={() => router.push('/(jobseeker)/lowongan')}>
           <Text className="text-sm font-bold text-lime-800 dark:text-primary">Lihat semua</Text>
         </Pressable>
       </View>

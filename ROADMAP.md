@@ -131,10 +131,10 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
 ## 09 — Persiapan rilis
 
 - [x] 09.1 [Audit fungsi, navigasi dan fitur simulasi untuk setiap peran](AUDIT-09.md)
-- [ ] 09.2 Penyempurnaan tampilan dan pengalaman pengguna
+- [x] 09.2 Penyempurnaan tampilan dan pengalaman pengguna
   - [x] Ringkas teks antarmuka pekerja, perusahaan dan admin. Hilangkan deskripsi yang mengulang judul atau tindakan.
-  - [ ] Periksa tema, ukuran layar, keyboard, navigasi, serta tampilan saat memuat, kosong dan gagal
-  - [ ] Rapikan pintasan Profil yang belum berfungsi dan periksa tombol kembali saat tidak ada riwayat
+  - [x] Periksa tema terang dan gelap, pratinjau 320 dp, keyboard, navigasi serta tampilan saat memuat, kosong dan gagal
+  - [x] Sembunyikan pintasan Profil yang belum berfungsi dan uji pemilihan beranda tanpa riwayat
 - [ ] 09.3 Autentikasi, pemulihan dan penghapusan akun
 - [ ] 09.4 Backend, media, sinkronisasi dan pemisahan lingkungan
 - [ ] 09.5 Pembayaran, penarikan dan monetisasi

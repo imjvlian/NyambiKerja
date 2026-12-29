@@ -1,15 +1,16 @@
 import { useAccentColor } from '@/hooks/useAccentColor';
 import { Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
+import { goBack } from '@/lib/goBack';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function BackButton({ className }: { className?: string }) {
-  const router = useRouter();
   const iconColor = useAccentColor();
 
   return (
     <Pressable
-      onPress={() => router.back()}
+      onPress={goBack}
+      accessibilityRole="button"
+      hitSlop={6}
       accessibilityLabel="Kembali"
       className={className ?? 'p-2'}
     >

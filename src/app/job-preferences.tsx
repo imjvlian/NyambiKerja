@@ -1,7 +1,7 @@
+import { goBack } from '@/lib/goBack';
 import { useProfileSave } from '@/hooks/useProfileSave';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { FilterChoices } from '@/components/FilterChoices';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -15,7 +15,6 @@ import { emptyPreferences, parsePreferences, salaryInput } from '@/utils/jobPref
 import { jobCategories as categories } from '@/utils/jobEditor';
 
 export default function JobPreferencesScreen() {
-  const router = useRouter();
   const saved = useAppStore(s => s.user?.jobPreferences) ?? emptyPreferences;
   const { commit, saving } = useProfileSave();
   const [fields, setFields] = useState(saved.categories);
@@ -35,7 +34,7 @@ export default function JobPreferencesScreen() {
 
   async function save() {
     if (error) return;
-    if (await commit({ jobPreferences: value })) router.back();
+    if (await commit({ jobPreferences: value })) goBack();
   }
 
   return (

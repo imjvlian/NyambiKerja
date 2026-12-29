@@ -22,7 +22,7 @@ Pemeriksaan kode mencakup 55 file halaman di `src/app`, tanpa layout. Ada 19 di 
 
 ## Pemeriksaan lanjutan
 
-1. **09.2** Periksa tema, keyboard, layar kecil dan tombol kembali saat layar dibuka langsung. `BackButton.tsx` memanggil `router.back()` tanpa tujuan cadangan. Pastikan pengguna bisa kembali ke beranda jika tidak ada riwayat.
+1. **09.2 selesai.** Pintasan KTP, keamanan dan bantuan disembunyikan selama fungsinya belum tersedia. Tombol kembali memakai riwayat, lalu beranda sesuai peran jika riwayat kosong. Uji navigasi dari tautan eksternal dengan sesi setiap peran pada 09.9.
 2. **09.3–4** Uji OTP dan pemulihan bersama pemilik. Dengan data sintetis, periksa unggahan Cloudinary, penggantian gambar, PDF privat dan perpindahan akun. Uji pemisahan dev dan produksi.
 3. **09.6** Pendaftaran token di `_layout.tsx` menyimpan token di store. Jalur pengiriman push dari server ke perangkat belum ditemukan. Verifikasi penerimaan saat aplikasi tertutup pada build Android.
 4. **09.9** Periksa tautan lama. `(employer)/pelamar/[id]` membuka daftar pelamar, `freelancer/[id]` membuka pencarian. Keduanya tidak memilih orang berdasarkan ID. `(jobseeker)/gig/index` menduplikasi sebagian layar `gig/[id]`. Tentukan kompatibilitas tautan sebelum menghapus atau mengalihkan rute.

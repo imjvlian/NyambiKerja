@@ -6,7 +6,7 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 09.1 selesai. Baca [AUDIT-09.md](AUDIT-09.md). Audit statis 55 file halaman, hapus tawaran semu dari portofolio pribadi dan tandai penilaian lokal. 156 tes, typecheck, lint dan smoke Android lulus. Uji HP di sesi pekerja, termasuk pratinjau detail sintetis. Sesi tamu, perusahaan dan admin belum diuji ulang secara visual. Lanjut 09.2 bagian tampilan dan navigasi. Prioritaskan pintasan Profil, tombol kembali, keadaan kosong dan tema. Sisa 08.9b tetap terbuka.
+- 09.2 selesai. Profil hanya menampilkan menu aktif. ListStatus membedakan pemuatan, kegagalan dan daftar kosong pada rekrutmen dan tugas. Tombol kembali dan formulir profil memakai goBack dengan beranda sesuai peran jika riwayat kosong. Di HP pekerja, periksa Profil → Pengaturan → Kembali, Lamaran dan Lowongan. Tema awal terang dipulihkan. Pratinjau sintetis lebar 320 dp dipakai untuk tampilan kecil, pemuatan dan kegagalan. Uji beranda cadangan lewat tes fungsi. Belum ada uji ulang visual akun perusahaan, admin, iOS atau gangguan jaringan nyata. Lanjut 09.3 autentikasi, pemulihan dan penghapusan akun. Pertahankan sesi HP dan jangan kirim OTP tanpa izin. Sisa 08.9b tetap terbuka.
 
 - Bagian teks 09.2 sudah dikerjakan. Gunakan bahasa Indonesia profesional, singkat dan konsisten. Menu cukup dengan nama tindakan. Hindari deskripsi yang mengulang judul atau tombol. Pertahankan informasi biaya, privasi, simulasi, batasan, status dan konfirmasi penting.
 

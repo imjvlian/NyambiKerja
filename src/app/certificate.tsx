@@ -1,7 +1,8 @@
+import { goBack } from '@/lib/goBack';
 import { useProfileSave } from '@/hooks/useProfileSave';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -10,7 +11,6 @@ import { useAppStore } from '@/store/useAppStore';
 import { certificateError, formatMonth, saveCertificate, validCredentialUrl } from '@/utils/certificates';
 
 export default function CertificateScreen() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const certificates = useAppStore(s => s.user?.certificates) ?? [];
   const { commit, saving } = useProfileSave();
@@ -27,14 +27,14 @@ export default function CertificateScreen() {
     };
     const error = certificateError(item);
     if (error) return Alert.alert('Periksa data', error);
-    if (await commit({ certificates: saveCertificate(certificates, item) })) router.back();
+    if (await commit({ certificates: saveCertificate(certificates, item) })) goBack();
   }
 
   function remove() {
     Alert.alert('Hapus dari profil?', draft.name, [
       { text: 'Batal', style: 'cancel' },
       { text: 'Hapus', style: 'destructive', onPress: async () => {
-        if (await commit({ certificates: certificates.filter(x => x.id !== id) })) router.back();
+        if (await commit({ certificates: certificates.filter(x => x.id !== id) })) goBack();
       } },
     ]);
   }

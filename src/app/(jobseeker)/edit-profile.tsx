@@ -1,9 +1,10 @@
+import { goBack } from '@/lib/goBack';
 import { useProfileSave } from '@/hooks/useProfileSave';
 import { useState } from 'react';
 import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
-import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -54,7 +55,6 @@ export default function EditProfileScreen() {
 
 function ProfileForm({ section }: { section: ProfileField | 'all' }) {
   const show = (key: ProfileField) => section === 'all' || section === key;
-  const router = useRouter();
   const user = useAppStore((s) => s.user);
   const { commit, saving } = useProfileSave();
 
@@ -129,7 +129,7 @@ function ProfileForm({ section }: { section: ProfileField | 'all' }) {
     const fieldsToSave = section === 'all' ? { ...draft, location: location.trim() || 'Jakarta' }
       : section === 'experience' ? { experience: draft.experience, noExperience }
         : section === 'skills' ? {} : { [section]: draft[section] };
-    if (await commit({ ...fieldsToSave, ...(show('skills') && { skillRatings: nextSkills }) })) router.back();
+    if (await commit({ ...fieldsToSave, ...(show('skills') && { skillRatings: nextSkills }) })) goBack();
   };
 
   return (

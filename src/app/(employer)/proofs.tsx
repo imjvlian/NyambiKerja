@@ -1,8 +1,7 @@
 import { PrivateProof } from '@/components/PrivateProof';
-import { TaskSync } from '@/components/TaskSync';
+import { ListStatus } from '@/components/ListStatus';
 import { useEmployer } from '@/hooks/useEmployer';
 import { Alert, Image, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -44,15 +43,8 @@ export default function EmployerProofsScreen() {
       <BackButton className="mb-2 self-start" />
       <Text className="mt-2 text-2xl font-black text-slate-900 dark:text-white">Verifikasi bukti</Text>
 
-      <TaskSync />
-      {submitted.length === 0 ? (
-        <View className="mt-10 items-center gap-3 px-6">
-          <Ionicons name="receipt-outline" size={48} color="#D4FF00" />
-          <Text className="text-center text-base font-semibold text-slate-500 dark:text-slate-300">
-            Tidak ada bukti tertunda.
-          </Text>
-        </View>
-      ) : (
+      <ListStatus source="tasks" icon="receipt-outline" emptyTitle={submitted.length ? undefined : 'Tidak ada bukti tertunda'} />
+      {submitted.length > 0 && (
         <View className="mt-5 gap-3">
           {submitted.map(({ worker, gigId, claim }) => (
             <Card key={worker + ':' + gigId}>

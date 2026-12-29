@@ -1,4 +1,4 @@
-import { TaskSync } from '@/components/TaskSync';
+import { ListStatus } from '@/components/ListStatus';
 import { useGigs } from '@/hooks/useEmployer';
 import { Button } from '@/components/ui/Button';
 import { ScrollView, Text, View } from 'react-native';
@@ -13,7 +13,7 @@ export default function GigsScreen() {
       <Text className="text-2xl font-black text-slate-900 dark:text-white">Sampingan</Text>
 
       <Button title="Proyek freelance" variant="outline" className="mt-4" onPress={() => router.push('/projects')} />
-      <TaskSync empty={!gigs.length} />
+      <ListStatus source="tasks" reloadOnEmpty icon="layers-outline" emptyTitle={gigs.length ? undefined : 'Belum ada tugas'} />
       <View className="mt-5">
         {gigs.map((gig) => (
           <GigCard key={gig.id} gig={gig} onPress={() => router.push({ pathname: '/(jobseeker)/gig/[id]', params: { id: gig.id } })} />

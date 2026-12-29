@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { RecruitmentSync } from '@/components/RecruitmentSync';
+import { ListStatus } from '@/components/ListStatus';
 import { SubmissionCard } from '@/components/SubmissionCard';
 import { Button } from '@/components/ui/Button';
 import { useEmployer } from '@/hooks/useEmployer';
@@ -22,7 +22,6 @@ export default function ApplicantsScreen() {
           <Text className="font-bold text-slate-950">Cari freelancer</Text>
         </Pressable>
       </View>
-      <RecruitmentSync />
 
       <Button title="Proyek freelance" variant="outline" className="mt-4" onPress={() => router.push('/projects')} />
       {!!jobId && (
@@ -35,7 +34,7 @@ export default function ApplicantsScreen() {
       <View className="mt-6 gap-3">
         <Text className="font-bold text-slate-900 dark:text-slate-100">Lamaran masuk ({submissions.length})</Text>
         {submissions.map(item => <SubmissionCard key={item.id} item={item} />)}
-        {!submissions.length && <Text className="text-slate-600 dark:text-slate-300">Belum ada lamaran masuk.</Text>}
+        <ListStatus source="jobs" icon="documents-outline" emptyTitle={submissions.length ? undefined : 'Belum ada lamaran masuk'} />
       </View>
     </ScrollView>
   );

@@ -1,4 +1,4 @@
-import { RecruitmentSync } from '@/components/RecruitmentSync';
+import { ListStatus } from '@/components/ListStatus';
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
@@ -21,7 +21,6 @@ export default function EmployerJobsScreen() {
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" contentContainerClassName="gap-3 px-5 pb-10 pt-6">
       <Text className="text-2xl font-black text-slate-900 dark:text-white">Lowongan saya</Text>
-      <RecruitmentSync />
       <Button title={draft ? 'Lanjutkan draf' : 'Buat lowongan baru'}
         onPress={() => router.push({ pathname: '/(employer)/post-job', params: { editId: '' } })} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
@@ -36,7 +35,9 @@ export default function EmployerJobsScreen() {
       </ScrollView>
       <View className="gap-3">
         <Text className="text-base font-black text-slate-900 dark:text-white">Milik saya · {visible.length}</Text>
-        {!visible.length && <Card><Text className={body}>{filter === 'Semua' ? 'Belum ada lowongan.' : 'Tidak ada lowongan dengan status ini.'}</Text></Card>}
+        <ListStatus source="jobs"
+          emptyTitle={visible.length ? undefined : filter === 'Semua' ? 'Belum ada lowongan' : 'Tidak ada lowongan dengan status ini'}
+          action={filter === 'Semua' ? undefined : { label: 'Semua lowongan', run: () => setFilter('Semua') }} />
         {visible.map(job => {
           const status = jobStatus(job);
           return (

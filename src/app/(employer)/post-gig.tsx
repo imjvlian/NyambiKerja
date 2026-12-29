@@ -1,4 +1,4 @@
-import { TaskSync } from '@/components/TaskSync';
+import { ListStatus } from '@/components/ListStatus';
 import { useCallback, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -64,7 +64,6 @@ export default function PostGigScreen() {
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1 bg-slate-50 dark:bg-slate-950">
       <ScrollView key={mode} keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-12 pt-6">
-        <TaskSync />
         <ScreenHeading title={mode === 'preview' ? 'Pratinjau tugas' : 'Tugas sampingan'} />
         {mode !== 'preview' && (
           <View className="flex-row flex-wrap gap-2">
@@ -72,14 +71,10 @@ export default function PostGigScreen() {
             <Choice label={`Tugas saya (${gigs.length})`} selected={mode === 'list'} onPress={() => setMode('list')} />
           </View>
         )}
+        <ListStatus source="tasks" emptyTitle={mode === 'list' && !gigs.length ? 'Belum ada tugas' : undefined} />
         {mode === 'list' && (
           <>
             <Button title="Periksa bukti pekerja" onPress={() => router.push('/(employer)/proofs')} />
-            {!gigs.length && (
-              <Card className="gap-2">
-                <Text className={heading}>Belum ada tugas</Text>
-              </Card>
-            )}
             {gigs.map(item => (
               <Card key={item.id} className="gap-2">
                 <View className="min-h-11 flex-row items-center justify-between gap-3">
