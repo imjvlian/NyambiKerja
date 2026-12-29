@@ -19,6 +19,26 @@ const titleStyle = 'text-lg font-black text-slate-900 dark:text-white';
 const body = 'text-sm leading-5 text-slate-600 dark:text-slate-300';
 const accent = 'font-bold text-lime-800 dark:text-primary';
 
+async function record(account: string | undefined, promoted: string | undefined, kind: 'impression' | 'profile' | 'chat') {
+  if (!account || !promoted) return;
+  try {
+    const client = await clientFor(account);
+    await client.rpc('record_boost_event', { post_id: promoted, event_kind: kind });
+  } catch {
+    // Analytics must never interrupt a search or chat.
+  }
+}
+
+function useImpression(account?: string, promoted?: string) {
+  const [nearTop, setNearTop] = useState(true);
+  useFocusEffect(useCallback(() => {
+    if (!nearTop || !promoted) return;
+    const timer = setTimeout(() => void record(account, promoted, 'impression'), 800);
+    return () => clearTimeout(timer);
+  }, [nearTop, promoted, account]));
+  return setNearTop;
+}
+
 export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
   const { projectId, tab: initialTab } = useLocalSearchParams<{ projectId?: string; tab?: string }>();
   const user = useAppStore(s => s.user);
@@ -67,6 +87,9 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
   }, [account, posts, seeking]));
   const authors = promotion && promotion.account === account ? promotion.authors : [];
   const results = rankProjectPosts(posts, side, query, authors, promotion?.slot ?? 0);
+  const promoted = seeking && results.length && authors.includes(results[0].author) ? results[0].id : undefined;
+  const [profile, showProfile] = useState<string>();
+  const setNearTop = useImpression(account, promoted);
 
   async function send(operation: string, args: Record<string, unknown>) {
     if (!account || locked.current) return;
@@ -106,6 +129,7 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
 
   return (
     <ScrollView className="flex-1 bg-slate-50 dark:bg-slate-950" keyboardShouldPersistTaps="handled"
+      onScroll={seeking ? e => setNearTop(e.nativeEvent.contentOffset.y < 240) : undefined} scrollEventThrottle={150}
       contentContainerClassName="gap-3 px-5 pb-16 pt-6">
       <ScreenHeading title={projectId ? 'Detail proyek' : 'Proyek freelance'} />
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => void refreshProjects()}
@@ -150,10 +174,10 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
         {tab === 1 && !selected && <>
           <Input value={query} onChangeText={search} placeholder="Cari nama, judul atau layanan" />
           {!results.length && sync === 'ready' && <Text className={body}>{query ? 'Tidak ada hasil yang cocok.' : 'Belum ada publikasi tersedia.'}</Text>}
-          {results.map((item, index) => <Card key={item.id} className="gap-2">
+          {results.map(item => <Card key={item.id} className="gap-2">
             <View className="flex-row flex-wrap items-center justify-between gap-2">
               <Text className={accent}>{item.author_name}</Text>
-              {index === 0 && authors.includes(item.author) && (
+              {item.id === promoted && (
                 <Text className="rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-900 dark:bg-lime-950 dark:text-primary">
                   Dipromosikan
                 </Text>
@@ -162,6 +186,22 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
             <Text className={titleStyle}>{item.title}</Text>
             <Text className={body}>{item.scope}</Text>
             <Text className={body}>{formatRupiah(item.price)} · {item.days} hari · {item.revisions} revisi</Text>
+            {employer && <>
+              <Button variant="outline" title={profile === item.id ? 'Tutup profil' : 'Lihat profil freelancer'}
+                onPress={() => {
+                  if (profile !== item.id && promoted === item.id) void record(account, promoted, 'profile');
+                  showProfile(profile === item.id ? undefined : item.id);
+                }} />
+              {profile === item.id && <View className="gap-2 rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
+                <Text className={titleStyle}>{item.author_name}</Text>
+                <Text className={accent}>Layanan aktif</Text>
+                {posts.filter(p => p.active && p.author === item.author && p.side === 'worker').map(p =>
+                  <Text key={p.id} className={body}>{p.title} · {formatRupiah(p.price)} · {p.days} hari</Text>)}
+                <ChatLink label="Chat freelancer" topic={{ kind: 'freelancer', reference: item.id,
+                  name: item.author_name, title: item.title }}
+                  onConfirm={promoted === item.id ? () => void record(account, promoted, 'chat') : undefined} />
+              </View>}
+            </>}
             <Button title="Ajukan penawaran" onPress={() => { select(item); setPrice(String(item.price)); setBrief(''); }} />
           </Card>)}
         </>}

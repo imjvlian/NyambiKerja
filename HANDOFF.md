@@ -6,7 +6,7 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
-- 08.10.5 selesai. Label Dipromosikan hanya pada layanan di slot promosi. Pratinjau sintetis di HP menunjukkan satu label di antara dua kartu. 149 tes lulus. Lanjut statistik 08.10.6, migrasi statistik dan chat layanan sudah diuji serta diterapkan di dev.
+- 08.10.6 selesai. Statistik semua Boost, profil layanan dan chat dengan konfirmasi. HP pekerja menampilkan statistik kosong. Tes RPC dan 149 tes aplikasi lulus. Lanjut 08.10.7 pembaruan otomatis. Migrasi admin 20261229032000 sudah diuji dan dipasang di dev untuk 08.10.8.
 
 - Pemilik hanya memiliki satu HP. Sesi pekerja dipulihkan setelah Expo Go dibuka ulang. Saldo, riwayat dan daftar pesanan tertunda konsisten. Uji dua perangkat ditunda sampai tersedia, bukan syarat memulai 08.10. Jangan mengganti sesi akun tanpa izin. Uji media, OTP dan pemulihan sandi masih terbuka.
 

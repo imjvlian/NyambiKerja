@@ -14,6 +14,40 @@ import { refreshWallet, useAppStore } from '@/store/useAppStore';
 import { profileCompletion } from '@/utils/profileCompletion';
 import { boostQuote, boostRequirements, minimumProfile, type FreelancerPlan } from '@/utils/freelancerBoost';
 
+type Stats = { impressions: number; visits: number; chats: number };
+
+function BoostStats() {
+  const [stats, setStats] = useState<Stats | null>();
+  useFocusEffect(useCallback(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const { data, error } = await getSupabase().rpc('my_boost_stats').abortSignal(controller.signal).single<Stats>();
+        if (!controller.signal.aborted) setStats(error ? null : data);
+      } catch {
+        if (!controller.signal.aborted) setStats(null);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, []));
+  return (
+    <Card className="gap-3">
+      <Text className="text-base font-black text-slate-900 dark:text-white">Statistik semua Boost</Text>
+      {stats ? <View className="flex-row gap-1">
+        {Object.entries({ Tayangan: stats.impressions, Kunjungan: stats.visits, 'Klik chat': stats.chats }).map(([key, count]) =>
+          <View key={key} className="flex-1 items-center rounded-xl bg-slate-100 py-3 dark:bg-slate-800">
+            <Text className="text-xl font-black text-slate-900 dark:text-white">{count}</Text>
+            <Text className="text-xs text-slate-600 dark:text-slate-300">{key}</Text>
+          </View>)}
+      </View> : <Text className="text-slate-600 dark:text-slate-300">{stats === null ? 'Statistik belum tersedia.' : 'Memuat statistik…'}</Text>}
+      <Text className="text-xs leading-5 text-slate-600 dark:text-slate-300">
+        Setiap aktivitas dihitung sekali per perusahaan untuk tiap Boost per hari (UTC).
+      </Text>
+    </Card>
+  );
+}
+
 function ServicePromotion({ busy }: { busy: boolean }) {
   const needsService = useAppStore(s => s.projectSync === 'ready' &&
     !s.projectPosts?.some(p => p.active && p.side === 'worker' && p.author === s.user?.authId));
@@ -104,6 +138,7 @@ export default function FreelancerBoost() {
         <Button title="Lihat riwayat dompet" onPress={() => router.push('/(jobseeker)/wallet')} />
         <Button variant="outline" title="Perbarui status" onPress={reload} />
       </Card>
+      <BoostStats />
     </ScrollView>
   );
 
@@ -173,6 +208,7 @@ export default function FreelancerBoost() {
             balance={balance} busy={busy} setBusy={setBusy} onPaid={setActive} onRefresh={reload} />
         </Card>
       )}
+      <BoostStats />
     </ScrollView>
   );
 }
