@@ -8,7 +8,7 @@ export async function submitPushTest(token: string, recipient: string, request =
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       signal: controller.signal,
       body: JSON.stringify({
-        to: token, title: 'Nyambi Kerja Beta', body: 'Notifikasi push uji diterima.',
+        to: token, title: 'Nyambi Kerja Alpha', body: 'Notifikasi push uji diterima.',
         channelId: 'default', sound: 'default', ttl: 60,
         data: { type: 'dev-announcement', recipient },
       }),

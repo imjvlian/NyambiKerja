@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { compileFunction } from 'node:vm';
 import ts from 'typescript';
+import { supportEmail } from '../src/utils/privacy.ts';
 
 function load(component, modules) {
   const { outputText } = ts.transpileModule(readFileSync('src/components/' + component + '.tsx', 'utf8'), {
@@ -17,7 +18,7 @@ const jsx = (type, props) => ({ type, ...props });
 const modules = { 'react/jsx-runtime': { jsx, jsxs: jsx }, '@/hooks/useAccentColor': { useAccentColor: () => 'lime' } };
 
 test('Pengaturan semua peran hanya menawarkan masukan pada preview yang ditandai', () => {
-  const expoConfig = { version: '0.9.9', extra: {} };
+  const expoConfig = { version: '1.0.0', extra: {} };
   const user = {};
   const { AboutCard } = load('LegalLinks', {
     ...modules,
@@ -28,17 +29,19 @@ test('Pengaturan semua peran hanya menawarkan masukan pada preview yang ditandai
   for (user.role of ['job_seeker', 'employer', 'admin']) {
     for (expoConfig.extra.internalBeta of [true, false, undefined, 'false']) {
       const entry = AboutCard().children.find(child => child?.type === 'feedback');
-      assert.equal(entry?.version, expoConfig.extra.internalBeta === true ? '0.9.9' : undefined);
+      assert.equal(entry?.version, expoConfig.extra.internalBeta === true ? '1.0.0' : undefined);
     }
   }
 });
 
-test('Laporan hanya berbagi versi, kategori, halaman dan tulisan penguji setelah konfirmasi', async () => {
+test('Alpha membuat satu draf email untuk CS tanpa mengirim otomatis', async () => {
   const requests = [];
   const state = [];
   let cursor = 0;
   const { BetaFeedback } = load('BetaFeedback', {
     ...modules,
+    '@/utils/privacy': { supportEmail },
+    'expo-linking': { openURL: async url => requests.push(url) },
     react: {
       useState(initial) {
         const index = cursor++;
@@ -51,7 +54,7 @@ test('Laporan hanya berbagi versi, kategori, halaman dan tulisan penguji setelah
   });
   function render() {
     cursor = 0;
-    const [open, form] = BetaFeedback({ version: '0.9.9' }).children;
+    const [open, form] = BetaFeedback({ version: '1.0.0' }).children;
     return form ? form.type(form).children.children.children : open;
   }
   render().onPress();
@@ -62,14 +65,16 @@ test('Laporan hanya berbagi versi, kategori, halaman dan tulisan penguji setelah
   screen.onChangeText('  Dompet ');
   details.onChangeText('  ');
   assert.equal(render()[5].disabled, true);
-  details.onChangeText('Tambahkan filter tanggal.');
+  details.onChangeText('Dompet & saldo? #1\nTanda + tidak muncul.');
   assert.deepEqual(requests, []);
   const send = render()[5];
   assert.equal(send.disabled, false);
   await Promise.all([send.onPress(), send.onPress()]);
-  assert.deepEqual(requests, [{
-    title: 'Nyambi Kerja Beta 0.9.9',
-    message: 'Nyambi Kerja Beta 0.9.9\nMasukan · Dompet\n\nTambahkan filter tanggal.',
-  }]);
-  assert.equal(render()[3].value, 'Tambahkan filter tanggal.');
+  assert.equal(requests.length, 1);
+  const draft = new URL(requests[0]);
+  assert.equal(draft.protocol, 'mailto:');
+  assert.equal(draft.pathname, 'help@nyambikerja.my.id');
+  assert.equal(draft.searchParams.get('subject'), '[Nyambi Kerja 1.0.0 Alpha] Masukan');
+  assert.equal(draft.searchParams.get('body'), 'Nyambi Kerja 1.0.0 Alpha\nMasukan · Dompet\n\nDompet & saldo? #1\nTanda + tidak muncul.');
+  assert.equal(render()[3].value, 'Dompet & saldo? #1\nTanda + tidak muncul.');
 });

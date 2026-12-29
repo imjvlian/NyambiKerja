@@ -1,3 +1,4 @@
+export const supportEmail = 'help@nyambikerja.my.id';
 export const sections = [
   {
     heading: 'Akun dan profil',
@@ -21,7 +22,7 @@ export const sections = [
   },
   {
     heading: 'Masukan selama uji internal',
-    text: 'Jika Anda membagikan laporan, aplikasi menyertakan versi, kategori, halaman, dan keterangan yang Anda isi. Anda memilih aplikasi dan penerima. Hindari menyertakan sandi, kode verifikasi, atau data pribadi.',
+    text: 'Aplikasi menyiapkan draf laporan berisi versi, kategori, halaman, dan keterangan Anda. Anda menentukan apakah laporan dikirim. Jika dikirim melalui email, tim bantuan menerima alamat pengirim dan isi laporan untuk menindaklanjuti masalah. Jangan sertakan sandi, OTP, atau dokumen pribadi.',
   },
   {
     heading: 'Data di perangkat',
@@ -38,5 +39,9 @@ export const sections = [
   {
     heading: 'Perubahan dan penghapusan',
     text: 'Perbarui profil di aplikasi. Untuk mengajukan penghapusan, buka Pengaturan lalu pilih Hapus akun atau Penghapusan akun. Anda dapat membatalkan selama menunggu tinjauan. Setelah disetujui, penghapusan diproses terpisah. Salinan yang diunduh dapat tetap ada di perangkat penerima.',
+  },
+  {
+    heading: 'Kontak bantuan',
+    text: 'Untuk bantuan akun, laporan bug, atau pertanyaan privasi, hubungi ' + supportEmail + '.',
   },
 ];

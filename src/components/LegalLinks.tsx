@@ -5,7 +5,9 @@ import { useAppStore } from '@/store/useAppStore';
 import { syncLabels } from '@/utils/refreshQueue';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
+import { openURL } from 'expo-linking';
+import { supportEmail } from '@/utils/privacy';
 import { useAccentColor } from '@/hooks/useAccentColor';
 import { AppIcon } from './AppBrand';
 import { BetaFeedback } from './BetaFeedback';
@@ -80,9 +82,14 @@ export function AboutCard() {
           <Text className="font-bold text-slate-900 dark:text-white">Tentang Nyambi Kerja</Text>
           {!!version && <Text className="text-sm text-slate-600 dark:text-slate-300">Versi {version}</Text>}
         </View>
-        {preview && <Text className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-slate-950">Beta</Text>}
+        {preview && <Text className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-slate-950">Alpha</Text>}
       </View>
       <LegalLinks />
+      <Pressable accessibilityRole="link" className="min-h-12 justify-center"
+        onPress={() => void openURL('mailto:' + supportEmail).catch(() => Alert.alert('Hubungi bantuan', supportEmail))}>
+        <Text className="text-xs text-slate-600 dark:text-slate-300">Layanan pelanggan</Text>
+        <Text className="font-semibold text-lime-800 dark:text-primary">{supportEmail}</Text>
+      </Pressable>
       {preview && <BetaFeedback version={version} />}
       {admin && <SyncStatus />}
     </Card>

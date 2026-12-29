@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { sections } from '../src/utils/privacy.ts';
+import { sections, supportEmail } from '../src/utils/privacy.ts';
 
 // Export only the app's public privacy notice. No client bundle or environment variables.
-const folder = '.expo/tmp/privacy-beta';
+const folder = '.expo/tmp/privacy-alpha';
 mkdirSync(folder, { recursive: true });
 if (readdirSync(folder).some(name => name !== 'index.html')) throw Error('Unexpected deployment files');
 const icon = readFileSync('assets/favicon.png').toString('base64');
@@ -32,10 +32,10 @@ a{display:inline-block;padding:1rem .5rem;font-weight:bold;color:#395e0b}
 </style>
 </head>
 <body><main id="awal">
-<header><strong><img width="40" height="40" alt="" src="data:image/png;base64,${icon}">Nyambi Kerja · Beta</strong>
-<h1>Kebijakan Privasi</h1><time datetime="2026-12-29">Diperbarui 29 Desember 2026</time></header>
+<header><strong><img width="40" height="40" alt="" src="data:image/png;base64,${icon}">Nyambi Kerja · Alpha</strong>
+<h1>Kebijakan Privasi</h1><time datetime="2026-12-30">Diperbarui 30 Desember 2026</time></header>
 ${sections.map(({ heading, text }, index) =>
-    `<section><h2><span>${String(index + 1).padStart(2, '0')}</span>${escape(heading)}</h2><p>${escape(text)}</p></section>`
+    `<section><h2><span>${String(index + 1).padStart(2, '0')}</span>${escape(heading)}</h2><p>${escape(text).replace(supportEmail, `<a href="mailto:${supportEmail}">${supportEmail}</a>`)}</p></section>`
   ).join('\n')}
 <a href="#awal">Kembali ke atas ↑</a>
 </main></body></html>`;

@@ -82,7 +82,7 @@ export default function LegalScreen({ document, sections, consent }: {
               <Text accessibilityRole="header" className="mt-2 text-2xl font-black leading-8 text-slate-900 dark:text-white">
                 {current.title}
               </Text>
-              <Text className="mt-2 text-sm text-slate-600 dark:text-slate-300">Diperbarui 29 Desember 2026</Text>
+              <Text className="mt-2 text-sm text-slate-600 dark:text-slate-300">Diperbarui 30 Desember 2026</Text>
             </View>
           </View>
 

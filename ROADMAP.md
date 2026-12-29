@@ -1,5 +1,14 @@
 # Nyambi Kerja
 
+## 11 — Android 1.0.0 Alpha
+
+- [x] Uji di HP sebelum build. Satu push melalui antrean Supabase diterima setelah proses berhenti. Ketukan membuka Moderasi admin.
+- [x] VA BCA melalui simulator Midtrans Sandbox berhasil, satu kredit simulasi Rp10.000. Iklan demo selesai menambah 10 poin.
+- [x] Unggah, buka dan hapus portofolio PDF sintetis. Bucket privat, tidak ada entri atau objek uji tersisa.
+- [x] Kontak bantuan dan draf laporan ke help@nyambikerja.my.id. [Privasi Alpha](https://nyambi-kerja--uonc3mezyh.expo.app/) tersedia.
+- [ ] Periksa APK Alpha dan draf email di perangkat. Konfirmasi penerimaan kotak masuk bersama CS sebelum distribusi.
+- [ ] Perbarui URL privasi AdMob dan nama merchant sandbox. Uji tambahan QRIS, pembatalan, unggahan gambar serta alur dua HP sesuai BETA-TEST.md.
+
 ## 10 — Uji internal Android
 
 - [x] 10.1 Promo aktif di Supabase uji. Uji isolasi SQL dan metadata berkas lulus. APK privat dengan registrasi terbuka atas pilihan pemilik.

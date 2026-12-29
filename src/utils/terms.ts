@@ -31,4 +31,8 @@ export const sections = [
     heading: 'Penghapusan akun',
     text: 'Selesaikan pekerjaan dan periksa saldo sebelum mengajukan penghapusan melalui Pengaturan. Anda dapat membatalkan permintaan selama menunggu persetujuan admin. Setelah akun dihapus, Anda kehilangan akses ke akun dan dokumen di dalamnya.',
   },
+  {
+    heading: 'Bantuan',
+    text: 'Hubungi help@nyambikerja.my.id untuk bantuan layanan atau pengaduan. Jangan berikan sandi atau kode verifikasi.',
+  },
 ];

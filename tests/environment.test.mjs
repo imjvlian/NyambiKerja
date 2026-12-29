@@ -90,7 +90,7 @@ test('APK beta memakai nama dan package resmi, development client tetap terpisah
   const dev = build('development', developmentRef, 'preview');
   const release = build('production', prod, 'production');
   assert.deepEqual(release, app.expo);
-  assert.equal(dev.version, '0.9.9');
+  assert.equal(dev.version, '1.0.0');
   assert.equal(dev.extra.internalBeta, true);
   assert.equal(build('development', developmentRef, 'development').extra.internalBeta, false);
   assert.equal(release.extra.internalBeta, undefined);

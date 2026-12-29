@@ -6,7 +6,7 @@ function previewFirebase(packageName) {
   const path = process.env.GOOGLE_SERVICES_JSON || './google-services.json';
   if (!fs.existsSync(path)) {
     if (process.env.EAS_BUILD === 'true' && process.env.EAS_BUILD_PLATFORM === 'android') {
-      throw new Error('Siapkan GOOGLE_SERVICES_JSON untuk APK beta di EAS preview.');
+      throw new Error('Siapkan GOOGLE_SERVICES_JSON untuk APK Alpha di EAS preview.');
     }
     return {};
   }
@@ -59,7 +59,6 @@ module.exports = ({ config }) => {
   const developmentClient = profile === 'development';
   return {
     ...preview,
-    version: profile === 'preview' ? '0.9.9' : config.version,
     extra: { ...preview.extra, internalBeta: profile === 'preview' },
     // Keep the preview APK debuggable at startup after the R8 WorkDatabase crash.
     plugins: preview.plugins.map(plugin => Array.isArray(plugin) && plugin[0] === 'expo-build-properties'

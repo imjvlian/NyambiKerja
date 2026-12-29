@@ -4,7 +4,7 @@ Gunakan APK preview yang disetujui koordinator. Catat versi, kode build, versi A
 
 ## Persiapan
 
-Gunakan **Nyambi Kerja 0.9.9** dengan package Android `com.devbyjvlian.nyambikerja`. APK lama berlabel Dev menyimpan sesi dan data lokal terpisah. Masuk kembali dan periksa penanda Beta di Pengaturan. Tautan APK hanya untuk tim. Pendaftaran tetap terbuka.
+Gunakan **Nyambi Kerja 1.0.0** dengan package Android `com.devbyjvlian.nyambikerja`. APK lama berlabel Dev menyimpan sesi dan data lokal terpisah. Masuk kembali dan periksa penanda Alpha di Pengaturan. Tautan APK hanya untuk tim. Pendaftaran tetap terbuka.
 
 - Gunakan akun uji terpisah. P1 dan P2 adalah pekerja, E1 dan E2 pemberi kerja, A admin. Buka P1 dan E1 bersamaan di dua HP tim. Jika hanya ada satu HP, tandai uji simultan sebagai tertunda.
 - Awali judul data dengan kode sesi, misalnya B01. Gunakan contoh gambar dan PDF buatan tim tanpa data pribadi. Jangan unggah identitas atau dokumen asli.
@@ -42,7 +42,7 @@ Gunakan **Nyambi Kerja 0.9.9** dengan package Android `com.devbyjvlian.nyambiker
 - Dengan akun admin, bedakan Tes notifikasi lokal dari Tes push di HP ini. Penerimaan permintaan oleh Expo belum memastikan pesan tiba. Periksa panel notifikasi, ketuk pesan dan pastikan Pengaturan admin terbuka.
 - Setelah izin aktif dan perangkat tersambung, tutup aplikasi penerima tanpa Paksa berhenti. Kirim chat uji atau ubah tahap lamaran dari HP lain dengan izin penerima. Untuk admin gunakan laporan sintetis. Tunggu dua menit dan pastikan hanya pemberitahuan umum yang tampil. Ketuk dan periksa tujuan. Ulangi setelah mematikan kategori terkait saat daring. Pastikan pemberitahuan berikutnya tidak muncul.
 - Pastikan menu diagnostik dan tes notifikasi tidak muncul untuk pekerja dan pemberi kerja. Putuskan jaringan saat menyimpan data contoh, sambungkan lagi dan periksa pemulihan tanpa entri ganda.
-- Di Pengaturan, coba Laporkan bug atau beri masukan. Pastikan versi dan halaman sesuai, lalu batalkan pemilih berbagi. Kirim hanya ke koordinator yang ditunjuk.
+- Di Pengaturan, pilih Laporkan bug atau beri masukan. Periksa draf email ke help@nyambikerja.my.id, versi dan halaman. Batalkan draf uji. Untuk bug nyata, sertakan langkah reproduksi, hasil aktual, hasil yang diharapkan, versi Android dan tema. Periksa kembali sebelum mengirim.
 
 ## Catatan hasil
 
