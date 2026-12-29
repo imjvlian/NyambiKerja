@@ -171,7 +171,7 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
           </Pressable>)}
         </>}
         {tab === 1 && !selected && <>
-          <Input value={query} onChangeText={search} placeholder="Cari nama, judul atau layanan" />
+          <Input value={query} onChangeText={search} placeholder={employer ? 'Cari nama, keahlian atau kota' : 'Cari nama atau proyek'} />
           {!results.length && sync === 'ready' && <Text className={body}>{query ? 'Tidak ada hasil yang cocok.' : 'Belum ada publikasi tersedia.'}</Text>}
           {results.map(item => <Card key={item.id} className="gap-2">
             <View className="flex-row flex-wrap items-center justify-between gap-2">
@@ -225,7 +225,8 @@ export function ConnectedProjects({ browse = false }: { browse?: boolean }) {
           </Card>)}
           <Text className={titleStyle}>{employer ? 'Terbitkan kebutuhan proyek' : 'Tawarkan layanan'}</Text>
           <Input label="Judul" value={title} onChangeText={setTitle} maxLength={100} />
-          <Input label="Ruang lingkup" multiline value={scope} onChangeText={setScope} maxLength={600} placeholder="Jelaskan hasil yang diharapkan" />
+          <Input label="Ruang lingkup" multiline value={scope} onChangeText={setScope} maxLength={600}
+            placeholder={employer ? 'Jelaskan hasil yang diharapkan' : 'Sebutkan keahlian, hasil dan kota layanan atau daring'} />
           <Input label="Harga total (Rp)" value={price} onChangeText={setPrice} keyboardType="number-pad" maxLength={12} />
           <View className="flex-row gap-3">
             <View className="flex-1"><Input label="Durasi (hari)" keyboardType="number-pad" value={days} onChangeText={setDays} maxLength={3} /></View>

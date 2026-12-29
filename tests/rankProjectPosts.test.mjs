@@ -15,6 +15,16 @@ const posts = [
 ];
 const ids = rows => rows.map(row => row.id);
 
+test('Keahlian dan kota di publikasi harus sama-sama cocok sebelum promosi', () => {
+  const services = [
+    post('remote', 'a', { scope: 'Surabaya' }),
+    post('local', 'b', { scope: 'Bandung' }),
+    post('local-boost', 'c', { scope: 'Bandung dan Cimahi' }),
+  ];
+  assert.deepEqual(ids(rankProjectPosts(services, 'employer', 'logo  BANDUNG', ['a','c'], 0)),
+    ['local-boost', 'local']);
+});
+
 test('Rotasi per pekerja konsisten meski jumlah layanan dan urutan data Boost berbeda', () => {
   const turns = [0, 1, 2, 3].map(slot =>
     rankProjectPosts(posts, 'employer', '', ['b', 'b', 'a', 'c', 'company'], slot)[0].id);

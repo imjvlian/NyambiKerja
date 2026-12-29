@@ -124,7 +124,7 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
 - [x] 08.10.6 Statistik tayangan, kunjungan profil dan klik chat
 - [x] 08.10.7 Masa aktif dan kedaluwarsa otomatis
 - [x] 08.10.8 Pengaturan harga dan pemantauan admin
-- [ ] 08.10.9 Uji lintas akun
+- [x] 08.10.9 Uji lintas akun
 
 Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 dan Rp79.000. Syarat kelayakan mencakup profil minimal 80% lengkap dan satu portofolio. Batasi promosi hingga dua dari sepuluh hasil dengan mempertimbangkan keahlian dan lokasi.
 

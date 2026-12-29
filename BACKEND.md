@@ -111,6 +111,13 @@ Migrasi `20261229023000` menambahkan `buy_freelancer_boost` dan `current_freelan
 
 Permintaan ulang dengan kunci dan paket yang sama mengembalikan bukti sebelumnya. Satu pekerja hanya dapat memiliki satu Boost aktif. Setelah koneksi terputus, periksa status sebelum membeli lagi. Skrip `supabase/tests/freelancer_boost_purchase.sql` memakai akun sintetis dan membatalkan perubahan dengan rollback.
 
+## Pencarian dan pengujian Boost 08.10.4–9
+
+- `boost_search_window` memberi aplikasi perusahaan daftar pekerja yang memiliki layanan terbit dan Boost aktif, giliran 15 menit dan waktu pemeriksaan ulang. Server memakai batas awal inklusif dan akhir eksklusif. Aplikasi memfilter semua kata pencarian pada judul, nama dan deskripsi publik sebelum memilih satu layanan per giliran. Keahlian dan kota berasal dari teks publikasi. Lokasi pribadi tidak dibagikan.
+- `record_boost_event` menghitung tayangan, kunjungan profil layanan dan konfirmasi chat per perusahaan, kampanye, jenis dan hari UTC. Tayangan adalah estimasi ketika slot pertama berada dekat bagian atas layar selama 800 ms. `my_boost_stats` menjumlahkan kampanye milik pekerja. Server memeriksa kelayakan layanan dan peran, tetapi tidak membuktikan visibilitas layar. Jangan memakai statistik ini untuk penagihan.
+- Admin dapat mengatur harga dan ketersediaan untuk pembelian mendatang. Penjualan simulasi memakai nilai saat pembelian. `admin_boost_plans` dan `admin_update_boost_plan` hanya untuk admin.
+- Jalankan `supabase/tests/freelancer_boost_flow.sql` di dev setelah semua migrasi. Transaksi rollback menguji pekerja, dua perusahaan dan admin hingga pembelian ulang. `freelancer_service_chat.sql` menguji pembukaan ruang chat dari layanan terbit dan isolasi peserta. Uji ini tidak menggantikan pengujian UI dengan beberapa sesi perangkat.
+
 ## Pengujian 08.9
 
 - Brevo mengirim email pendaftaran dengan enam digit menurut pemilik. Permintaan dilakukan tanpa kata sandi. Penerimaan kode belum menyelesaikan verifikasi Supabase. Jangan minta OTP atau kata sandi di chat.

@@ -5,6 +5,7 @@ export function rankProjectPosts(
   posts: ProjectPost[], side: Side, query: string, boostedAuthors: string[], slot: number,
 ): ProjectPost[] {
   const term = query.trim().toLowerCase();
+  const terms = side === 'employer' ? term.split(/\s+/) : [term];
   const boosted = new Set(side === 'employer' ? boostedAuthors : []);
   const results: ProjectPost[] = [];
   const seen = new Set<string>();
@@ -13,7 +14,10 @@ export function rankProjectPosts(
   for (const post of posts) {
     if (!post.active || post.side === side || seen.has(post.id)) continue;
     const direct = post.title.toLowerCase().includes(term) || post.author_name.toLowerCase().includes(term);
-    if (!direct && !post.scope.toLowerCase().includes(term)) continue;
+    if (!direct) {
+      const fields = [post.title, post.author_name, post.scope].map(value => value.toLowerCase());
+      if (!terms.every(word => fields.some(field => field.includes(word)))) continue;
+    }
     seen.add(post.id);
     const index = results.push(post) - 1;
     if (!boosted.has(post.author)) continue;
