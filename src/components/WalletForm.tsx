@@ -1,3 +1,4 @@
+import { startCheckout } from '@/lib/midtrans';
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
@@ -6,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { useAppStore } from '@/store/useAppStore';
 import { formatRupiah } from '@/utils/format';
 import {
-  maskedDestination, MIN_WITHDRAWAL, parseWalletAmount, TOP_UP_METHODS, validTopUp, validWithdrawal, WITHDRAWAL_METHODS,
+  maskedDestination, MIN_WITHDRAWAL, parseWalletAmount, validWithdrawal, WITHDRAWAL_METHODS,
 } from '@/utils/walletInput';
 
 export interface WalletModalProps {
@@ -23,7 +24,7 @@ const hint = 'text-sm leading-5 text-slate-600 dark:text-slate-300';
 
 export function WalletForm({ mode, onClose, onSuccess }: Props) {
   const withdraw = mode === 'withdraw';
-  const methods = withdraw ? WITHDRAWAL_METHODS : TOP_UP_METHODS;
+  const methods = withdraw ? WITHDRAWAL_METHODS : ['Midtrans Snap Sandbox'];
   const balance = useAppStore(s => s.balance);
   const user = useAppStore(s => s.user);
   const insets = useSafeAreaInsets();
@@ -38,7 +39,7 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
 
   const nominal = parseWalletAmount(amount);
   const target = maskedDestination(method, digits);
-  const valid = withdraw ? validWithdrawal(nominal, target, balance) : validTopUp(nominal, method, balance);
+  const valid = withdraw ? validWithdrawal(nominal, target, balance) : nominal >= 10000 && nominal <= 10000000;
   const presets = withdraw ? [10000, 25000, 50000] : user?.role === 'employer'
     ? [100000, 500000, 1000000, 5000000] : [10000, 50000, 100000];
   const title = withdraw ? 'Tarik saldo' : 'Isi saldo';
@@ -46,31 +47,41 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
   const amountError = !nominal ? 'Gunakan angka rupiah utuh, misalnya 50000 atau 50.000.'
     : withdraw && nominal < MIN_WITHDRAWAL ? 'Penarikan minimal ' + formatRupiah(MIN_WITHDRAWAL) + '.'
     : withdraw && nominal > balance ? 'Saldo tersedia tidak mencukupi.'
-    : !withdraw && !valid ? 'Nominal terlalu besar.' : '';
+    : !withdraw && !valid ? 'Isi saldo sandbox Rp10.000 hingga Rp10.000.000.' : '';
 
   async function submit() {
     if (submitted.current || !review || !valid) return;
     submitted.current = true;
     setBusy(true);
     const state = useAppStore.getState();
-    const ok = user && state.user === user && balance === state.balance && await (withdraw
-      ? state.withdrawBalance(nominal, target, 'Penarikan saldo', operation.current)
-      : state.topUpBalance(nominal, method, 'Isi saldo', operation.current));
-    setBusy(false);
+    let ok = false;
+    try {
+      if (user?.authId && state.user === user && balance === state.balance) {
+        if (withdraw) ok = await state.withdrawBalance(nominal, target, 'Penarikan saldo', operation.current);
+        else {
+          await startCheckout(user.authId, nominal, operation.current);
+          ok = true;
+        }
+      }
+    } catch {
+      // An interrupted launch can be resumed from the wallet.
+    } finally {
+      setBusy(false);
+    }
     if (!ok) {
       setFailed(true);
       submitted.current = false;
       return;
     }
     onClose();
-    onSuccess?.();
+    if (withdraw) onSuccess?.();
   }
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible transparent animationType="slide" onRequestClose={busy ? undefined : onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 justify-end bg-black/60">
-        <Pressable accessibilityLabel="Tutup formulir" onPress={onClose} className="absolute inset-0" />
+        <Pressable accessibilityLabel="Tutup formulir" disabled={busy} onPress={onClose} className="absolute inset-0" />
         <View className="max-h-[94%] rounded-t-3xl bg-white dark:bg-slate-900">
           <ScrollView key={review ? 'review' : 'edit'} keyboardShouldPersistTaps="handled"
             contentContainerClassName="gap-3 px-5 pt-3" contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) }}>
@@ -78,12 +89,12 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
               <Text className="flex-1 text-xl font-black text-slate-900 dark:text-white">
                 {review ? 'Tinjau transaksi' : title}
               </Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Tutup" onPress={onClose}
+              <Pressable accessibilityRole="button" accessibilityLabel="Tutup" disabled={busy} onPress={onClose}
                 className="h-11 w-11 items-center justify-center">
                 <Ionicons name="close" size={24} color="#94a3b8" />
               </Pressable>
             </View>
-            <Text className={hint}>Simulasi. Tidak ada uang yang berpindah.</Text>
+            <Text className={hint}>{withdraw ? 'Simulasi. Tidak ada uang yang berpindah.' : 'Midtrans Sandbox · Gunakan data uji saja. Saldo simulasi bertambah setelah pembayaran terverifikasi.'}</Text>
             <View className="gap-1 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 p-4">
               <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">{review ? title : 'Saldo tersedia'}</Text>
               <Text className="text-2xl font-black text-lime-800 dark:text-primary" numberOfLines={1} adjustsFontSizeToFit>
@@ -98,9 +109,9 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
                 <Text className={label}>Saldo tersedia setelah konfirmasi</Text>
                 <Text className={hint}>{valid ? formatRupiah(nextBalance) : 'Periksa kembali nominal transaksi.'}</Text>
                 {failed && <Text accessibilityRole="alert" className="text-red-700 dark:text-red-300">
-                  Transaksi belum terkonfirmasi. Periksa riwayat sebelum mencoba lagi.
+                  {withdraw ? 'Transaksi belum terkonfirmasi. Periksa riwayat sebelum mencoba lagi.' : 'Snap belum bisa dibuka. Coba lagi atau cek status di Dompet.'}
                 </Text>}
-                <Button title={withdraw ? 'Konfirmasi penarikan' : 'Konfirmasi isi saldo'} disabled={!valid || busy} onPress={submit} />
+                <Button title={withdraw ? 'Konfirmasi penarikan' : 'Bayar di Midtrans Sandbox'} disabled={!valid || busy} onPress={submit} />
                 <Button title="Ubah rincian" disabled={busy} variant="outline" onPress={() => setReview(false)} />
               </>
             ) : (
@@ -123,18 +134,18 @@ export function WalletForm({ mode, onClose, onSuccess }: Props) {
                     </Pressable>
                   ))}
                 </View>
-                <Text className={label}>{withdraw ? 'Bank atau dompet digital' : 'Metode pembayaran'}</Text>
-                <View className="flex-row flex-wrap gap-2">
-                  {methods.map(option => (
-                    <Pressable key={option} accessibilityRole="radio" accessibilityState={{ checked: method === option }}
-                      onPress={() => setMethod(option)} className={`min-h-11 justify-center rounded-full px-4 ${method === option
-                        ? 'bg-primary' : 'bg-slate-100 dark:bg-slate-800'}`}>
-                      <Text className={method === option ? 'font-bold text-slate-950' : label}>{option}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-                {withdraw && (
+                {!withdraw ? <Text className={hint}>Pilih metode pembayaran di halaman Midtrans Snap.</Text> : (
                   <>
+                    <Text className={label}>Bank atau dompet digital</Text>
+                    <View className="flex-row flex-wrap gap-2">
+                      {methods.map(option => (
+                        <Pressable key={option} accessibilityRole="radio" accessibilityState={{ checked: method === option }}
+                          onPress={() => setMethod(option)} className={`min-h-11 justify-center rounded-full px-4 ${method === option
+                            ? 'bg-primary' : 'bg-slate-100 dark:bg-slate-800'}`}>
+                          <Text className={method === option ? 'font-bold text-slate-950' : label}>{option}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
                     <Text className={label}>4 digit tujuan simulasi</Text>
                     <TextInput accessibilityLabel="4 digit tujuan simulasi" keyboardType="number-pad" autoComplete="off"
                       value={digits} onChangeText={text => setDigits(/^\d{0,4}$/.test(text) ? text : '')} placeholder="Contoh 1234" placeholderTextColor="#94a3b8" className={field} />

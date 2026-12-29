@@ -1,8 +1,9 @@
 import { useAccentColor } from '@/hooks/useAccentColor';
-import { router } from 'expo-router';
+import { checkCheckout, openCheckout, type PendingPayment } from '@/lib/midtrans';
+import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useMemo, useState } from 'react';
-import { Alert, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Alert, AppState, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { WalletTopUpModal } from '@/components/WalletTopUpModal';
 import { WalletWithdrawModal } from '@/components/WalletWithdrawModal';
 import { Badge } from '@/components/ui/Badge';
@@ -84,6 +85,38 @@ export default function WalletScreen() {
   const [hidden, setHidden] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<WalletFilter>('Semua');
+  const account = useAppStore(s => s.user?.authId);
+  const [pending, setPending] = useState<PendingPayment>();
+  const [checking, setChecking] = useState(false);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const revision = useRef(0);
+  const check = useCallback(async () => {
+    if (!account) return;
+    const current = ++revision.current;
+    setChecking(true);
+    try {
+      const order = await checkCheckout();
+      if (revision.current !== current) return;
+      setPending(order);
+      setCheckFailed(false);
+    } catch {
+      if (revision.current === current) setCheckFailed(true);
+    } finally {
+      if (revision.current === current) {
+        setChecking(false);
+        void refreshWallet();
+      }
+    }
+  }, [account]);
+
+  useFocusEffect(useCallback(() => {
+    void check();
+    const subscription = AppState.addEventListener('change', status => {
+      if (status === 'active') void check();
+    });
+    return () => { revision.current++; subscription.remove(); };
+  }, [check]));
+
   const totals = useMemo(() => walletTotals(transactions), [transactions]);
   const rows = useMemo(() => walletHistory(transactions, filter, query), [transactions, filter, query]);
   const money = (value: number) => hidden ? '••••••' : formatRupiah(value);
@@ -134,6 +167,19 @@ export default function WalletScreen() {
                 <Text className="mt-3 text-sm text-amber-800 dark:text-amber-200">{money(totals.held)} ditahan untuk penarikan.</Text>
               )}
             </View>
+            {(pending || checkFailed) && (
+              <Card className="mt-3 gap-2">
+                <Text className="font-bold text-slate-900 dark:text-white">
+                  {checkFailed ? 'Status Midtrans belum tersedia' : 'Menunggu pembayaran sandbox'}
+                </Text>
+                {pending && !checkFailed && (
+                  <Button title={'Lanjut bayar ' + money(pending.amount)} disabled={checking}
+                    onPress={() => void openCheckout(pending.url).catch(() => setCheckFailed(true))} />
+                )}
+                <Button title={checking ? 'Memeriksa…' : 'Cek status pembayaran'} variant="outline" disabled={checking}
+                  onPress={() => void check()} />
+              </Card>
+            )}
             <View className="mt-3 flex-row gap-3">
               <Button title="Isi saldo" disabled={!!sync && sync !== 'ready'} className="flex-1" onPress={() => setModal('topup')} />
               <Button title="Tarik saldo" disabled={!!sync && sync !== 'ready'} variant="outline" className="flex-1" onPress={() => setModal('withdraw')} />
@@ -184,8 +230,7 @@ export default function WalletScreen() {
             )}
           </View>
         )} />
-      <WalletTopUpModal visible={modal === 'topup'} onClose={() => setModal(undefined)}
-        onSuccess={() => { reset(); Alert.alert('Saldo simulasi bertambah', 'Lihat rinciannya di riwayat transaksi.'); }} />
+      <WalletTopUpModal visible={modal === 'topup'} onClose={() => { setModal(undefined); void check(); }} />
       <WalletWithdrawModal visible={modal === 'withdraw'} onClose={() => setModal(undefined)}
         onSuccess={() => { reset(); Alert.alert('Menunggu persetujuan admin', 'Saldo ditahan. Periksa statusnya di riwayat transaksi.'); }} />
     </View>

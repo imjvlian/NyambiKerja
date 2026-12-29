@@ -2,6 +2,8 @@ This is an Expo/React Native mobile application. Prioritize mobile-first pattern
 
 ## Cara kerja Nyambi Kerja lintas sesi
 
+- Sesuai arahan pemilik, simpan file sementara di drive F. Sebelum menjalankan alat proyek di PowerShell, buat direktori `.expo\tmp` di proyek dan arahkan `TEMP`, `TMP`, `TMPDIR` ke path absolutnya dalam proses tersebut. Gunakan cache npm `F:\DevData\npm-cache` dan direktori `.expo` untuk log pengujian, tangkapan layar dan keluaran sementara. Jangan mengubah pengaturan Windows global.
+
 - Gunakan bahasa Indonesia. Saat memulai sesi, baca [HANDOFF.md](HANDOFF.md) dan [ROADMAP.md](ROADMAP.md). Jika pengguna mengatakan “lanjut”, ikuti pekerjaan yang sedang berjalan atau item berikutnya di sana. Utamakan arahan terbaru pengguna.
 - Periksa `git status -sb`, `git log -5 --oneline --decorate`, `git diff`, dan `git diff --cached`. Periksa juga file baru yang belum dilacak. Jika sesi terputus, pertahankan pekerjaan yang ada dan cocokkan dengan catatan sebelum meneruskan. Jangan menimpa perubahan pengguna.
 - Kerjakan per task. Audit fitur yang sudah ada dan perbarui desain halaman terkait dengan gaya aplikasi yang sama. Pertahankan navy, aksen lime, tema terang dan gelap, filter ringkas, serta area sentuh yang nyaman. Gunakan komponen bersama di `src/components/`.

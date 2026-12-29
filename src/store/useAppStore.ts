@@ -11,8 +11,7 @@ import { buyBoost, type BoostEntry } from '@/utils/boost';
 import { ownsGig, tasks } from '@/utils/tasks';
 import { emptyCatalog, ownsJob, publicJobs, type Catalog } from '@/utils/catalog';
 import { requestWithdrawal, resolveWithdrawal } from '@/utils/withdrawals';
-import { validTopUp } from '@/utils/walletInput';
-import { emptyWallet, migrateWallet, recordEntry, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
+import { emptyWallet, migrateWallet, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
 import { bindNotificationAccount } from '@/store/notificationSettings';
 import type { Thread } from '@/utils/chats';
 import { canAdd, ownerKey, type Project } from '@/utils/projects';
@@ -97,7 +96,6 @@ interface AppState extends WalletSession {
   submitGigProof: (gigId: string, proofUrl: string) => Promise<boolean>;
   completeGig: (worker: string, gigId: string, approved: boolean) => Promise<boolean>;
   watchAd: (adId: string, points: number, title: string) => Promise<boolean>;
-  topUpBalance: (amount: number, method: string, description: string, token?: string) => Promise<boolean>;
   reviewWithdrawal: (id: string, approve: boolean, reason?: string) => Promise<boolean>;
   withdrawBalance: (amount: number, targetAccount: string, description: string, token?: string) => Promise<boolean>;
 }
@@ -396,17 +394,6 @@ export const useAppStore = create<AppState>()(
         const updates = rewardAd(state, adId, points, title);
         if (updates) set(updates);
         return !!updates;
-      },
-
-      topUpBalance: async (amount, method, _description, token) => {
-        if (get().user?.authId) return changeWallet({ kind: 'topup', amount, method }, token);
-        const state = get();
-        if (!state.walletOwner || !validTopUp(amount, method, state.balance)) return false;
-        const updates = recordEntry(state, { amount, kind: 'credit', method, description: 'Isi saldo' });
-        if (!updates) return false;
-        set(updates);
-        void sendLocalNotification('Isi saldo simulasi', 'Saldo dompet bertambah.', { type: 'wallet_top_up' });
-        return true;
       },
 
       withdrawBalance: async (amount, targetAccount, _description, token) => {

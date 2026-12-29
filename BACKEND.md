@@ -93,7 +93,15 @@ Tes transaksi supabase/tests/conversations.sql memakai tiga pengguna sintetis da
 
 ## Dompet, boost dan moderasi 08.8
 
-Migrasi 20261229001500 menyatukan saldo simulasi, pembayaran tugas, iklan, pengisian, penarikan, pengembalian dan boost. Migrasi 20261229005500 menghapus pemicu saldo otomatis dan saldo contoh yang belum dipakai. Semua peran mulai dengan Rp0. Tes SQL mengisi saldo dalam transaksi yang dibatalkan. Server menetapkan harga dan masa boost. Operasi ulang memakai token yang sama, imbalan iklan diberikan sekali per ID. Penarikan hanya menerima tujuan tersamarkan dengan empat digit. Tidak ada uang nyata atau integrasi pembayaran.
+Migrasi 20261229001500 menyatukan saldo simulasi, pembayaran tugas, iklan, pengisian, penarikan, pengembalian dan boost. Migrasi 20261229005500 menghapus pemicu saldo otomatis dan saldo contoh yang belum dipakai. Semua peran mulai dengan Rp0. Tes SQL mengisi saldo dalam transaksi yang dibatalkan. Server menetapkan harga dan masa boost. Operasi ulang memakai token yang sama, imbalan iklan diberikan sekali per ID. Penarikan hanya menerima tujuan tersamarkan dengan empat digit. Penarikan tetap simulasi.
+
+### Midtrans Snap Sandbox
+
+Migrasi 20261229013000 menutup isi saldo langsung melalui simulate_wallet. Fungsi nyambi-midtrans menggunakan MIDTRANS_SANDBOX_SERVER_KEY dari Supabase Secrets. Jangan menyimpannya dalam variabel Expo. Pekerja dan perusahaan dapat membuat pesanan Rp10.000–Rp10.000.000. Pembayaran dibuka di browser melalui URL Snap sandbox. Tidak ada uang nyata.
+
+Fungsi memeriksa sesi melalui Auth dan membaca peran dengan hak akun. X-Override-Notification mengarahkan notifikasi pesanan ke fungsi yang sama. Pesan masuk hanya memicu pemeriksaan GET Status Midtrans. Cocokkan order, jumlah, IDR, status dan identitas transaksi sebelum mengubah pesanan pending menjadi paid. Trigger mencatat satu kredit simulasi dalam transaksi yang sama. Saat kembali ke Dompet, aplikasi memeriksa tiga pesanan tertunda terbaru dan memperbarui saldo.
+
+Uji dengan akun khusus melalui Dompet → Isi saldo → Tinjau transaksi → Bayar di Midtrans Sandbox. Gunakan simulator Midtrans dan periksa satu kredit meskipun status dimuat ulang. Pembatalan dan kedaluwarsa tidak boleh menghasilkan kredit. Rekonsiliasi refund dan pembayaran produksi belum didukung.
 
 Migrasi 20261229002500 membatasi tinjauan laporan dan pemblokiran ke peran admin pada public.profiles. Membuka blokir tetap memerlukan pemilik menerbitkan ulang konten. Tidak ada promosi admin otomatis. Pengaturan tarif dan pengumuman masih pratinjau lokal. Gunakan supabase/tests/sim_wallet.sql dan moderation.sql di dev untuk memeriksa otorisasi dan rollback.
 

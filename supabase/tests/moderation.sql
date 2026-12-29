@@ -4,6 +4,8 @@ select ('00000000-0000-4000-8000-00000000004'||i)::uuid,
  jsonb_build_object('role',case when i=1 then 'employer' else 'job_seeker' end)
 from generate_series(1,3) i;
 update public.profiles set role='admin' where id='00000000-0000-4000-8000-000000000043';
+insert into public.sim_entries(account,operation,kind,delta,description)
+values ('00000000-0000-4000-8000-000000000041','fixture','topup',12500000,'Fixture');
 set local role authenticated;
 do $$
 declare
@@ -13,8 +15,8 @@ declare
  report uuid;
 begin
  perform set_config('request.jwt.claim.sub',company,true);
-  if exists(select from public.sim_entries where account=company::uuid) then raise exception 'Unexpected starting balance'; end if;
-  perform public.simulate_wallet('fixture','{"kind":"topup","amount":12500000,"method":"QRIS"}');
+
+
  task := public.post_task('{"title":"Uji","employerName":"Uji","platform":"other","steps":["uji"],
     "proofRequired":"gambar","description":"Tugas sintetis","reward":100,"quota":1,"timeLimitMinutes":60}');
  perform set_config('request.jwt.claim.sub',worker,true);

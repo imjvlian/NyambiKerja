@@ -14,3 +14,7 @@ content_path = "./supabase/templates/recovery.html"
 # Validate user tokens through Supabase Auth inside the function, including asymmetric JWTs.
 [functions.nyambi-images]
 verify_jwt = false
+
+# Snap notifications have no user JWT. All other calls validate the session via Auth.
+[functions.nyambi-midtrans]
+verify_jwt = false
