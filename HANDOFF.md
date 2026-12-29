@@ -6,6 +6,8 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
+- Form pendaftaran kedua peran mewajibkan nomor HP 8–15 digit dan konfirmasi kata sandi yang sama persis. Validasi dilakukan aplikasi sebelum menghubungi Supabase. OTP tetap lewat email. Formulir dan tombol mata diuji di HP melalui pratinjau sementara yang sudah dihapus. Tidak ada pendaftaran atau OTP baru. Typecheck, lint, 136 tes dan smoke Android lulus.
+
 - Tema Dompet dan panel terkait sudah mengikuti tema terang dan gelap. Di HP pekerja, periksa ulang Beranda dan Dompet jika warna berubah. Kedua tema Dompet diperiksa, tema dikembalikan ke terang. Layar perusahaan dan admin belum diverifikasi pada akun masing-masing. Typecheck, lint dan 134 tes lulus.
 
 - Prioritas sebelum akun uji 08.9b dari pemilik. Landing, splash dan ikon aplikasi sudah diterapkan. Data contoh sudah dilepas dari aplikasi. Di HP fisik tombol Buat akun membuka pilihan peran dan formulir kosong. Aset logo dari assets/icon/web/icon-512.png. Expo Go dapat menampilkan layar pembuka JS, konfirmasi splash dan ikon launcher native pada build rilis.
@@ -13,7 +15,7 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 - Tahap 01–07 selesai dalam simulasi lokal. Tahap 08.1–08.8 selesai di kode. Baca BACKEND.md dan ROADMAP.md. Pemilik mengonfirmasi pemasangan templat OTP 6 digit.
 - Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Cocokkan --remote=<ref> dengan .env.local. Login, registrasi, pemulihan dan sesi memakai Supabase. Penyimpanan tamu terpisah dari sesi demo lama. Jangan logout atau mengirim email untuk pengujian. Setelah logout perlu akun Supabase.
 - Typecheck, lint, 134 tes dan smoke Android lulus. Perbaikan layar putih setelah masuk memakai Stack.Protected langsung ke grup peran. Landing hanya untuk tamu. Beranda pekerja tampil setelah pemulihan sesi di HP dan saat simulasi transisi dari layar masuk dengan sesi yang sama. Simulasi sementara sudah dihapus. Login ulang dengan sandi belum diuji.
-- **Posisi lanjut 08.9b** — Pemilik telah menghubungkan Brevo dan mengonfirmasi email berisi enam digit. Sesi pekerja aktif di HP. Jangan keluar atau mengirim OTP tanpa izin baru. Tunggu akun uji perusahaan untuk uji lintas akun. Jangan meminta kode atau sandi. Baca panduan 08.9 di BACKEND.md.
+- **Posisi lanjut 08.9b** — Pemilik telah menghubungkan Brevo dan mengonfirmasi email berisi enam digit. Pemeriksaan terakhir menampilkan Dompet perusahaan di HP. Pastikan peran aktif sebelum uji lintas akun. Jangan keluar atau mengirim OTP tanpa izin baru. Jangan meminta kode atau sandi. Baca panduan 08.9 di BACKEND.md.
 - Semua migrasi hingga 20261229005500 diterapkan di dev. Delapan skrip SQL lulus dalam transaksi rollback. Tidak ada admin nyata yang ditetapkan. Dompet dan boost tetap simulasi. Layar dompet dan moderasi diperiksa lewat HP fisik dengan data demo atau sintetis. Uji lintas perangkat, unggahan Cloudinary nyata, akses PDF privat serta pemulihan masih tertunda.
 - Profil, media, rekrutmen, tugas, proyek dan percakapan sudah terhubung. Akun baru bersaldo nol. Satu saldo otomatis tanpa aktivitas dihapus. Akun dan profil uji tetap ada. Periksa peran di server untuk setiap aksi sensitif.
 - Dompet simulasi memakai src/utils/wallet.ts dan src/store/useAppStore.ts. Cache akun terhubung dipisahkan menurut ID Auth dan peran. Jangan menguji transaksi pada akun pengguna.

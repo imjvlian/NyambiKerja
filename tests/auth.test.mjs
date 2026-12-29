@@ -18,13 +18,31 @@ test('Kode 6 digit wajib, termasuk nol di depan dan kata sandi baru', () => {
   assert.equal(validateAuth('login', email, 'pw', ''), '');
 });
 
+test('Pendaftaran memerlukan dua kata sandi yang sama persis sebelum tahap OTP', () => {
+  const check = confirmation => validateAuth('register', email, 'abcdefgh', 'Tim', undefined, { confirmation, phone: '081234567890' });
+  assert.match(check(''), /Ulangi/);
+  assert.match(check('Abcdefgh'), /tidak sama/);
+  assert.match(check('abcdefgh '), /tidak sama/);
+  assert.equal(check('abcdefgh'), '');
+  assert.equal(validateAuth('register', email, '', '', '012345'), '');
+});
+
+test('Nomor HP wajib hanya saat mendaftar, sebelum menghubungi Supabase', async () => {
+  const check = phone => validateAuth('register', email, 'abcdefgh', 'Tim', undefined, { phone, confirmation: 'abcdefgh' });
+  for (const phone of ['', '   ', '08123', 'abcdefgh', '1234567890123456']) {
+    assert.match(check(phone), /nomor HP/);
+    await assert.rejects(registerAccount({}, email, 'abcdefgh', 'Tim', 'job_seeker', phone), /Nomor HP/);
+  }
+  assert.equal(check('+62 812-3456-7890'), '');
+});
+
 test('Pendaftaran membawa nama dan peran ke trigger, menunggu konfirmasi', async () => {
   const client = { auth: { async signUp(input) {
     assert.equal(input.email, email);
-    assert.deepEqual(input.options.data, { display_name: 'Tim', role: 'employer', phone: undefined });
+    assert.deepEqual(input.options.data, { display_name: 'Tim', role: 'employer', phone: '081234567890' });
     return { data: { session: null } };
   } } };
-  assert.equal(await registerAccount(client, email, 'abcdefgh', ' Tim ', 'employer', ''), null);
+  assert.equal(await registerAccount(client, email, 'abcdefgh', ' Tim ', 'employer', ' 081234567890 '), null);
 });
 
 test('Verifikasi membedakan konfirmasi dan pemulihan', async () => {

@@ -5,13 +5,25 @@ import type { AppUser } from '../types/index';
 export type PublicRole = 'job_seeker' | 'employer';
 export type AuthPage = 'login' | 'register' | 'forgot';
 export const otpDigits = 6;
-export function validateAuth(page: AuthPage, email: string, password: string, name: string, code?: string) {
+function validPhone(phone: string) {
+  return /^\+?\d{8,15}$/.test(phone.replace(/[\s()-]/g, ''));
+}
+
+export function validateAuth(page: AuthPage, email: string, password: string, name: string, code?: string,
+  registration?: { phone: string; confirmation: string }) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Periksa alamat email Anda.';
   if (code !== undefined && !/^\d{6}$/.test(code)) return 'Masukkan 6 digit kode dari email.';
   if (page === 'register' && !code && (!name.trim() || name.trim().length > 100)) return 'Isi nama dengan 1–100 karakter.';
   if (page === 'login' && !password) return 'Masukkan kata sandi.';
   if (((page === 'register' && !code) || (page === 'forgot' && code)) && password.length < 8) {
     return 'Gunakan minimal 8 karakter untuk kata sandi.';
+  }
+  if (page === 'register' && code === undefined) {
+    const { phone = '', confirmation = '' } = registration ?? {};
+    if (!phone.trim()) return 'Masukkan nomor HP Anda.';
+    if (!validPhone(phone)) return 'Gunakan nomor HP dengan 8–15 digit.';
+    if (!confirmation) return 'Ulangi kata sandi Anda.';
+    if (password !== confirmation) return 'Kata sandi dan konfirmasi tidak sama.';
   }
   return '';
 }
@@ -36,9 +48,10 @@ export function authMessage(error: unknown) {
 }
 
 export async function registerAccount(client: SupabaseClient, email: string, password: string, name: string, role: PublicRole, phone: string) {
+  if (!validPhone(phone)) throw new Error('Nomor HP tidak valid.');
   const { data, error } = await client.auth.signUp({
     email: email.trim(), password,
-    options: { data: { display_name: name.trim(), role, phone: phone.trim() || undefined } },
+    options: { data: { display_name: name.trim(), role, phone: phone.trim() } },
   });
   if (error) throw error;
   return data.session;

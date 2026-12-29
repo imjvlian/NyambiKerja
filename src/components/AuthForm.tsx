@@ -19,6 +19,7 @@ const copy = {
 export function AuthForm({ page }: { page: AuthPage }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [role, setRole] = useState<PublicRole>('job_seeker');
@@ -44,6 +45,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
   function requestCode() {
     setCode('');
     setPassword('');
+    setConfirmation('');
     setWaiting(60);
     setUnconfirmed(false);
     setStage('code');
@@ -52,7 +54,8 @@ export function AuthForm({ page }: { page: AuthPage }) {
   async function submit(resend = false) {
     if (locked.current) return;
     Keyboard.dismiss();
-    const problem = validateAuth(resend ? 'forgot' : page, address, password, name, isCode && !resend ? code : undefined);
+    const problem = validateAuth(resend ? 'forgot' : page, address, password, name,
+      isCode && !resend ? code : undefined, { phone, confirmation });
     if (problem) return setError(problem);
     locked.current = true;
     setBusy(true);
@@ -145,7 +148,8 @@ export function AuthForm({ page }: { page: AuthPage }) {
                       ))}
                     </View>
                     <Input label={role === 'employer' ? 'Nama perusahaan' : 'Nama lengkap'} value={name} onChangeText={setName} maxLength={100} />
-                    <Input label="Nomor HP (opsional)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={24} />
+                    <Input label="Nomor HP" placeholder="8–15 digit" value={phone} autoComplete="tel"
+                      onChangeText={value => { setPhone(value); setError(''); }} keyboardType="phone-pad" maxLength={24} />
                   </>
                 )}
                 {isCode ? (
@@ -157,8 +161,14 @@ export function AuthForm({ page }: { page: AuthPage }) {
                 )}
                 {(isCode ? reset : !reset) && (
                   <Input label={reset ? 'Kata sandi baru' : 'Kata sandi'} secureTextEntry value={password}
-                    placeholder={page === 'login' ? 'Kata sandi Anda' : 'Minimal 8 karakter'} onChangeText={setPassword}
+                    placeholder={page === 'login' ? 'Kata sandi Anda' : 'Minimal 8 karakter'}
+                    onChangeText={value => { setPassword(value); setError(''); }}
                     autoComplete={page === 'login' ? 'current-password' : 'new-password'} />
+                )}
+                {register && !isCode && (
+                  <Input label="Konfirmasi kata sandi" placeholder="Ulangi kata sandi" secureTextEntry
+                    autoComplete="new-password" value={confirmation}
+                    onChangeText={value => { setConfirmation(value); setError(''); }} />
                 )}
               </View>
               {!!error && <Text accessibilityRole="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">{error}</Text>}
