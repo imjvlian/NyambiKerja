@@ -109,7 +109,8 @@ Boost memakai saldo simulasi. Durasi tetap berjalan ketika lowongan dijeda. Pake
   - [x] Konfirmasi profil terverifikasi untuk pekerja, pemberi kerja dan admin di dev
   - [x] Uji SQL lintas peran untuk lamaran, percakapan hingga diterima dan status baca
   - [x] Uji SQL saldo sandbox perusahaan, imbalan tugas, penarikan dan persetujuan admin
-  - [ ] Uji dua sesi aplikasi pada HP berbeda, termasuk sinkronisasi dan sambung ulang
+  - [x] Buka ulang aplikasi di satu HP, periksa pemulihan sesi pekerja, saldo, riwayat dan pesanan tertunda
+  - [ ] Uji dua sesi aplikasi pada HP berbeda saat tersedia, termasuk sinkronisasi dan sambung ulang
   - [ ] Uji unggahan gambar Cloudinary dan akses PDF privat memakai berkas sintetis
   - [ ] Uji OTP di aplikasi, pemulihan sandi dan pergantian sesi dengan pemilik
 

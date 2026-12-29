@@ -6,6 +6,8 @@ Di akun baru, buka repository ini dan kirim pesan berikut.
 
 ## Posisi terakhir
 
+- Pemilik hanya memiliki satu HP. Sesi pekerja dipulihkan setelah Expo Go dibuka ulang. Saldo, riwayat dan daftar pesanan tertunda konsisten. Uji dua perangkat ditunda sampai tersedia, bukan syarat memulai 08.10. Jangan mengganti sesi akun tanpa izin. Uji media, OTP dan pemulihan sandi masih terbuka.
+
 - 08.9b berjalan. Tiga peran memiliki profil terverifikasi di dev. Delapan skrip SQL rollback lulus, termasuk alur lamaran ke chat dan alur saldo perusahaan ke imbalan tugas hingga persetujuan penarikan admin. Typecheck, lint, 141 tes dan smoke Dompet Android lulus. Hanya satu HP terdeteksi dengan sesi pekerja. Lanjut uji dua perangkat dengan sesi perusahaan terpisah, media dan pemulihan. Jangan meminta sandi atau OTP. Boost Freelancer tercatat sebagai 08.10 setelah 08.9b.
 
 - Midtrans Sandbox sudah tersambung di dev. Migrasi 20261229013000 dan fungsi nyambi-midtrans sudah diterapkan. Snap mengembalikan URL v4/redirection yang sebelumnya ditolak. Uji checkout sintetis Rp10.000 dari server menghasilkan halaman HTTP 200 tanpa pembayaran atau kredit. Jalur pratinjau admin dan diagnosis sementara sudah dihapus. Lihat BACKEND.md.
