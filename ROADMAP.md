@@ -2,6 +2,8 @@
 
 ## 11 — Android 1.0.0 Alpha
 
+- [x] Siapkan materi CMS dan catatan rilis Alpha 02 dalam bahasa Indonesia dan Inggris. Verifikasi 12 screenshot Android dengan data fiktif, 720 × 1612 piksel, dua tema. Paket lokal tersedia di drive F.
+
 - [x] Siapkan Alpha 02 dengan nomor build otomatis, label Pengaturan dan draf laporan, serta panduan bukti transaksi.
 - [x] [APK Alpha 02](https://expo.dev/accounts/devbyjvlians-team/projects/nyambi-kerja/builds/5bacc372-f2e8-49ab-8b69-199c65a43f56) kode 2, tanda tangan cocok, pembaruan di HP, label Pengaturan dan pratinjau cetak satu halaman.
 
