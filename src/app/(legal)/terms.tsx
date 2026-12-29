@@ -2,24 +2,32 @@ import LegalScreen from '@/components/LegalScreen';
 
 const sections = [
   {
-    heading: 'Penerimaan Layanan',
-    text: 'Dengan mengakses atau menggunakan Nyambi Kerja, Anda menyatakan bahwa Anda telah membaca, memahami, dan setuju untuk mematuhi syarat dan ketentuan ini.',
+    heading: 'Penggunaan layanan',
+    text: 'Dengan menggunakan Nyambi Kerja, Anda menyetujui ketentuan ini. Pekerja dan perusahaan dapat mencari atau menawarkan pekerjaan, mengirim lamaran, serta mengelola tugas dan proyek freelance.',
   },
   {
-    heading: 'Akun pengguna',
-    text: 'Nyambi Kerja menyediakan platform untuk mencari pekerjaan, mengelola pekerjaan sampingan, dan mengelola portofolio. Anda bertanggung jawab atas akun yang Anda gunakan dan atas informasi yang Anda masukkan ke aplikasi.',
+    heading: 'Akun dan keamanan',
+    text: 'Gunakan identitas dan informasi yang benar. Jika mewakili perusahaan, pastikan Anda berwenang melakukannya. Rahasiakan kata sandi dan kode verifikasi, termasuk dari pihak yang mengaku sebagai admin.',
   },
   {
-    heading: 'Kegunaan Layanan',
-    text: 'Layanan tersedia untuk penggunaan pribadi. Beberapa fitur memerlukan akun, dan tidak semua fitur tersedia setiap saat.',
+    heading: 'Rekrutmen dan pekerjaan',
+    text: 'Periksa persyaratan, imbalan, dan tenggat sebelum menerima pekerjaan. Sepakati ruang lingkup dan revisi proyek dengan pihak terkait. Perusahaan menilai lamaran dan memeriksa bukti penyelesaian tugas.',
   },
   {
-    heading: 'Perubahan Syarat',
-    text: 'Kami dapat memperbarui syarat ini dari waktu ke waktu. Perubahan akan berlaku secepatnya setelah dipublikasikan di aplikasi, dan penggunaan layanan setelah perubahan berarti Anda menerima syarat baru.',
+    heading: 'Konten dan laporan',
+    text: 'Bagikan hanya materi yang berhak Anda gunakan. Jangan menyebarkan data orang lain tanpa izin. Gunakan Laporkan lowongan atau Laporkan tugas jika menemukan penipuan atau informasi menyesatkan. Admin dapat memblokir konten setelah meninjaunya.',
   },
   {
-    heading: 'Kontak',
-    text: 'Untuk pertanyaan tentang syarat ini, silakan hubungi administrator aplikasi melalui menu Pusat Bantuan.',
+    heading: 'Saldo dan penarikan',
+    text: 'Dompet, imbalan, dan penarikan masih berupa simulasi. Isi saldo menggunakan Midtrans Sandbox. Gunakan data uji. Saldo ditahan selama peninjauan penarikan dan dikembalikan jika ditolak. Persetujuan tidak menghasilkan transfer uang.',
+  },
+  {
+    heading: 'Promosi Boost',
+    text: 'Boost menggunakan saldo simulasi untuk mempromosikan lowongan atau layanan freelancer. Periksa biaya dan durasi sebelum mengaktifkan paket. Promosi tidak menjamin jumlah pelamar, pesanan, atau hasil rekrutmen.',
+  },
+  {
+    heading: 'Penghapusan akun',
+    text: 'Selesaikan pekerjaan dan periksa saldo sebelum mengajukan penghapusan melalui Pengaturan. Anda dapat membatalkan permintaan selama menunggu persetujuan admin. Setelah akun dihapus, Anda kehilangan akses ke akun dan dokumen di dalamnya.',
   },
 ];
 

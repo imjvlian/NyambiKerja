@@ -1,7 +1,6 @@
-import { localKey } from '@/utils/environment';
+import { usePdfPreview } from '@/hooks/usePdfPreview';
 import { signedPdf } from '@/lib/media';
-import { File, Paths } from 'expo-file-system';
-import { fetch } from 'expo/fetch';
+import { File } from 'expo-file-system';
 import { Alert, Image, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
@@ -15,6 +14,7 @@ import { useAppStore } from '@/store/useAppStore';
 export default function PortfolioDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const user = useAppStore((s) => s.user);
+  const preview = usePdfPreview(user?.authId);
   const portfolios = useAppStore((s) => s.portfolios);
 
   const item = portfolios.find((p) => p.id === id);
@@ -34,7 +34,7 @@ export default function PortfolioDetailScreen() {
       <ScreenHeading title="Detail portofolio" />
 
       <View className="flex-row items-center gap-2">
-        <Badge label={item.mediaKind === 'link' ? 'Tautan' : item.mediaKind === 'file' ? 'File' : 'Gambar'} variant="accent" />
+        <Badge label={item.mediaKind === 'link' ? 'Tautan' : item.mediaKind === 'file' ? 'PDF' : 'Gambar'} variant="accent" />
       </View>
 
       <View className="mt-4 flex-row items-start gap-3">
@@ -70,14 +70,11 @@ export default function PortfolioDetailScreen() {
         ) : (
           <Button title="Buka PDF" variant="outline" onPress={async () => {
             try {
-              const stamp = Date.parse(item.createdAt);
-              const file = user?.authId ? new File(Paths.cache, localKey('portfolio-' + stamp + '.pdf')) : new File(item.url);
               if (user?.authId) {
-                const response = await fetch(await signedPdf(user.authId, 'portfolio', stamp));
-                if (!response.ok) throw Error();
-                await file.write(await response.bytes());
+                await preview(item.title, owner => signedPdf(owner, 'portfolio', Date.parse(item.createdAt)));
+              } else {
+                await new File(item.url).preview({ title: item.title });
               }
-              await file.preview({ title: item.title });
             } catch {
               Alert.alert('PDF tidak dapat dibuka.');
             }

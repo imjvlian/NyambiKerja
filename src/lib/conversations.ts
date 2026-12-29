@@ -27,9 +27,9 @@ export async function refreshInbox() {
     const state = useAppStore.getState();
     if (state.user?.authId !== account || request !== revision) return;
     const owner = state.walletOwner;
-    const threads = syncedThreads(rooms,messages,account,state.inboxes[owner] ?? []).sort((a,b) => b.updatedAt-a.updatedAt);
+    const threads = syncedThreads(rooms,messages,account,state.pendingDrafts ?? state.inboxes[owner] ?? []).sort((a,b) => b.updatedAt-a.updatedAt);
     useAppStore.setState({
-      chatSync: 'ready', inboxes: { [owner]: threads },
+      chatSync: 'ready', inboxes: { [owner]: threads }, pendingDrafts: undefined,
       readNotificationIds: Array.from(new Set([...state.readNotificationIds,...notices.map(n => n.notice)])),
     });
   } catch {

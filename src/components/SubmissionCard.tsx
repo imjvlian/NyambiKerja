@@ -1,5 +1,6 @@
 import { localKey } from '@/utils/environment';
-import { previewApplication } from '@/lib/recruitment';
+import { signedApplicationPdf } from '@/lib/recruitment';
+import { usePdfPreview } from '@/hooks/usePdfPreview';
 import { ChatLink } from '@/components/ChatLink';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
@@ -15,6 +16,8 @@ import { isClosed, stageLabels, stageOf, timeline, type Submission } from '@/uti
 export function SubmissionCard({ item }: { item: Submission }) {
   const [expanded, setExpanded] = useState(false);
   const employer = useAppStore(s => s.user?.role === 'employer');
+  const account = useAppStore(s => s.user?.authId);
+  const preview = usePdfPreview(account);
   const change = useAppStore(s => s.changeSubmission);
   const stage = stageOf(item);
   const redacted = employer && stage === 'withdrawn';
@@ -60,8 +63,7 @@ export function SubmissionCard({ item }: { item: Submission }) {
           {!!item.attachment && <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
             onPress={async () => {
               try {
-                const account = useAppStore.getState().user?.authId;
-                if (account) await previewApplication(account, item);
+                if (account) await preview(item.attachment!, owner => signedApplicationPdf(owner, item));
                 else await new File(Paths.document, localKey(item.id + '.pdf')).preview();
               }
               catch { Alert.alert('Lampiran tidak dapat dibuka.'); }

@@ -80,6 +80,7 @@ export default function LegalScreen({ document, sections }: {
               <Text accessibilityRole="header" className="mt-2 text-2xl font-black leading-8 text-slate-900 dark:text-white">
                 {current.title}
               </Text>
+              <Text className="mt-2 text-sm text-slate-600 dark:text-slate-300">Diperbarui 29 Desember 2026</Text>
             </View>
           </View>
 
@@ -131,7 +132,7 @@ export default function LegalScreen({ document, sections }: {
             </View>
             <ScrollView>
               {sections.map((section, index) => (
-                <Pressable key={section.heading} accessibilityRole="button" onPress={() => jumpTo(index)}
+                <Pressable key={section.heading} accessibilityRole="button" accessibilityState={{ selected: selected === index }} onPress={() => jumpTo(index)}
                   className="min-h-[56px] flex-row items-center gap-3 py-2 active:opacity-60">
                   <SectionNumber index={index} />
                   <Text className="flex-1 font-semibold text-slate-800 dark:text-slate-100">{section.heading}</Text>

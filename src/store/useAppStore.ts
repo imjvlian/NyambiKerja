@@ -12,7 +12,8 @@ import { buyBoost, type BoostEntry } from '@/utils/boost';
 import { ownsGig, tasks } from '@/utils/tasks';
 import { emptyCatalog, ownsJob, publicJobs, type Catalog } from '@/utils/catalog';
 import { requestWithdrawal, resolveWithdrawal } from '@/utils/withdrawals';
-import { emptyWallet, migrateWallet, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
+import { emptyWallet, rewardAd, settleGig, switchWallet, type WalletSession } from '@/utils/wallet';
+import { deviceCache, guestTheme, type DeviceCache, type Draft, type Reminder } from '@/utils/deviceCache';
 import { bindNotificationAccount } from '@/store/notificationSettings';
 import type { Thread } from '@/utils/chats';
 import { canAdd, ownerKey, type Project } from '@/utils/projects';
@@ -41,6 +42,8 @@ import { cancelInterview, scheduleInterview, sendLocalNotification } from '@/uti
 export type ThemeMode = 'light' | 'dark';
 
 interface AppState extends WalletSession {
+  pendingDrafts?: Draft[];
+  pendingReminders?: Reminder[];
   catalog: Catalog;
   user: AppUser | null;
   theme: ThemeMode;
@@ -102,7 +105,7 @@ interface AppState extends WalletSession {
 }
 
 export const useAppStore = create<AppState>()(
-  persist<AppState>(
+  persist<AppState, [], [], DeviceCache>(
     (set, get) => ({
       user: null,
       theme: 'light',
@@ -144,6 +147,9 @@ export const useAppStore = create<AppState>()(
       reports: [],
 
       logout: () => {
+        for (const item of get().pendingReminders ?? []) {
+          void cancelInterview(item.reminderId).catch(() => console.warn('Pengingat belum dibatalkan.'));
+        }
         const submissions = get().submissions.map(item => {
           if (!item.reminderId) return item;
           void cancelInterview(item.reminderId).catch(() => console.warn('Pengingat belum dibatalkan.'));
@@ -155,11 +161,11 @@ export const useAppStore = create<AppState>()(
           console.warn('Salinan CV tidak dapat dibersihkan saat keluar.');
         }
         const connected = !!get().user?.authId;
-        set({ user: null, submissions, ...switchWallet(get(), null) });
         if (connected) {
+          set({ submissions, pendingReminders: [] });
           useAppStore.persist.setOptions({ name: localKey('nyambi-kerja-guest') });
           set({ ...useAppStore.getInitialState(), theme: get().theme }, true);
-        }
+        } else set({ user: null, submissions, ...switchWallet(get(), null) });
       },
 
       updateProfile: (partial) =>
@@ -424,11 +430,10 @@ export const useAppStore = create<AppState>()(
     {
       // Never hydrate the legacy demo store into a guest or a Supabase account.
       name: localKey('nyambi-kerja-guest'),
-      version: 1,
-      migrate: (saved, version) => {
-        const state = saved as AppState;
-        return version === 0 ? { ...state, ...migrateWallet(state) } : state;
-      },
+      version: 2,
+      partialize: deviceCache,
+      migrate: saved => ({ theme: guestTheme(saved) }),
+      merge: (saved, current) => ({ ...current, theme: guestTheme(saved) }),
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),
@@ -440,13 +445,16 @@ export async function openAccount(profile: AppUser, details: ProfilePatch) {
   const name = localKey('nyambi-kerja-account-' + profile.authId + '-' + profile.role);
   const { storage, version } = useAppStore.persist.getOptions();
   const stored = await storage?.getItem(name);
-  const cache = stored && stored.version === version ? stored.state as Partial<AppState> : undefined;
+  const cache = stored?.version === version ? stored?.state
+    : stored?.version === 1 ? deviceCache(stored.state as AppState, profile) : undefined;
   const initial = useAppStore.getInitialState();
   const remote = readDetails(profile, details);
-  const user = { ...remote.profile, letterDrafts: cache?.user?.letterDrafts };
-  const state = { ...initial, theme: useAppStore.getState().theme, ...cache };
+  const user = { ...remote.profile, letterDrafts: cache?.letterDrafts };
+  const state = { ...initial, theme: cache?.theme ?? useAppStore.getState().theme,
+    ratings: cache?.ratings ?? [], savedJobIds: cache?.savedJobIds ?? [] };
   const wallet = switchWallet(state, user);
-  const catalog = { ...state.catalog, tasks: [], listings: [], hidden: [], companies: { ...state.catalog.companies } };
+  const catalog = { ...emptyCatalog(), companies: { ...state.catalog.companies } };
+  if (cache?.jobDraft) catalog.drafts[wallet.walletOwner] = cache.jobDraft;
   if (remote.company) catalog.companies[wallet.walletOwner] = remote.company;
   else delete catalog.companies[wallet.walletOwner];
   useAppStore.persist.setOptions({ name });
@@ -455,12 +463,11 @@ export async function openAccount(profile: AppUser, details: ProfilePatch) {
     reports: [], dashboard: undefined, moderationFailed: false,
     walletSync: 'loading', balance: 0, transactions: [], boostedEntries: [], watchedAdIds: [], withdrawalRequests: [],
     chatSync: 'loading',
-    inboxes: { [wallet.walletOwner]: (state.inboxes[wallet.walletOwner] ?? []).filter(t => /^[a-f0-9-]{36}$/.test(t.id)) },
+    pendingDrafts: cache?.pendingDrafts, pendingReminders: cache?.pendingReminders,
     projectSync: 'loading', projects: [], projectPosts: [],
     taskSync: 'loading', remoteProofs: [], gigClaims: {}, claimedGigIds: [],
     recruitmentSync: 'loading', appliedJobIds: [],
-    submissions: (state.submissions ?? []).filter(item => item.owner === profile.authId && !!item.reminderId),
-    skills: remote.skills, location: remote.location ?? state.location, portfolios: remote.portfolios,
+    skills: remote.skills, location: remote.location ?? cache?.location ?? state.location, portfolios: remote.portfolios,
     gpsLoading: false, lastActiveTabName: null,
   }, true);
 }
@@ -620,13 +627,19 @@ export async function refreshRecruitment() {
       return;
     }
     const previous = new Map(state.submissions.map(item => [item.id, item]));
-    const submissions = rows.map(row => submission(row, previous.get(row.id)));
+    const pending = new Map(state.pendingReminders?.map(item => [item.id, item]));
+    const submissions = rows.map(row => {
+      const item = submission(row, previous.get(row.id));
+      const saved = pending.get(row.id);
+      if (saved && row.applicant === account && saved.eventCount === item.events?.length) item.reminderId = saved.reminderId;
+      return item;
+    });
     const reminders = new Set(submissions.map(item => item.reminderId));
-    for (const item of previous.values()) {
+    for (const item of [...previous.values(), ...pending.values()]) {
       if (item.reminderId && !reminders.has(item.reminderId)) void cancelInterview(item.reminderId).catch(() => undefined);
     }
     useAppStore.setState({
-      recruitmentSync: 'ready', submissions,
+      recruitmentSync: 'ready', submissions, pendingReminders: undefined,
       appliedJobIds: submissions.filter(item => item.owner === account).map(item => item.jobId),
       catalog: { ...state.catalog, listings: jobs.map(row => listing(row, account, state.walletOwner)),
         hidden: jobs.filter(row => !row.active).map(row => row.id) },

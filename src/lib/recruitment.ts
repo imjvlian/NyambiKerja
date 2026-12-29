@@ -1,6 +1,3 @@
-import { localKey } from '@/utils/environment';
-import { File, Paths } from 'expo-file-system';
-import { fetch } from 'expo/fetch';
 import type { Job, Resume } from '@/types';
 import type { RecruitmentAction, Submission } from '@/utils/recruitment';
 import { submission, type ListingRow, type SubmissionRow } from '@/utils/recruitmentSync';
@@ -60,21 +57,10 @@ export async function advanceRemote(account: string, item: Submission, action: R
   return submission(data);
 }
 
-export async function previewApplication(account: string, item: Submission) {
+export async function signedApplicationPdf(account: string, item: Submission) {
   if (!item.cvPath || !item.attachment) throw Error('CV unavailable');
   const client = await clientFor(account);
   const { data, error } = await client.storage.from('applications').createSignedUrl(item.cvPath, 60);
-  if (error) throw error;
-  const response = await fetch(data.signedUrl);
-  if (!response.ok) throw Error('Download failed');
-  const bytes = await response.bytes();
-  if (resumeError(item.attachment, bytes.length, bytes.slice(0, 5))) throw Error('Invalid PDF');
-  await clientFor(account);
-  const file = new File(Paths.cache, localKey('application-' + item.id + '-' + Date.now() + '.pdf'));
-  try {
-    await file.write(bytes);
-    await file.preview({ title: item.attachment });
-  } finally {
-    if (file.exists) file.delete();
-  }
+  if (error || !data) throw Error('CV unavailable');
+  return data.signedUrl;
 }

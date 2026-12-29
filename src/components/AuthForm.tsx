@@ -1,4 +1,5 @@
 import { AppBrand } from './AppBrand';
+import { LegalLinks } from './LegalLinks';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -199,6 +200,7 @@ export function AuthForm({ page }: { page: AuthPage }) {
                     onChangeText={value => { setConfirmation(value); setError(''); }} />
                 )}
               </View>
+              {register && !isCode && <LegalLinks compact disabled={busy} />}
               {!!error && <Text accessibilityRole="alert" className="text-sm font-semibold text-red-700 dark:text-red-300">{error}</Text>}
               <Button title={busy ? 'Memproses…' : action} disabled={busy} onPress={() => void submit()} />
               {!verified && (isCode || unconfirmed) && (

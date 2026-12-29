@@ -4,6 +4,14 @@
 
 Pemilik memilih Supabase terkelola. PostgreSQL cocok untuk hubungan perusahaan, lowongan, lamaran, klaim, dan mutasi saldo. Gunakan Auth untuk identitas, Cloudinary untuk semua gambar, Supabase Storage untuk dokumen non-gambar privat, dan Realtime untuk pembaruan chat. Login, registrasi, konfirmasi dan pemulihan menggunakan Supabase Auth. Tamu memakai penyimpanan baru yang mengabaikan sesi demo lama. Masuk kembali memerlukan akun Supabase. Profil dan dokumen tersinkron saat masuk dan menyimpan. Lowongan dan rekrutmen memakai Supabase. Transaksi akun terhubung memakai saldo simulasi di Supabase. Migrasi 20261228215400 diterapkan di nyambi-kerja-dev. Data simulasi tetap terpisah.
 
+## Privasi perangkat dan dokumen 09.7
+
+Cache aplikasi versi 2 hanya memuat tema untuk tamu dan admin. Akun pekerja dan perusahaan juga dapat menyimpan kota, ID lowongan tersimpan, penilaian lokal, draf serta referensi pengingat. Riwayat pesan, detail lamaran, koordinat GPS, profil, token push, saldo dan transaksi dimuat kembali sesuai sumbernya atau hanya berada di memori. Cache lama akun lain tidak ditulis ulang sampai akun tersebut dibuka. Pencarian dan preferensi notifikasi berada di penyimpanan terpisah. Draf lokal dapat memuat informasi pribadi dan tetap ada setelah keluar.
+
+Salinan PDF untuk pratinjau dihapus saat gagal, saat layar ditinggalkan, saat membuka pratinjau lain dalam komponen yang sama, atau saat kembali dari pembaca eksternal Android. Sistem dapat menutup aplikasi sebelum pembersihan selesai. Salinan di luar aplikasi tidak berada dalam kendali Nyambi Kerja.
+
+Sebelum rilis, konfirmasi pengelola, kontak privasi publik dan ketentuan retensi. Siapkan halaman web kebijakan privasi serta jalur permintaan penghapusan dari luar aplikasi. Cocokkan dengan [kebijakan data pengguna Google Play](https://support.google.com/googleplay/android-developer/answer/10144311?hl=id) dan tinjau isi dokumen dengan pengelola. Pengujian teknis belum mencakup penilaian kepatuhan hukum.
+
 ## Notifikasi 09.6
 
 Preferensi tersimpan per akun, peran, lingkungan dan perangkat. Pemuatan pertama setiap kategori menjadi acuan. Saat aplikasi aktif, perubahan dari sinkronisasi menghasilkan paling banyak satu pemberitahuan per kategori setiap kali daftar diperbarui. Riwayat di aplikasi tidak mengikuti sakelar instan. Pengingat wawancara dijadwalkan terpisah dan dibatalkan saat keluar. Notifikasi lama tanpa penanda penerima tidak membuka halaman.

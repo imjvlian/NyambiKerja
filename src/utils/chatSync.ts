@@ -7,7 +7,7 @@ export interface Room {
 export interface MessageRow {
   conversation: string; seq: number; sender: string; sent: string; body: string; request_id: string;
 }
-export function syncedThreads(rooms: Room[], messages: MessageRow[], account: string, previous: Thread[]): Thread[] {
+export function syncedThreads(rooms: Room[], messages: MessageRow[], account: string, previous: Pick<Thread, 'id' | 'draft' | 'operation'>[]): Thread[] {
   const groups = new Map<string, Map<number, MessageRow>>();
   for (const row of messages) {
     const group = groups.get(row.conversation) ?? new Map<number, MessageRow>();

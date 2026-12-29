@@ -158,7 +158,12 @@ Harga uji untuk 1, 3, 7 dan 30 hari masing-masing Rp5.000, Rp12.000, Rp25.000 da
   - [x] Batasi tujuan sesuai akun dan peran, batalkan pengingat wawancara saat keluar
   - [ ] Verifikasi pemberitahuan dan ketukan di perangkat berizin untuk ketiga peran
   - [ ] Siapkan dan uji push jarak jauh saat aplikasi tertutup dengan build native
-- [ ] 09.7 Keamanan, privasi dan dokumen legal
+- [x] 09.7 Keamanan, privasi dan dokumen legal untuk versi uji
+  - [x] Batasi isi cache lokal dan pulihkan draf serta pengingat setelah sinkronisasi
+  - [x] Bersihkan salinan pratinjau PDF lamaran dan portofolio serta periksa akun sebelum membukanya
+  - [x] Perbarui kedua dokumen dan sediakan akses dari pendaftaran serta pengaturan semua peran
+  - [ ] Sebelum rilis, tetapkan identitas pengelola, kontak publik, retensi, tautan web privasi dan penghapusan akun serta tinjau legal
+  - [ ] Verifikasi pembaca PDF Android dan iOS dengan berkas sintetis pada akun uji
 - [ ] 09.8 Performa, stabilitas dan pemantauan
 - [ ] 09.9 Uji alur lengkap, lintas akun dan regresi
   - [ ] Uji rute lama pelamar, freelancer dan tugas serta konsistensi penilaian lokal

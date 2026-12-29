@@ -44,6 +44,7 @@ function mount(page, main, recovery) {
     'react-native': { Keyboard: { dismiss() {} } },
     'expo-router': {},
     './AppBrand': {},
+    './LegalLinks': {},
     '@/components/ui/Input': {},
     '@/components/ui/Button': {},
     '@/components/ui/Card': {},

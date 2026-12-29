@@ -1,0 +1,46 @@
+import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+import { useAccentColor } from '@/hooks/useAccentColor';
+import { AppIcon } from './AppBrand';
+import { Card } from './ui/Card';
+
+const documents = [
+  { href: '/(legal)/terms', label: 'Syarat & ketentuan', icon: 'document-text-outline' },
+  { href: '/(legal)/privacy', label: 'Kebijakan privasi', icon: 'shield-checkmark-outline' },
+] as const;
+
+export function LegalLinks({ compact = false, disabled = false }: { compact?: boolean; disabled?: boolean }) {
+  const accent = useAccentColor();
+  return (
+    <View className={compact ? 'flex-row flex-wrap justify-center gap-x-4' : 'mt-2 border-t border-slate-200 dark:border-slate-700'}>
+      {documents.map(({ href, label, icon }) => (
+        <Pressable key={href} accessibilityRole="link" disabled={disabled} onPress={() => router.push(href)}
+          className="min-h-11 flex-row items-center gap-3 active:opacity-60 disabled:opacity-50">
+          {!compact && <Ionicons name={icon} size={20} color={accent} />}
+          <Text className={compact ? 'text-sm font-semibold text-lime-800 dark:text-primary' : 'flex-1 font-semibold text-slate-800 dark:text-slate-100'}>
+            {label}
+          </Text>
+          {!compact && <Ionicons name="chevron-forward" size={16} color={accent} />}
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export function AboutCard() {
+  const version = Constants.expoConfig?.version;
+  return (
+    <Card>
+      <View className="flex-row items-center gap-3">
+        <AppIcon size={36} />
+        <View className="flex-1">
+          <Text className="font-bold text-slate-900 dark:text-white">Tentang Nyambi Kerja</Text>
+          {!!version && <Text className="text-sm text-slate-600 dark:text-slate-300">Versi {version}</Text>}
+        </View>
+      </View>
+      <LegalLinks />
+    </Card>
+  );
+}
