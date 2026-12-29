@@ -34,6 +34,7 @@ const js = ts.transpileModule(readFileSync('src/lib/demoAds.ts', 'utf8'), {
 
 function simulate(events, { native = true, env = 'development', consent = true } = {}) {
   const handlers = new Map();
+  const tools = [];
   const ad = {
     addAdEventListener(event, callback) {
       handlers.set(event, callback);
@@ -48,7 +49,11 @@ function simulate(events, { native = true, env = 'development', consent = true }
     assert.ok(native && env === 'development');
     assert.equal(name, 'react-native-google-mobile-ads');
     return {
-      __esModule: true, default: () => ({ initialize: async () => {} }),
+      __esModule: true, default: () => ({
+        initialize: async () => {},
+        openDebugMenu: unit => tools.push(unit),
+        openAdInspector: async () => tools.push('inspector'),
+      }),
       AdsConsent: { gatherConsent: async () => ({ canRequestAds: consent }) },
       TestIds: { REWARDED: 'demo-only' },
       AdEventType: { CLOSED: 'closed', ERROR: 'error' },
@@ -61,8 +66,21 @@ function simulate(events, { native = true, env = 'development', consent = true }
     };
   }
   compileFunction(js, ['require', 'exports', 'process'])(require, exports, { env: { EXPO_PUBLIC_APP_ENV: env } });
-  return { ...exports, handlers };
+  return { ...exports, handlers, tools };
 }
+
+test('Diagnostik AdMob memeriksa sesi admin dan tidak memberikan poin atau meminta tayangan', async () => {
+  const sdk = simulate([]);
+  assert.equal(await sdk.inspectAds('unit', undefined, () => true), false);
+  assert.equal(await sdk.inspectAds('inspector', undefined, () => false), false);
+  let checks = 0;
+  assert.equal(await sdk.inspectAds('unit', 'fixture', () => ++checks < 3), false);
+  assert.deepEqual(sdk.tools, []);
+  assert.equal(await sdk.inspectAds('unit', 'fixture', () => true), true);
+  assert.equal(await sdk.inspectAds('inspector', undefined, () => true), true);
+  assert.deepEqual(sdk.tools, ['fixture', 'inspector']);
+  assert.equal(sdk.handlers.size, 0);
+});
 
 test('Hanya event reward memberi hasil, penutupan dini dan kegagalan tidak', async () => {
   const complete = simulate(['earned', 'earned', 'closed']);

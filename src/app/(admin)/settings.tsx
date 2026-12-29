@@ -10,6 +10,7 @@ import { BOOST_PACKAGES } from '@/data/options';
 import { useAppStore } from '@/store/useAppStore';
 import { NotificationPreferences } from '@/components/NotificationPreferences';
 import { AboutCard } from '@/components/LegalLinks';
+import { AdminAds } from '@/components/AdminAds';
 
 export default function AdminSettingsScreen() {
   const theme = useAppStore((s) => s.theme);
@@ -31,6 +32,7 @@ export default function AdminSettingsScreen() {
         <Button title="Penghapusan akun" className="mb-4" variant="outline" onPress={() => router.push('/delete-account')} />
         <View className="gap-3">
           <AboutCard />
+          <AdminAds />
           <NotificationPreferences />
         </View>
         <Text className="mt-1 text-sm text-slate-500 dark:text-slate-300">

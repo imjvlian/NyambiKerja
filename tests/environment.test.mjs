@@ -8,7 +8,7 @@ const { developmentRef, localKey } = environment;
 const prod = 'abcdefghijklmnopqrst';
 const url = ref => 'https://' + ref + '.supabase.co';
 
-function build(env, ref, profile, approved = prod) {
+function build(env, ref, profile, approved = prod, ads = {}) {
   const original = process.env;
   try {
     process.env = {
@@ -17,12 +17,38 @@ function build(env, ref, profile, approved = prod) {
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
       SUPABASE_PRODUCTION_REF: approved,
       EAS_BUILD_PROFILE: profile,
+      ...ads,
     };
     return configure({ config: app.expo });
   } finally {
     process.env = original;
   }
 }
+
+const ids = {
+  ADMOB_ANDROID_APP_ID: 'ca-app-pub-1234567890123456~1234567890',
+  ADMOB_ANDROID_REWARDED_ID: 'ca-app-pub-1234567890123456/0987654321',
+};
+const sdk = config => config.plugins.find(p => p[0] === 'react-native-google-mobile-ads')[1];
+
+test('Preview AdMob mengganti App ID Android saja, tanpa mengubah unit demo lintas build', () => {
+  const preview = build('development', developmentRef, 'preview', prod, ids);
+  assert.deepEqual(sdk(preview), { ...sdk(app.expo), androidAppId: ids.ADMOB_ANDROID_APP_ID });
+  assert.equal(preview.extra.admobPreview.rewarded, ids.ADMOB_ANDROID_REWARDED_ID);
+  assert.deepEqual(preview.extra.eas, app.expo.extra.eas);
+  assert.equal(sdk(build('development', developmentRef, 'preview')).androidAppId, 'ca-app-pub-3940256099942544~3347511713');
+  assert.deepEqual(build('production', prod, 'production', prod, ids), app.expo);
+});
+
+test('Tolak pasangan ID AdMob parsial, tertukar, contoh atau berbeda penerbit', () => {
+  for (const ads of [
+    { ...ids, ADMOB_ANDROID_APP_ID: '' },
+    { ...ids, ADMOB_ANDROID_REWARDED_ID: '' },
+    { ...ids, ADMOB_ANDROID_APP_ID: ids.ADMOB_ANDROID_REWARDED_ID },
+    { ...ids, ADMOB_ANDROID_REWARDED_ID: 'ca-app-pub-9999999999999999/0987654321' },
+    { ADMOB_ANDROID_APP_ID: sdk(app.expo).androidAppId, ADMOB_ANDROID_REWARDED_ID: 'ca-app-pub-3940256099942544/5224354917' },
+  ]) assert.throws(() => build('development', developmentRef, 'preview', prod, ads), /AdMob/);
+});
 
 test('Dev dan produksi memakai identitas aplikasi berbeda', () => {
   const dev = build('development', developmentRef, 'preview');

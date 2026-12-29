@@ -7,6 +7,24 @@ export const demoAdsAvailable = Platform.OS === 'android' &&
 
 let presenting = false;
 
+export async function inspectAds(tool: 'inspector' | 'unit', unit: string | undefined, isAdmin: () => boolean) {
+  if (!demoAdsAvailable || presenting || !isAdmin() || (tool === 'unit' && !unit)) return false;
+  presenting = true;
+  try {
+    const { default: mobileAds, AdsConsent } = await import('react-native-google-mobile-ads');
+    const consent = await AdsConsent.gatherConsent();
+    if (!consent.canRequestAds || !isAdmin()) return false;
+    const sdk = mobileAds();
+    await sdk.initialize();
+    if (!isAdmin()) return false;
+    if (tool === 'unit' && unit) sdk.openDebugMenu(unit);
+    else await sdk.openAdInspector();
+    return true;
+  } finally {
+    presenting = false;
+  }
+}
+
 export async function showDemoAd(current: () => boolean) {
   if (!demoAdsAvailable || presenting || !current()) return false;
   presenting = true;
