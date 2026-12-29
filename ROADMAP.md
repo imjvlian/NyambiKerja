@@ -7,13 +7,15 @@
 - [x] 10.3 Konfigurasi klien Firebase dan tombol tes push admin ke perangkat sendiri di preview.
 - [x] 10.3 Keystore dan FCM V1 cocok. Pengirim server chat, lamaran dan moderasi aktif di Supabase uji, dengan uji antrean dan tanda terima sintetis.
 - [x] 10.3 Registrasi perangkat admin terkonfirmasi. Perbaiki pengambilan token berulang dan uji batas waktu.
-- [ ] 10.3 Uji pengiriman, penerimaan dan ketukan saat aplikasi tertutup pada APK baru.
+- [x] 10.3 Pengiriman Expo dan FCM nyata ke HP admin saat aplikasi aktif, banner diterima dan ketukan dari Beranda membuka Pengaturan.
+- [ ] 10.3 Uji lintas akun dari antrean server dan ketukan saat aplikasi penerima tertutup.
 - [ ] 10.4 Jalankan [skenario tim](BETA-TEST.md) lintas HP setelah APK siap.
 - [ ] 10.5 Uji transaksi sandbox dan promo pada APK baru. Simulasi batas kuota, pembayaran, retry Boost dan pembatalan iklan lulus.
 - [ ] 10.6 Audit visual, koneksi dan performa lintas halaman pada APK baru.
 - [x] 10.7 Identitas Android dan versi 0.9.9, penanda Beta, laporan manual dan [privasi publik](https://nyambi-kerja--q85cbfnlvo.expo.app/).
 - [x] 10.7 Pemilik telah memperbarui URL di AdMob.
 - [x] 10.7 Build Android 0.9.9, cek tanda tangan v2, pasang dan periksa layar awal serta formulir Masuk di HP.
+- [x] 10.7 [APK perbaikan](https://expo.dev/accounts/devbyjvlians-team/projects/nyambi-kerja/builds/b11eee21-7187-434d-b0ee-6dd442303306) terpasang sebagai pembaruan. Sesi admin dan izin notifikasi tetap aktif.
 - [ ] 10.7 Uji lengkap akun dan distribusi privat setelah persetujuan pemilik.
 
 ## Izin notifikasi
