@@ -592,7 +592,8 @@ export async function changeTask(operation: TaskOperation, params: Record<string
   try {
     await writeTask(account, operation, params, uri);
     return account === useAppStore.getState().user?.authId;
-  } catch {
+  } catch (error) {
+    if (operation === 'submit_proof') throw error;
     return false;
   } finally {
     if (account === useAppStore.getState().user?.authId) await refreshTasks();

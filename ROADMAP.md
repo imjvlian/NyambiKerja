@@ -2,6 +2,9 @@
 
 ## 11 — Android 1.0.0 Alpha
 
+- [x] Perbaiki akses baca profil layanan gambar dan uji pengiriman metadata bukti privat di Supabase dengan rollback. Bedakan galat unggah dari galat klaim di kode aplikasi.
+- [ ] Konfirmasi pengiriman gambar dari HP melalui Cloudinary sampai status menunggu verifikasi setelah perbaikan server.
+
 - [x] Siapkan materi CMS dan catatan rilis Alpha 02 dalam bahasa Indonesia dan Inggris. Verifikasi 12 screenshot Android dengan data fiktif, 720 × 1612 piksel, dua tema. Paket lokal tersedia di drive F.
 
 - [x] Siapkan Alpha 02 dengan nomor build otomatis, label Pengaturan dan draf laporan, serta panduan bukti transaksi.

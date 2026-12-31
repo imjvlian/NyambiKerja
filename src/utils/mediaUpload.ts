@@ -3,6 +3,30 @@ import { resumeError, resumeLimit } from './resume.ts';
 
 export class MediaError extends Error {}
 
+export function imageUploadError(status?: number) {
+  switch (status) {
+    case 400: return new MediaError('Pilih gambar JPG, PNG, atau WebP maksimal 5 MB.');
+    case 413: return new MediaError('Ukuran gambar maksimal 5 MB.');
+    case 401: return new MediaError('Sesi berakhir. Masuk kembali.');
+    case 403: return new MediaError('Akun ini belum dapat mengunggah gambar. Periksa verifikasi akun.');
+    case 429: return new MediaError('Terlalu banyak unggahan. Coba lagi dalam satu menit.');
+    default: return new MediaError(status
+      ? 'Layanan unggah gagal memproses gambar. Coba lagi nanti.'
+      : 'Gambar belum terunggah. Periksa koneksi dan coba lagi.');
+  }
+}
+
+export function proofErrorMessage(error: unknown) {
+  if (error instanceof MediaError) return error.message;
+  const message = error && typeof error === 'object' && 'message' in error ? error.message : '';
+  switch (message) {
+    case 'Session changed': return 'Sesi berubah. Buka kembali tugas.';
+    case 'Claim unavailable': return 'Tugas sudah diproses atau waktu pengerjaan habis. Periksa status terbaru.';
+    case 'Invalid proof': return 'Gambar tidak dapat diverifikasi. Pilih ulang bukti.';
+    default: return 'Periksa koneksi dan status terbaru sebelum mengirim ulang.';
+  }
+}
+
 type UploadFile = { size: number; arrayBuffer(): Promise<ArrayBuffer> };
 
 export async function readUpload(file: UploadFile, pdf?: { name: string; size: number }) {

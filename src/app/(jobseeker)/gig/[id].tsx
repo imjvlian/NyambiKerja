@@ -14,6 +14,7 @@ import { formatRupiah } from '@/utils/format';
 import { detailId } from '@/utils/detailRoutes';
 import { ListStatus } from '@/components/ListStatus';
 import { ratingKey } from '@/utils/localRatings';
+import { proofErrorMessage } from '@/utils/mediaUpload';
 
 export default function GigDetailScreen() {
   const id = detailId(useLocalSearchParams().id);
@@ -32,7 +33,8 @@ function GigDetail({ id }: { id: string }) {
   const [ratingVisible, setRatingVisible] = useState(false);
   const [reportVisible, setReportVisible] = useState(false);
   const [sending, setSending] = useState(false);
-  const connected = useAppStore(s => !!s.user?.authId);
+  const accountId = useAppStore(s => s.user?.authId);
+  const connected = !!accountId;
   const [proofUri, setProofUri] = useState<string | null>(null);
   const [proofName, setProofName] = useState<string | null>(null);
   const gig = useGigs().find((g) => g.id === id);
@@ -167,6 +169,7 @@ function GigDetail({ id }: { id: string }) {
               </Card>
 
               <Pressable
+                disabled={sending}
                 onPress={handlePickProof}
                 className="mt-3 items-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 dark:border-slate-600 dark:bg-slate-800">
                 {proofUri ? (
@@ -193,10 +196,21 @@ function GigDetail({ id }: { id: string }) {
                 onPress={async () => {
                   if (!proofUri || sending) return;
                   setSending(true);
-                  const sent = await submitGigProof(gig.id, proofUri);
-                  setSending(false);
-                  if (!sent) return Alert.alert('Bukti gagal dikirim', 'Periksa status tugas dan batas waktu.');
-                  Alert.alert('Bukti menunggu verifikasi');
+                  try {
+                    const sent = await submitGigProof(gig.id, proofUri);
+                    if (useAppStore.getState().user?.authId !== accountId) return;
+                    if (!sent) return Alert.alert('Bukti belum terkirim', 'Periksa status tugas dan coba lagi.');
+                    Alert.alert('Bukti menunggu verifikasi');
+                  } catch (error) {
+                    const current = useAppStore.getState();
+                    if (current.user?.authId !== accountId) return;
+                    if (current.gigClaims[gig.id]?.status === 'submitted') {
+                      return Alert.alert('Bukti menunggu verifikasi');
+                    }
+                    Alert.alert('Bukti belum terkonfirmasi', proofErrorMessage(error));
+                  } finally {
+                    setSending(false);
+                  }
                 }}
               />
             </>

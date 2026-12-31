@@ -2,7 +2,7 @@ import { File } from 'expo-file-system';
 import { fetch } from 'expo/fetch';
 import { getSupabase } from './supabase';
 import { resumeError } from '@/utils/resume';
-import { readUpload, unusedPortfolioPdf } from '@/utils/mediaUpload';
+import { imageUploadError, readUpload, unusedPortfolioPdf } from '@/utils/mediaUpload';
 import { cloudImageId, documentPath, serializePatch, type ProfilePatch } from '@/utils/profileData';
 import { resumeFile } from '@/utils/resumeFile';
 import type { Resume } from '@/types';
@@ -28,7 +28,8 @@ export async function uploadImage(owner: string, uri: string, purpose: Purpose) 
   const { data, error } = await client.functions.invoke('nyambi-images', {
     headers: { 'x-purpose': purpose }, body,
   });
-  if (error || !data?.id || (purpose !== 'proof' && !data.url)) throw Error('Upload failed');
+  if (error) throw imageUploadError(error.context?.status);
+  if (!data?.id || (purpose !== 'proof' && !data.url)) throw imageUploadError(502);
   return data as { id: string; url: string | null };
 }
 

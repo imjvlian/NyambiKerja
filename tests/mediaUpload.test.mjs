@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MediaError, readUpload, unusedPortfolioPdf, validPortfolioLink } from '../src/utils/mediaUpload.ts';
+import { imageUploadError, MediaError, proofErrorMessage, readUpload, unusedPortfolioPdf, validPortfolioLink } from '../src/utils/mediaUpload.ts';
+
+test('Kegagalan unggah bukti dibedakan dari batas waktu pengerjaan', () => {
+  for (const [status, hint] of [[400, /JPG/], [401, /Sesi/], [403, /verifikasi/], [413, /5 MB/],
+    [429, /menit/], [502, /Layanan unggah/], [undefined, /koneksi/]]) {
+    const message = proofErrorMessage(imageUploadError(status));
+    assert.match(message, hint);
+    assert.doesNotMatch(message, /waktu pengerjaan/);
+  }
+  assert.match(proofErrorMessage(new MediaError('Pilih ulang berkas.')), /Pilih ulang/);
+  assert.match(proofErrorMessage({ message: 'Claim unavailable' }), /waktu pengerjaan/);
+  assert.match(proofErrorMessage({ message: 'Invalid proof' }), /diverifikasi/);
+  assert.doesNotMatch(proofErrorMessage(Error('private path')), /private path/);
+});
 
 const file = bytes => ({ size: bytes.length, arrayBuffer: async () => bytes.buffer });
 const pdf = Uint8Array.from(Buffer.from('%PDF-1.7\n%%EOF'));
